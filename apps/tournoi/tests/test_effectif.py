@@ -15,6 +15,15 @@ class EffectifTests(TestCase):
     def setUp(self):
         self.equipe = Equipe.objects.create(nom="Cavigal", ville="Nice")
 
+    def test_squad_size_is_counted_and_teams_stay_sorted_by_name(self):
+        remplir(self.equipe, 3)
+        Equipe.objects.create(nom="as Monaco", ville="Monaco")
+
+        equipes = Equipe.objects.avec_effectif()
+
+        self.assertTrue(equipes.ordered)
+        self.assertEqual([(e.nom, e.nb_joueurs) for e in equipes], [("as Monaco", 0), ("Cavigal", 3)])
+
     def test_a_team_accepts_its_11th_player(self):
         remplir(self.equipe, 10)
 

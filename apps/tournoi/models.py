@@ -9,9 +9,19 @@ from typing import Any
 
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.db import models, transaction
+from django.db.models import Count
 from django.db.models.functions import Lower
 
 NOM_EQUIPE_DEJA_PRIS = "Une équipe porte déjà ce nom."
+
+
+class EquipeQuerySet(models.QuerySet):
+    def avec_effectif(self) -> "EquipeQuerySet":
+        """Adds nb_joueurs to each team, still sorted by name.
+
+        Django leaves Meta.ordering out of aggregate queries, so the order is restated here.
+        """
+        return self.annotate(nb_joueurs=Count("joueurs")).order_by(*Equipe._meta.ordering)
 
 
 class Equipe(models.Model):
@@ -19,6 +29,8 @@ class Equipe(models.Model):
 
     nom = models.CharField("nom", max_length=50)
     ville = models.CharField("ville", max_length=100)
+
+    objects = EquipeQuerySet.as_manager()
 
     class Meta:
         verbose_name = "équipe"

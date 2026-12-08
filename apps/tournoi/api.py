@@ -1,6 +1,5 @@
 """REST API of the tournament. Routes are registered in config/api_urls.py."""
 
-from django.db.models import Count
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import viewsets
 from rest_framework.decorators import action
@@ -22,7 +21,7 @@ from .serializers import EquipeSerializer, JoueurSerializer
 )
 @extend_schema(tags=["Équipes"])
 class EquipeViewSet(viewsets.ModelViewSet):
-    queryset = Equipe.objects.annotate(nb_joueurs=Count("joueurs"))
+    queryset = Equipe.objects.avec_effectif()
     serializer_class = EquipeSerializer
     filterset_class = EquipeFilter
     search_fields = ("nom",)

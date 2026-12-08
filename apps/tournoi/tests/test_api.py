@@ -111,6 +111,13 @@ class EquipeApiTests(APITestCase):
 
         self.assertEqual([e["ville"] for e in response.data["results"]], ["Antibes", "Nice"])
 
+    def test_default_order_is_by_name_whatever_the_case(self):
+        Equipe.objects.create(nom="as Monaco", ville="Monaco")
+
+        response = self.client.get(self.url)
+
+        self.assertEqual([e["nom"] for e in response.data["results"]], ["as Monaco", "Cavigal", "FC Antibes"])
+
 
 class JoueurRoutesTests(APITestCase):
     def test_collection_and_item_routes(self):
