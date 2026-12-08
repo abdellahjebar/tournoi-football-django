@@ -1,0 +1,18 @@
+{% comment %}
+Composant : en-tête de page. Styles : frontend/scss/components/_page-header.scss
+Paramètres :
+  title         titre de la page (obligatoire)
+  lead          phrase d'introduction (facultatif)
+  action_url    adresse de l'action principale (facultatif)
+  action_label  libellé de l'action principale (avec action_url)
+  action_icon   icône de l'action principale, voir components/icon.html (facultatif)
+Exemple :
+  {% include "components/page_header.html" with title="Équipes" lead="Les équipes inscrites." %}
+{% endcomment %}
+<div class="page-header">
+  <div>
+    <h1 class="page-header__title">{{ title }}</h1>
+    {% if lead %}<p class="page-header__lead">{{ lead }}</p>{% endif %}
+  </div>
+  {% if action_url %}<a class="btn btn-primary" href="{{ action_url }}">{% if action_icon %}{% include "components/icon.html" with name=action_icon %}{% endif %}{{ action_label }}</a>{% endif %}
+</div>

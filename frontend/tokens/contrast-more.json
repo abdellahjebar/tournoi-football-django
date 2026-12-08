@@ -1,0 +1,38 @@
+{
+  "$description": "Overrides applied when the system asks for more contrast (prefers-contrast: more).",
+  "color": {
+    "$type": "color",
+    "contrast-more": {
+      "light": {
+        "text": {
+          "secondary": {
+            "$value": "{color.neutral.650}"
+          }
+        },
+        "line": {
+          "separator": {
+            "$value": "{color.neutral.475}"
+          },
+          "field": {
+            "$value": "{color.neutral.500}"
+          }
+        }
+      },
+      "dark": {
+        "text": {
+          "secondary": {
+            "$value": "{color.neutral.425}"
+          }
+        },
+        "line": {
+          "separator": {
+            "$value": "{color.neutral.625}"
+          },
+          "field": {
+            "$value": "{color.neutral.525}"
+          }
+        }
+      }
+    }
+  }
+}

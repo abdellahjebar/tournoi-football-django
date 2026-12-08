@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}Erreur du serveur · Tournoi Football{% endblock %}
+
+{% block content %}
+{% url 'core:home' as home_url %}
+{% include "components/page_header.html" with title="Erreur du serveur" lead="Un problème inattendu est survenu. Réessayez dans quelques instants." action_url=home_url action_label="Retour à l'accueil" action_icon="house" %}
+{% endblock %}

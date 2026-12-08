@@ -1,0 +1,57 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}Tournoi Football{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'dist/css/app.css' %}">
+  <script src="{% static 'dist/js/bootstrap.bundle.min.js' %}" defer></script>
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 px-3 py-2 bg-body rounded-3 shadow-sm z-3" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <nav class="navbar navbar-expand-md app-navbar" aria-label="Navigation principale">
+      <div class="container">
+        <a class="navbar-brand" href="{% url 'core:home' %}">{% include "components/icon.html" with name="trophy" %}Tournoi Football</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation"
+                aria-controls="navigation" aria-expanded="false" aria-label="Afficher la navigation">
+          {% include "components/icon.html" with name="menu" %}
+        </button>
+        <div class="collapse navbar-collapse" id="navigation">
+          <ul class="navbar-nav gap-1 ms-md-auto">
+            {% with current=request.resolver_match.view_name %}
+            <li class="nav-item">
+              <a class="nav-link{% if current == 'core:home' %} active{% endif %}" href="{% url 'core:home' %}"{% if current == 'core:home' %} aria-current="page"{% endif %}>Accueil</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'api-docs' %}">API</a>
+            </li>
+            {% endwith %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  {% if messages %}
+  <div class="container mt-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.level_tag }} alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main id="contenu" class="container flex-grow-1 py-4 py-lg-5" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="py-4">
+    <div class="container small text-body-secondary">Tournoi Football · Django, Django REST Framework et Bootstrap</div>
+  </footer>
+</body>
+</html>

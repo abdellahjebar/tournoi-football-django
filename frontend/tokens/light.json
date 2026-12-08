@@ -1,0 +1,113 @@
+{
+  "$description": "Semantic colors, light scheme.",
+  "color": {
+    "$type": "color",
+    "light": {
+      "bg": {
+        "canvas": {
+          "$value": "{color.neutral.50}"
+        },
+        "surface": {
+          "$value": "{color.neutral.0}"
+        },
+        "surface-secondary": {
+          "$value": "{color.neutral.75}"
+        },
+        "fill": {
+          "$value": "{color.neutral.100}"
+        },
+        "fill-hover": {
+          "$value": "{color.neutral.150}"
+        }
+      },
+      "text": {
+        "primary": {
+          "$value": "{color.neutral.900}"
+        },
+        "secondary": {
+          "$value": "{color.neutral.550}"
+        },
+        "link": {
+          "$value": "{color.blue.600}"
+        },
+        "link-hover": {
+          "$value": "{color.blue.700}"
+        }
+      },
+      "line": {
+        "separator": {
+          "$value": "{color.neutral.150}"
+        },
+        "field": {
+          "$value": "{color.neutral.450}"
+        }
+      },
+      "accent": {
+        "solid": {
+          "$value": "{color.blue.600}"
+        },
+        "solid-hover": {
+          "$value": "{color.blue.700}"
+        },
+        "on-solid": {
+          "$value": "{color.neutral.0}"
+        },
+        "soft": {
+          "$value": "{color.blue.50}"
+        },
+        "soft-hover": {
+          "$value": "{color.blue.50}"
+        },
+        "soft-text": {
+          "$value": "{color.blue.600}"
+        },
+        "indicator": {
+          "$value": "{color.blue.600}",
+          "$description": "Focus rings, progress bars, selected states: 3:1 against surfaces."
+        }
+      },
+      "success": {
+        "solid": {
+          "$value": "{color.green.500}"
+        },
+        "on-solid": {
+          "$value": "{color.neutral.900}"
+        },
+        "soft": {
+          "$value": "{color.green.50}"
+        },
+        "text": {
+          "$value": "{color.green.700}"
+        }
+      },
+      "warning": {
+        "solid": {
+          "$value": "{color.amber.500}"
+        },
+        "on-solid": {
+          "$value": "{color.neutral.900}"
+        },
+        "soft": {
+          "$value": "{color.amber.50}"
+        },
+        "text": {
+          "$value": "{color.amber.700}"
+        }
+      },
+      "danger": {
+        "solid": {
+          "$value": "{color.red.600}"
+        },
+        "on-solid": {
+          "$value": "{color.neutral.0}"
+        },
+        "soft": {
+          "$value": "{color.red.50}"
+        },
+        "text": {
+          "$value": "{color.red.700}"
+        }
+      }
+    }
+  }
+}

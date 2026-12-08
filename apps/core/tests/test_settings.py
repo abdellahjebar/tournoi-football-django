@@ -26,6 +26,7 @@ class ProductionSettingsTests(SimpleTestCase):
         prod = load_settings("config.settings.prod")
 
         self.assertFalse(prod.DEBUG)
+        self.assertFalse(prod.UI_CATALOGUE)
         self.assertTrue(prod.SECURE_SSL_REDIRECT)
         self.assertTrue(prod.SESSION_COOKIE_SECURE)
         self.assertTrue(prod.CSRF_COOKIE_SECURE)
@@ -60,4 +61,5 @@ class DevelopmentSettingsTests(SimpleTestCase):
         dev = load_settings("config.settings.dev")
 
         self.assertTrue(dev.DEBUG)
+        self.assertTrue(dev.UI_CATALOGUE)
         self.assertIn("rest_framework.renderers.BrowsableAPIRenderer", dev.REST_FRAMEWORK["DEFAULT_RENDERER_CLASSES"])

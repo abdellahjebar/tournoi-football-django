@@ -1,0 +1,15 @@
+// Avatar : initiales dans une pastille à l'accent doux (équipes, joueurs).
+
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--app-accent-soft-text);
+  background-color: var(--app-accent-soft);
+  border-radius: 50rem;
+}
