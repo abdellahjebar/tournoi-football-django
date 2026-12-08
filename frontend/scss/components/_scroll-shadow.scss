@@ -1,0 +1,21 @@
+// Utilitaire : ombre de défilement (ScrollShadow de HeroUI), en CSS seulement.
+// Une ombre apparaît au bord tant qu'il reste du contenu à faire défiler, et disparaît en bout de course :
+// les dégradés « local » suivent le contenu et masquent les ombres « scroll », fixées au bord de la boîte.
+// La couleur de fond de la boîte se règle avec --scroll-shadow-bg.
+
+.scroll-shadow-y {
+  --scroll-shadow-bg: var(--#{$prefix}body-bg);
+  --scroll-shadow-color: rgba(0, 0, 0, .16);
+
+  overflow-y: auto;
+  background:
+    linear-gradient(var(--scroll-shadow-bg) 30%, transparent) center top / 100% 2rem no-repeat local,
+    linear-gradient(transparent, var(--scroll-shadow-bg) 70%) center bottom / 100% 2rem no-repeat local,
+    radial-gradient(farthest-side at 50% 0, var(--scroll-shadow-color), transparent) center top / 100% .75rem no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, var(--scroll-shadow-color), transparent) center bottom / 100% .75rem no-repeat scroll;
+  background-color: var(--scroll-shadow-bg);
+
+  @include color-mode(dark) {
+    --scroll-shadow-color: rgba(0, 0, 0, .6);
+  }
+}

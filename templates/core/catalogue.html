@@ -201,6 +201,23 @@
         {% include "components/segmented_control.html" with items=segmented label="Exemple de choix" %}
       </div></div>
     </div>
+    <div class="col-lg-4">
+      <div class="card h-100"><div class="card-body">
+        <h3 class="card-title">Menu déroulant</h3>
+        <p class="card-subtitle mb-3">Dropdown de Bootstrap au style HeroUI. Exemple d'usage : <code>tournoi/_equipe_menu.html</code>. Défile avec une ombre au-delà de 18rem (<code>.scroll-shadow-y</code>).</p>
+        <div class="dropdown">
+          <button type="button" class="btn btn-ghost btn-sm" data-bs-toggle="dropdown" aria-expanded="false">Changer{% include "components/icon.html" with name="chevron-down" class="dropdown-chevron" %}</button>
+          <div class="dropdown-menu scroll-shadow-y">
+            <div class="dropdown-header">Affecter à</div>
+            <span class="dropdown-item dropdown-item--current disabled" aria-current="true"><span class="d-inline-flex align-items-center gap-2">{% include "components/icon.html" with name="check" %}Cavigal</span><span class="dropdown-item__meta">8/11</span></span>
+            <button type="button" class="dropdown-item">AS Monaco<span class="dropdown-item__meta">2/11</span></button>
+            <button type="button" class="dropdown-item" disabled>FC Antibes<span class="dropdown-item__meta">complète</span></button>
+            <hr class="dropdown-divider">
+            <button type="button" class="dropdown-item">Retirer de l'équipe</button>
+          </div>
+        </div>
+      </div></div>
+    </div>
   </div>
 
   <div class="card"><div class="card-body">
