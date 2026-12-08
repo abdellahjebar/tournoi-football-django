@@ -23,8 +23,20 @@ class JoueurFormTests(TestCase):
         html = str(JoueurForm()["equipe"])
 
         self.assertIn(">Cavigal (8/11)</option>", html)
-        self.assertIn(f'value="{complete.pk}" disabled>FC Antibes (11/11), complète</option>', html)
+        self.assertIn("disabled>FC Antibes (11/11), complète</option>", html)
         self.assertIn('<option value="" selected>Sans équipe</option>', html)
+
+    def test_team_options_carry_name_and_squad_size_for_the_list(self):
+        cavigal = Equipe.objects.create(nom="Cavigal", ville="Nice")
+        complete = Equipe.objects.create(nom="FC Antibes", ville="Antibes")
+        remplir(cavigal, 8)
+        remplir(complete)
+
+        html = str(JoueurForm()["equipe"])
+
+        self.assertIn(f'value="{cavigal.pk}" data-libelle="Cavigal" data-meta="8/11"', html)
+        self.assertIn(f'value="{complete.pk}" data-libelle="FC Antibes" data-meta="complète" disabled', html)
+        self.assertNotIn('data-libelle="Sans', html)
 
     def test_current_team_stays_selectable_when_full(self):
         equipe = Equipe.objects.create(nom="Cavigal", ville="Nice")

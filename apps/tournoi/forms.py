@@ -18,14 +18,23 @@ class EquipeForm(forms.ModelForm):
 
 
 class EquipeSelect(forms.Select):
-    """Greys out full teams, except the player's current one. The server still checks the limit."""
+    """Greys out full teams, except the player's current one. The server still checks the limit.
+
+    Each team option also carries its name and squad size apart (data-libelle, data-meta),
+    for the list of frontend/js/select-menu.js, which shows the size on the right.
+    """
 
     current_pk: int | None = None
 
     def create_option(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
         option = super().create_option(*args, **kwargs)
         equipe = getattr(option["value"], "instance", None)
-        if equipe is not None and equipe.nb_joueurs >= Equipe.MAX_JOUEURS and equipe.pk != self.current_pk:
+        if equipe is None:
+            return option
+        complete = equipe.nb_joueurs >= Equipe.MAX_JOUEURS and equipe.pk != self.current_pk
+        option["attrs"]["data-libelle"] = equipe.nom
+        option["attrs"]["data-meta"] = "complète" if complete else f"{equipe.nb_joueurs}/{Equipe.MAX_JOUEURS}"
+        if complete:
             option["attrs"]["disabled"] = True
         return option
 

@@ -17,10 +17,15 @@ def field_widget(field: BoundField) -> SafeString:
     """Render a form field with Bootstrap classes and its accessibility attributes.
 
     The field is linked to its help text and error message (aria-describedby) and
-    flagged as invalid (aria-invalid) when it has errors.
+    flagged as invalid (aria-invalid) when it has errors. A single-choice list is
+    marked data-select-menu: frontend/js/select-menu.js shows it as a list in the
+    style of the dropdown menu, the native <select> staying underneath.
     """
-    css_class = "form-select" if isinstance(field.field.widget, forms.Select) else "form-control"
+    is_select = isinstance(field.field.widget, forms.Select) and not field.field.widget.allow_multiple_selected
+    css_class = "form-select" if is_select else "form-control"
     attrs: dict[str, Any] = {"class": f"{css_class} is-invalid" if field.errors else css_class}
+    if is_select:
+        attrs["data-select-menu"] = True
     described_by = []
     if field.help_text:
         described_by.append(f"{field.auto_id}-aide")
