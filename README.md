@@ -61,7 +61,10 @@ python manage.py runserver
 | http://localhost:8000/api/docs/ | Documentation de l'API (Swagger) |
 | http://localhost:8000/api/equipes/ | Équipes : liste paginée, création, consultation, modification, suppression ; `?ville=`, `?search=`, `?ordering=` (dont `nb_joueurs`) |
 | http://localhost:8000/api/equipes/{id}/joueurs/ | Joueurs d'une équipe |
+| http://localhost:8000/api/equipes/classement/ | Classement : points (3, 1, 0), victoires, nuls, défaites, buts marqués et reçus ; tri par points puis buts marqués |
 | http://localhost:8000/api/joueurs/ | Joueurs : mêmes opérations ; `?equipe=`, `?poste=`, `?sans_equipe=true`, `?search=`, `?ordering=` |
+| http://localhost:8000/api/matchs/ | Matchs : mêmes opérations ; `?equipe=` (domicile ou extérieur), `?joue=true\|false`, `?search=`, `?ordering=date` |
+| http://localhost:8000/api/matchs/generer/ | `POST` : ajoute les matchs manquants pour que chaque équipe rencontre chaque autre une fois |
 | http://localhost:8000/api/schema/ | Schéma OpenAPI |
 | http://localhost:8000/health/ | État de l'application et de la base de données |
 | http://localhost:8000/admin/ | Administration Django |
@@ -85,15 +88,19 @@ Les points que l'énoncé laisse ouverts, et le choix retenu :
 |---|---|---|
 | Nom d'équipe | Unique sans tenir compte des majuscules | « AS Nice » et « as nice » désignent la même équipe |
 | Joueur sans équipe | Autorisé | L'énoncé crée les joueurs (étape 2) avant de les affecter (étape 3) |
-| Suppression d'une équipe | Ses joueurs deviennent sans équipe | Aucune donnée n'est perdue par accident |
+| Suppression d'une équipe | Ses joueurs deviennent sans équipe ; refusée si l'équipe a des matchs (409 dans l'API) | Aucune donnée, ni aucun résultat, n'est perdu par accident |
 | Limite de 11 joueurs | Vérifiée dans le modèle `Equipe`, puis de nouveau sous verrou à l'enregistrement | Deux ajouts simultanés ne peuvent pas créer un 12e joueur |
+| « Chaque équipe affronte les autres de façon unique » | Une seule rencontre par paire d'équipes, quelle que soit l'équipe à domicile : si A–B existe, B–A est refusé | Un tournoi en aller simple ; la base de données le garantit |
+| Match à jouer | Un match peut être créé sans score, puis le score saisi plus tard | Le calendrier se prépare avant les résultats (`/api/matchs/generer/`) |
+| « Stockez et affichez les statistiques » | Les scores sont enregistrés ; buts marqués, buts reçus et points en sont calculés à la lecture | Le classement ne peut pas diverger des scores ([ADR 0004](docs/adr/0004-classement-calcule-a-la-lecture.md)) |
+| Égalité de points et de buts marqués | Les équipes partagent leur rang et sont listées par nom | L'énoncé ne prévoit pas d'autre critère |
 
 ## Organisation
 
 ```
 config/          réglages (base, dev, test, prod), routes, WSGI/ASGI
 apps/core/       accueil, santé, format d'erreur commun de l'API, validation des serializers par le modèle
-apps/tournoi/    domaine du tournoi : équipes et joueurs (modèles, API, pages, administration)
+apps/tournoi/    domaine du tournoi : équipes, joueurs, matchs et classement (modèles, API, pages, administration)
 frontend/        tokens de couleur (DTCG), paires de contraste, icônes, thème et composants (SCSS), scripts de compilation
 templates/       gabarits HTML ; templates/components/ pour les composants
 requirements/    dépendances déclarées (.in), compilées dans requirements*.txt
