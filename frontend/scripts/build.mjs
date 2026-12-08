@@ -1,6 +1,6 @@
 // Builds the interface assets into static/dist/:
 //   1. tokens: DTCG JSON -> Sass variables      3. icons: Lucide SVG sprite
-//   2. contrast check (fails the build)         4. CSS (Sass + Bootstrap), Bootstrap JS and the app's JS
+//   2. contrast check (fails the build)         4. CSS (Sass + Bootstrap), Bootstrap JS, htmx and the app's JS
 // Usage: npm run build   |   npm run watch (rebuilds on every token or SCSS change)
 import { copyFileSync, mkdirSync, watch, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -16,7 +16,7 @@ const outputs = {
   appJs: "static/dist/js",
 };
 // The app's own scripts, copied as they are (small, readable, no bundler needed).
-const appScripts = ["frontend/js/header.js", "frontend/js/toaster.js"];
+const appScripts = ["frontend/js/header.js", "frontend/js/toaster.js", "frontend/js/htmx-app.js"];
 
 function compileCss() {
   const result = sass.compile("frontend/scss/main.scss", {
@@ -37,7 +37,9 @@ function copyJs() {
   copyFileSync("node_modules/bootstrap/dist/js/bootstrap.bundle.min.js", outputs.js);
   // The bundle references its source map; collectstatic's manifest storage fails without it.
   copyFileSync("node_modules/bootstrap/dist/js/bootstrap.bundle.min.js.map", `${outputs.js}.map`);
-  console.log(`JS copié : ${outputs.js}`);
+  // htmx (ADR 0006), served from static/dist like Bootstrap: no CDN.
+  copyFileSync("node_modules/htmx.org/dist/htmx.min.js", `${outputs.appJs}/htmx.min.js`);
+  console.log(`JS copié : ${outputs.js}, ${outputs.appJs}/htmx.min.js`);
 }
 
 function copyAppJs() {

@@ -12,10 +12,11 @@ Application web de gestion d'un tournoi de football : équipes, joueurs, matchs 
 - Python 3.12, Django 4.2 (LTS), Django REST Framework
 - PostgreSQL 17
 - Bootstrap 5.3 au style HeroUI, accent bleu Scanlitt, mode clair, contrastes WCAG AA vérifiés à la compilation (Sass, Node 20 ou plus)
+- htmx : recherche, filtres, pagination et changement d'équipe sans recharger la page, tout en restant utilisable sans JavaScript
 - Elasticsearch pour la recherche avancée
 - Docker et Docker Compose
 
-Les choix de versions sont justifiés dans [l'ADR 0001](docs/adr/0001-choix-des-versions.md), l'organisation de l'interface dans [l'ADR 0002](docs/adr/0002-style-heroui-accent-scanlitt-accessibilite.md), l'emplacement des règles métier dans [l'ADR 0003](docs/adr/0003-regles-metier-dans-les-modeles.md), le calcul du classement dans [l'ADR 0004](docs/adr/0004-classement-calcule-a-la-lecture.md), le choix du mode clair seul dans [l'ADR 0005](docs/adr/0005-mode-clair-uniquement.md).
+Les choix de versions sont justifiés dans [l'ADR 0001](docs/adr/0001-choix-des-versions.md), l'organisation de l'interface dans [l'ADR 0002](docs/adr/0002-style-heroui-accent-scanlitt-accessibilite.md), l'emplacement des règles métier dans [l'ADR 0003](docs/adr/0003-regles-metier-dans-les-modeles.md), le calcul du classement dans [l'ADR 0004](docs/adr/0004-classement-calcule-a-la-lecture.md), le choix du mode clair seul dans [l'ADR 0005](docs/adr/0005-mode-clair-uniquement.md), les mises à jour sans rechargement dans [l'ADR 0006](docs/adr/0006-mises-a-jour-sans-rechargement-htmx.md).
 
 ## Lancer le projet avec Docker
 
@@ -131,3 +132,4 @@ Voir [CONTRIBUTING.md](CONTRIBUTING.md). Pour signaler une faille de sécurité,
 - [HeroUI](https://heroui.com/) : valeurs de couleur et de style, licence MIT
 - [hexui](https://hexui.sh/) : mise en page du pied de page (bloc footer-2), licence MIT, © 2026 Rion
 - [Lucide](https://lucide.dev/) : icônes, licence ISC
+- [htmx](https://htmx.org/) : licence 0BSD

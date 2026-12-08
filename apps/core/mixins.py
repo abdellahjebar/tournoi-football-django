@@ -9,10 +9,22 @@ class SearchPaginateMixin:
 
     Subclasses give the list through get_list_queryset() and may narrow it in
     filter_list() (a filter by position, for instance).
+
+    The list lives in its own template (list_template_name), included by the page.
+    When htmx asks for the list alone (search, filter, page, see ADR 0006), only that
+    template is rendered; a history restore still gets the whole page.
     """
 
     search_field = "nom"
     page_size = 20
+    list_template_name: str = ""
+    list_target = "liste"
+
+    def get_template_names(self) -> list[str]:
+        htmx = getattr(self.request, "htmx", None)
+        if htmx and htmx.target == self.list_target and not htmx.history_restore_request:
+            return [self.list_template_name]
+        return super().get_template_names()
 
     def get_list_queryset(self) -> QuerySet:
         raise NotImplementedError

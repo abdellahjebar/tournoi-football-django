@@ -3,6 +3,8 @@ Menu « Changer d'équipe » d'une ligne de la liste des joueurs (Dropdown de He
 Chaque équipe est un bouton du formulaire : un clic l'affecte. L'équipe actuelle est cochée, les équipes complètes
 sont grisées ; la limite de 11 reste vérifiée par le modèle. Contexte : joueur, equipes (avec nb_joueurs), max_joueurs.
 Le menu est positionné en « fixed » pour ne pas être coupé par le défilement horizontal du tableau.
+Avec htmx (hx-boost de la liste), le formulaire est envoyé sans recharger la page : la vue redirige vers la liste,
+qui revient seule et à jour ; l'adresse de la page ne change pas (hx-push-url="false").
 {% endcomment %}
 {% load ui %}
 <div class="dropdown">
@@ -10,7 +12,7 @@ Le menu est positionné en « fixed » pour ne pas être coupé par le défileme
     {% if joueur.equipe_id %}Changer{% else %}Affecter{% endif %}<span class="visually-hidden"> l'équipe de {{ joueur.nom }}</span>
     {% include "components/icon.html" with name="chevron-down" class="dropdown-chevron" %}
   </button>
-  <form method="post" action="{% url 'tournoi:joueur-equipe' joueur.pk %}" class="dropdown-menu dropdown-menu-end scroll-shadow-y">
+  <form method="post" action="{% url 'tournoi:joueur-equipe' joueur.pk %}" class="dropdown-menu dropdown-menu-end scroll-shadow-y" hx-push-url="false">
     {% csrf_token %}
     <input type="hidden" name="retour" value="{{ request.GET.urlencode }}">
     <div class="dropdown-header">Affecter {{ joueur.nom }} à</div>
