@@ -1,0 +1,63 @@
+// Couche 1 : variables Bootstrap alimentées par les couleurs Scanlitt.
+// Seules les couleurs changent. Typographie, arrondis et ombres restent ceux de Bootstrap.
+// Chargé avant bootstrap/scss/variables, qui ne remplace pas une variable déjà définie (!default).
+
+// Couleurs de thème
+$primary: $sl-color-blue-600;
+$secondary: $sl-color-navy-700;
+$success: $sl-color-green-700;
+$info: $sl-color-blue-400;
+$warning: $sl-color-amber-500;
+$danger: $sl-color-red-700;
+$light: $sl-color-gray-50;
+$dark: $sl-color-blue-900;
+
+// Texte calculé sur un fond coloré (boutons, badges) : navy plutôt que noir.
+$color-contrast-dark: $sl-color-navy-900;
+$color-contrast-light: $sl-color-white;
+
+// Variantes claires (fonds d'alerte, badges) et foncées (texte posé dessus).
+// Chaque paire fond / texte est contrôlée WCAG AA dans le paquet de tokens.
+$primary-bg-subtle: $sl-color-blue-50;
+$primary-border-subtle: $sl-color-blue-200;
+$primary-text-emphasis: $sl-color-blue-900;
+$secondary-bg-subtle: $sl-color-navy-50;
+$secondary-border-subtle: $sl-color-navy-200;
+$secondary-text-emphasis: $sl-color-navy-900;
+$success-bg-subtle: $sl-color-green-50;
+$success-border-subtle: $sl-color-green-200;
+$success-text-emphasis: $sl-color-green-700;
+$info-bg-subtle: $sl-color-blue-50;
+$info-border-subtle: $sl-color-blue-200;
+$info-text-emphasis: $sl-color-blue-900;
+$warning-bg-subtle: $sl-color-amber-50;
+$warning-border-subtle: $sl-color-amber-200;
+$warning-text-emphasis: $sl-color-amber-900;
+$danger-bg-subtle: $sl-color-red-50;
+$danger-border-subtle: $sl-color-red-200;
+$danger-text-emphasis: $sl-color-red-700;
+$light-bg-subtle: $sl-color-gray-50;
+$light-border-subtle: $sl-color-gray-200;
+$light-text-emphasis: $sl-color-navy-700;
+$dark-bg-subtle: $sl-color-navy-100;
+$dark-border-subtle: $sl-color-navy-300;
+$dark-text-emphasis: $sl-color-navy-900;
+
+// Corps de page et texte
+$body-bg: $sl-color-surface-default;
+$body-color: $sl-color-content-primary;
+$body-secondary-color: $sl-color-content-secondary;
+$body-secondary-bg: $sl-color-surface-muted;
+$body-tertiary-color: $sl-color-content-muted;
+$body-tertiary-bg: $sl-color-surface-canvas;
+$headings-color: $sl-color-content-heading;
+
+// Liens
+$link-color: $sl-color-content-link;
+$link-hover-color: $sl-color-content-link-hover;
+
+// Bordures : décoratives en gris clair, contrôles de formulaire en navy (contraste 3,5:1, WCAG 1.4.11).
+$border-color: $sl-color-line-default;
+$input-border-color: $sl-color-line-strong;
+$form-check-input-border: 1px solid $sl-color-line-strong;
+$form-select-border-color: $sl-color-line-strong;

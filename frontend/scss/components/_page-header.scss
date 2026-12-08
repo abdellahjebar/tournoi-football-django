@@ -1,0 +1,23 @@
+// Composant : en-tête de page. Gabarit : templates/components/page_header.html
+// Titre, phrase d'introduction facultative, action principale facultative.
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacer;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-block: $spacer * 2 $spacer * 1.5;
+  margin-bottom: $spacer * 2;
+  border-bottom: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
+}
+
+.page-header__title {
+  margin-bottom: 0;
+}
+
+.page-header__lead {
+  max-width: 60ch;
+  margin: $spacer * .5 0 0;
+  color: var(--#{$prefix}secondary-color);
+}
