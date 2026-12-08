@@ -2,10 +2,10 @@ from django.contrib import messages
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import ValidationError
 from django.db.models import QuerySet
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse_lazy
-from django.utils.http import url_has_allowed_host_and_scheme
+from django.urls import reverse, reverse_lazy
+from django.utils.http import urlencode
 from django.views import View
 from django.views.generic import CreateView
 
@@ -72,6 +72,10 @@ class JoueurListCreateView(SearchPaginateMixin, SuccessMessageMixin, CreateView)
             return self.form_invalid(form)
 
 
+# Query parameters of the players list kept when coming back to it.
+RETOUR_PARAMETRES = ("q", "poste", "page")
+
+
 class JoueurEquipeView(View):
     """Changes a player's team from the players list, then goes back to the same list page."""
 
@@ -93,10 +97,16 @@ class JoueurEquipeView(View):
                 messages.success(request, f"{nom} n'a plus d'équipe.")
             else:
                 messages.success(request, f"{nom} affecté à {joueur.equipe.nom}.")
-        # Back to the same list page, only if the address stays on this site.
-        suivant = request.POST.get("next", "")
-        if url_has_allowed_host_and_scheme(
-            url=suivant, allowed_hosts={request.get_host()}, require_https=request.is_secure()
-        ):
-            return redirect(suivant)
-        return redirect("tournoi:joueurs")
+        return redirect(self.retour(request))
+
+    @staticmethod
+    def retour(request: HttpRequest) -> str:
+        """The players list with the search, filter and page the form came from.
+
+        The form sends only the list's query string; the address itself is always
+        built from this site's route, so the redirect can never leave the site.
+        """
+        filtres = QueryDict(request.POST.get("retour", ""))
+        gardes = {cle: filtres[cle] for cle in RETOUR_PARAMETRES if filtres.get(cle)}
+        url = reverse("tournoi:joueurs")
+        return f"{url}?{urlencode(gardes)}" if gardes else url

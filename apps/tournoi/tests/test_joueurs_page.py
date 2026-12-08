@@ -94,6 +94,13 @@ class JoueursPageTests(TestCase):
         self.assertContains(response, 'href="?poste=gardien" aria-current="true">Gardien</a>')
         self.assertContains(response, "1 joueur trouvé")
 
+    def test_row_forms_carry_the_list_filters(self):
+        Joueur.objects.create(nom="Hugo", poste=Poste.GARDIEN)
+
+        response = self.client.get(self.url, {"poste": "gardien", "q": "hu"})
+
+        self.assertContains(response, '<input type="hidden" name="retour" value="poste=gardien&amp;q=hu">')
+
     def test_unknown_position_is_ignored(self):
         Joueur.objects.create(nom="Hugo", poste=Poste.GARDIEN)
 
@@ -151,7 +158,7 @@ class AffectationTests(TestCase):
         self.assertEqual(self.url, f"/joueurs/{self.joueur.pk}/equipe/")
 
     def test_assigns_and_returns_to_the_same_list_page(self):
-        response = self.client.post(self.url, {"equipe": self.equipe.pk, "next": "/joueurs/?poste=gardien&page=2"})
+        response = self.client.post(self.url, {"equipe": self.equipe.pk, "retour": "poste=gardien&page=2"})
 
         self.assertRedirects(response, "/joueurs/?poste=gardien&page=2", fetch_redirect_response=False)
         self.joueur.refresh_from_db()
@@ -191,8 +198,14 @@ class AffectationTests(TestCase):
 
         self.assertContains(response, "alert-danger")
 
-    def test_external_next_falls_back_to_the_players_page(self):
-        response = self.client.post(self.url, {"equipe": "", "next": "https://exemple.org/"})
+    def test_return_address_is_always_built_on_this_site(self):
+        retour = "next=https://exemple.org/&q=hugo&autre=x"
+        response = self.client.post(self.url, {"equipe": "", "retour": retour})
+
+        self.assertRedirects(response, "/joueurs/?q=hugo", fetch_redirect_response=False)
+
+    def test_without_return_filters_goes_back_to_the_list(self):
+        response = self.client.post(self.url, {"equipe": ""})
 
         self.assertRedirects(response, "/joueurs/", fetch_redirect_response=False)
 

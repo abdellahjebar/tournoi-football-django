@@ -46,7 +46,7 @@
                 <td>
                   <form method="post" action="{% url 'tournoi:joueur-equipe' joueur.pk %}" class="d-flex gap-2">
                     {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <input type="hidden" name="retour" value="{{ request.GET.urlencode }}">
                     <label class="visually-hidden" for="equipe-{{ joueur.pk }}">Équipe de {{ joueur.nom }}</label>
                     <select class="form-select form-select-sm" id="equipe-{{ joueur.pk }}" name="equipe">
                       <option value=""{% if not joueur.equipe_id %} selected{% endif %}>Sans équipe</option>
