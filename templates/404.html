@@ -4,5 +4,5 @@
 
 {% block content %}
 {% url 'core:home' as home_url %}
-{% include "components/page_header.html" with title="Page introuvable" lead="L'adresse demandée n'existe pas ou a été déplacée." action_url=home_url action_label="Retour à l'accueil" %}
+{% include "components/page_header.html" with title="Page introuvable" lead="L'adresse demandée n'existe pas ou a été déplacée." action_url=home_url action_label="Retour à l'accueil" action_icon="house" %}
 {% endblock %}

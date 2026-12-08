@@ -1,4 +1,6 @@
+import json
 import logging
+from typing import Any
 
 from django.conf import settings
 from django.db import DatabaseError, connection
@@ -23,6 +25,12 @@ class CatalogueView(TemplateView):
         if not settings.UI_CATALOGUE:
             raise Http404
         return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        icons_file = settings.BASE_DIR / "frontend" / "icons.json"
+        context["icon_names"] = json.loads(icons_file.read_text(encoding="utf-8"))["icons"]
+        return context
 
 
 @never_cache

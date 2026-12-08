@@ -15,6 +15,12 @@ class BaseLayoutTests(TestCase):
         self.assertContains(response, 'href="#contenu"')
         self.assertContains(response, 'id="contenu"')
 
+    def test_color_scheme_follows_the_system(self):
+        response = self.client.get(reverse("core:home"))
+
+        self.assertContains(response, '<meta name="color-scheme" content="light dark">')
+        self.assertNotContains(response, "data-bs-theme")
+
     def test_current_page_is_marked_in_the_navigation(self):
         response = self.client.get(reverse("core:home"))
 
@@ -78,6 +84,7 @@ class CatalogueTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "components/page_header.html")
+        self.assertIn("plus", response.context["icon_names"])
 
 
 class ErrorPageTests(TestCase):

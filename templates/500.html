@@ -4,5 +4,5 @@
 
 {% block content %}
 {% url 'core:home' as home_url %}
-{% include "components/page_header.html" with title="Erreur du serveur" lead="Un problème inattendu est survenu. Il a été enregistré ; réessayez dans quelques instants." action_url=home_url action_label="Retour à l'accueil" %}
+{% include "components/page_header.html" with title="Erreur du serveur" lead="Un problème inattendu est survenu. Réessayez dans quelques instants." action_url=home_url action_label="Retour à l'accueil" action_icon="house" %}
 {% endblock %}
