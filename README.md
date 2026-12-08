@@ -8,11 +8,11 @@ Application web de gestion d'un tournoi de football : équipes, joueurs, matchs 
 
 - Python 3.12, Django 4.2 (LTS), Django REST Framework
 - PostgreSQL 17
-- Bootstrap 5.3 aux couleurs de Scanlitt, avec des composants dérivés (Sass, Node 20 ou plus)
+- Bootstrap 5.3 au style HeroUI, accent bleu Scanlitt, modes clair et sombre, contrastes WCAG AA vérifiés à la compilation (Sass, Node 20 ou plus)
 - Elasticsearch pour la recherche avancée
 - Docker et Docker Compose
 
-Les choix de versions sont justifiés dans [l'ADR 0001](docs/adr/0001-choix-des-versions.md), l'organisation de l'interface dans [l'ADR 0002](docs/adr/0002-bootstrap-couleurs-scanlitt-et-composants-derives.md).
+Les choix de versions sont justifiés dans [l'ADR 0001](docs/adr/0001-choix-des-versions.md), l'organisation de l'interface dans [l'ADR 0002](docs/adr/0002-style-heroui-accent-scanlitt-accessibilite.md).
 
 ## Lancer le projet en local
 
@@ -23,8 +23,9 @@ python -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install -r requirements-dev.txt
 
-npm ci                             # Bootstrap et Sass, versions verrouillées
-npm run build                      # compile le CSS dans static/dist (npm run watch pendant le développement)
+npm ci                             # outils du front, versions verrouillées
+npm run build                      # tokens, contrôle des contrastes, icônes, CSS dans static/dist
+                                   # (npm run watch pendant le développement)
 
 cp .env.example .env               # puis renseigner DJANGO_SECRET_KEY et DATABASE_URL
 python manage.py migrate
@@ -55,7 +56,7 @@ pre-commit install                 # contrôles automatiques à chaque commit
 ```
 config/          réglages (base, dev, test, prod), routes, WSGI/ASGI
 apps/core/       accueil, santé, format d'erreur commun de l'API
-frontend/        thème Bootstrap (SCSS), composants dérivés, scripts de compilation
+frontend/        tokens de couleur (DTCG), paires de contraste, icônes, thème et composants (SCSS), scripts de compilation
 templates/       gabarits HTML ; templates/components/ pour les composants
 requirements/    dépendances déclarées (.in), compilées dans requirements*.txt
 docs/adr/        décisions d'architecture
@@ -76,3 +77,9 @@ Voir [CONTRIBUTING.md](CONTRIBUTING.md). Pour signaler une faille de sécurité,
 ## Licence
 
 [MIT](LICENSE)
+
+## Crédits
+
+- [Bootstrap](https://getbootstrap.com/) : licence MIT
+- [HeroUI](https://heroui.com/) : valeurs de couleur et de style, licence MIT
+- [Lucide](https://lucide.dev/) : icônes, licence ISC
