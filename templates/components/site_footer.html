@@ -1,0 +1,46 @@
+{% comment %}
+Composant : pied de page du site, inclus par base.html.
+Mise en page inspirée du bloc footer-2 de hexui (https://hexui.sh, licence MIT, © 2026 Rion) :
+à gauche la marque, une description et le lien vers le code ; à droite une grille de sections de liens.
+Seulement de vrais liens de l'application, de son API et de son dépôt.
+{% endcomment %}{% with depot="https://github.com/abdellahjebar/tournoi-football-django" %}
+<footer class="app-footer">
+  <div class="container app-footer__inner">
+    <div class="app-footer__brand">
+      <a class="app-footer__logo" href="{% url 'core:home' %}">{% include "components/icon.html" with name="trophy" %}Tournoi Football</a>
+      <p class="app-footer__lead">Gestion des équipes, des joueurs, des matchs et du classement.</p>
+      <a class="btn btn-ghost btn-sm app-footer__code" href="{{ depot }}">{% include "components/icon.html" with name="code-xml" %}Code source</a>
+    </div>
+
+    <nav class="app-footer__nav" aria-label="Pied de page">
+      <div>
+        <h2 class="app-footer__title">Tournoi</h2>
+        <ul class="app-footer__links">
+          <li><a href="{% url 'core:home' %}">Accueil</a></li>
+          <li><a href="{% url 'tournoi:equipes' %}">Équipes</a></li>
+          <li><a href="{% url 'tournoi:joueurs' %}">Joueurs</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="app-footer__title">API</h2>
+        <ul class="app-footer__links">
+          <li><a href="{% url 'api-docs' %}">Documentation</a></li>
+          <li><a href="{% url 'api:api-root' %}">API navigable</a></li>
+          <li><a href="{% url 'api-schema' %}">Schéma OpenAPI</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="app-footer__title">Projet</h2>
+        <ul class="app-footer__links">
+          <li><a href="{{ depot }}/blob/main/SECURITY.md">Sécurité</a></li>
+          <li><a href="{{ depot }}/blob/main/CONTRIBUTING.md">Contribuer</a></li>
+          <li><a href="{{ depot }}/blob/main/LICENSE">Licence MIT</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+  <div class="container">
+    <p class="app-footer__bottom">© {% now "Y" %} Tournoi Football · Django, Django REST Framework et Bootstrap</p>
+  </div>
+</footer>
+{% endwith %}

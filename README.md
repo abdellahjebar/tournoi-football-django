@@ -129,4 +129,5 @@ Voir [CONTRIBUTING.md](CONTRIBUTING.md). Pour signaler une faille de sécurité,
 
 - [Bootstrap](https://getbootstrap.com/) : licence MIT
 - [HeroUI](https://heroui.com/) : valeurs de couleur et de style, licence MIT
+- [hexui](https://hexui.sh/) : mise en page du pied de page (bloc footer-2), licence MIT, © 2026 Rion
 - [Lucide](https://lucide.dev/) : icônes, licence ISC

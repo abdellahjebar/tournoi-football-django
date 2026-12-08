@@ -1,0 +1,92 @@
+// Pied de page du site. Gabarit : templates/components/site_footer.html
+// Mise en page inspirée du bloc footer-2 de hexui (licence MIT) : marque à gauche, grille de liens à droite.
+// Il reprend les repères de l'en-tête : même conteneur, même trait de séparation, mêmes couleurs secondaires.
+
+.app-footer {
+  font-size: $font-size-sm;
+  color: var(--#{$prefix}secondary-color);
+  background-color: var(--app-surface-secondary);
+  border-top: 1px solid var(--#{$prefix}border-color);
+}
+
+.app-footer__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-block: 3rem 2rem;
+
+  @include media-breakpoint-up(md) {
+    flex-direction: row;
+    gap: 3rem;
+  }
+}
+
+.app-footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  align-items: flex-start;
+
+  @include media-breakpoint-up(md) {
+    flex: 0 0 18rem;
+  }
+}
+
+.app-footer__logo {
+  display: inline-flex;
+  gap: .5rem;
+  align-items: center;
+  font-size: $font-size-base;
+  font-weight: 600;
+  color: var(--#{$prefix}body-color);
+  text-decoration: none;
+}
+
+.app-footer__lead {
+  margin: 0;
+}
+
+.app-footer__code {
+  margin-inline-start: -.5rem;
+}
+
+.app-footer__nav {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1.5rem 2rem;
+}
+
+.app-footer__title {
+  margin-bottom: .75rem;
+  font-size: $font-size-sm;
+  font-weight: 600;
+  color: var(--#{$prefix}body-color);
+  letter-spacing: 0;
+}
+
+.app-footer__links {
+  display: grid;
+  gap: .5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  a {
+    color: var(--#{$prefix}secondary-color);
+    text-decoration: none;
+    border-radius: .25rem;
+    transition: color .15s ease;
+
+    &:hover {
+      color: var(--#{$prefix}body-color);
+    }
+  }
+}
+
+.app-footer__bottom {
+  padding-block: 1.25rem;
+  margin: 0;
+  font-size: $font-size-sm * .9;
+  border-top: 1px solid var(--#{$prefix}border-color);
+}

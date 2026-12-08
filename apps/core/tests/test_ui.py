@@ -29,6 +29,27 @@ class BaseLayoutTests(TestCase):
 
         self.assertContains(response, 'aria-current="page"', count=1)
 
+    def test_sticky_header_without_title(self):
+        response = self.client.get(reverse("tournoi:equipes"))
+
+        self.assertContains(response, '<header class="app-header" data-app-header>')
+        self.assertContains(response, "data-header-sentinel")
+        self.assertContains(response, "dist/js/header.js")
+        self.assertNotContains(response, "navbar-brand")
+        self.assertNotContains(response, "navbar-toggler")
+        self.assertContains(response, 'class="app-nav__link active" href="/equipes/" aria-current="page"')
+
+    def test_footer_links_point_to_real_pages(self):
+        response = self.client.get(reverse("core:home"))
+
+        self.assertContains(response, '<nav class="app-footer__nav" aria-label="Pied de page">')
+        for name in ("tournoi:equipes", "tournoi:joueurs", "api-docs", "api-schema", "api:api-root"):
+            self.assertContains(response, f'href="{reverse(name)}"')
+        self.assertContains(
+            response, 'href="https://github.com/abdellahjebar/tournoi-football-django/blob/main/LICENSE"'
+        )
+        self.assertNotContains(response, 'href="#"')
+
     def test_messages_become_notifications(self):
         messages = [Message(constants.SUCCESS, "Équipe créée."), Message(constants.ERROR, "Équipe complète.")]
         html = render_to_string("base.html", {"messages": messages})
@@ -275,6 +296,7 @@ class CatalogueTests(TestCase):
         self.assertContains(response, "components/segmented_control.html")
         self.assertContains(response, "dropdown-item--current")
         self.assertContains(response, 'data-toaster-afficher="danger"')
+        self.assertContains(response, "components/site_footer.html")
 
 
 class ErrorPageTests(TestCase):

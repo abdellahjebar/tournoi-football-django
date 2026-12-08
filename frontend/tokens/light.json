@@ -18,6 +18,10 @@
         },
         "fill-hover": {
           "$value": "{color.neutral.150}"
+        },
+        "glass": {
+          "$value": "{color.neutral.50-a80}",
+          "$description": "Sticky header once the page scrolls: canvas at 80 %, blurred (backdrop-filter)."
         }
       },
       "text": {

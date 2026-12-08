@@ -1,33 +1,104 @@
-// Barre de navigation de l'application : liens en pastille, le lien actif posé sur une surface.
+// En-tête de l'application : barre fixée en haut, liens centrés dans une pastille (segmented).
+// Gabarit : templates/base.html ; script : frontend/js/header.js.
+// En haut de page, la barre se fond dans le fond de page. Dès qu'on fait défiler (data-scrolled="true"),
+// elle prend un fond translucide flouté, une bordure fine et une ombre douce (Navbar de HeroUI v2, isBlurred).
+// Sans JavaScript, la barre garde ce second état. Elle devient opaque quand le flou n'est pas pris en charge,
+// quand le système demande moins de transparence ou plus de contraste.
+
+html {
+  scroll-padding-top: 5rem; // les ancres et le focus ne passent pas sous la barre
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: $zindex-sticky;
+  background-color: var(--app-glass);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: var(--app-header-shadow);
+  transition: background-color .15s ease, box-shadow .15s ease;
+
+  &[data-scrolled="false"] {
+    background-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .app-header:not([data-scrolled="false"]) {
+    background-color: var(--#{$prefix}body-bg);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .app-header:not([data-scrolled="false"]) {
+    background-color: var(--#{$prefix}body-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+// Repère invisible en haut du document : header.js observe s'il est encore à l'écran.
+.app-header-sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
 
 .app-navbar {
-  padding-block: .75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 4rem;
+}
 
-  .navbar-brand {
-    display: inline-flex;
-    gap: .5rem;
-    align-items: center;
-    font-weight: 600;
+// Pastille des liens. Sur un écran très étroit, elle défile à l'horizontale plutôt que de passer à la ligne.
+.app-nav {
+  display: flex;
+  gap: .25rem;
+  max-width: 100%;
+  padding: .25rem;
+  margin: 0;
+  overflow-x: auto;
+  list-style: none;
+  background-color: var(--app-surface-secondary);
+  border-radius: 50rem;
+  scrollbar-width: none;
+}
+
+.app-nav__link {
+  display: block;
+  padding: .5rem 1rem;
+  font-size: $font-size-sm;
+  font-weight: 500;
+  color: var(--#{$prefix}secondary-color);
+  white-space: nowrap;
+  text-decoration: none;
+  border-radius: 50rem;
+  transition: color .15s ease, background-color .15s ease;
+
+  &:hover {
+    color: var(--#{$prefix}body-color);
   }
 
-  .nav-link {
-    padding-inline: .875rem;
-    color: var(--#{$prefix}secondary-color);
-    border-radius: 50rem;
-
-    &:hover,
-    &:focus-visible {
-      color: var(--#{$prefix}body-color);
-    }
-
-    &.active {
-      color: var(--#{$prefix}body-color);
-      background-color: var(--app-nav-active-bg);
-      box-shadow: var(--app-nav-active-shadow);
-    }
+  &:focus-visible {
+    outline: 2px solid var(--app-accent-indicator);
+    outline-offset: -2px;
   }
 
-  .navbar-toggler {
-    border: 0;
+  &.active {
+    color: var(--#{$prefix}body-color);
+    background-color: var(--app-nav-active-bg);
+    box-shadow: var(--app-nav-active-shadow);
+  }
+
+  @include media-breakpoint-up(sm) {
+    padding-inline: 1.25rem;
   }
 }

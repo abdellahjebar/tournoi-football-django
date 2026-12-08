@@ -16,7 +16,7 @@ const outputs = {
   appJs: "static/dist/js",
 };
 // The app's own scripts, copied as they are (small, readable, no bundler needed).
-const appScripts = ["frontend/js/toaster.js"];
+const appScripts = ["frontend/js/header.js", "frontend/js/toaster.js"];
 
 function compileCss() {
   const result = sass.compile("frontend/scss/main.scss", {
