@@ -57,7 +57,8 @@ python manage.py runserver
 | Adresse | Contenu |
 |---|---|
 | http://localhost:8000/ | Accueil |
-| http://localhost:8000/equipes/ | Équipes : liste, recherche par nom et création |
+| http://localhost:8000/equipes/ | Équipes : liste avec leur effectif, recherche par nom et création |
+| http://localhost:8000/joueurs/ | Joueurs : liste, recherche par nom, filtre par poste, création et affectation à une équipe |
 | http://localhost:8000/api/docs/ | Documentation de l'API (Swagger) |
 | http://localhost:8000/api/equipes/ | Équipes : liste paginée, création, consultation, modification, suppression ; `?ville=`, `?search=`, `?ordering=` (dont `nb_joueurs`) |
 | http://localhost:8000/api/equipes/{id}/joueurs/ | Joueurs d'une équipe |
