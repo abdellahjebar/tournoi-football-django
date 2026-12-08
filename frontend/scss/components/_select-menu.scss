@@ -1,0 +1,83 @@
+// Composant : liste de choix (Select de HeroUI), au style du menu déroulant (_dropdown.scss).
+// Script : frontend/js/select-menu.js, sur les <select> marqués data-select-menu (field_widget).
+// Le champ garde l'apparence d'un form-select (bordure, chevron, focus) ; la liste reprend la surface, l'ombre
+// et les entrées arrondies du menu. L'option choisie est cochée, l'option active a le fond du survol.
+
+.select-menu {
+  position: relative;
+}
+
+// Le <select> natif reste dans le formulaire (valeur envoyée, validation) mais n'est plus affiché.
+.select-menu__natif {
+  @include visually-hidden;
+}
+
+.select-menu__bouton {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+
+  &[aria-disabled="true"] {
+    cursor: default;
+    background-color: var(--#{$prefix}secondary-bg);
+  }
+}
+
+// Invite d'un champ obligatoire encore vide (« Choisir un poste »).
+.select-menu__bouton--vide {
+  color: var(--#{$prefix}secondary-color);
+}
+
+.select-menu__liste {
+  top: calc(100% + .25rem);
+  left: 0;
+  width: 100%;
+  margin: 0;
+}
+
+// Ouverte vers le haut quand il n'y a pas la place en dessous.
+.select-menu__liste--haut {
+  top: auto;
+  bottom: calc(100% + .25rem);
+}
+
+.select-menu__option {
+  cursor: pointer;
+  user-select: none;
+
+  &.active {
+    background-color: var(--app-fill);
+  }
+
+  &[aria-disabled="true"] {
+    cursor: default;
+    opacity: .6;
+
+    &:hover {
+      background-color: transparent;
+    }
+  }
+}
+
+.select-menu__libelle {
+  display: inline-flex;
+  gap: .5rem;
+  align-items: center;
+  min-width: 0;
+}
+
+// La coche garde sa place sur chaque ligne, pour que les noms restent alignés.
+.select-menu__coche {
+  color: var(--#{$prefix}primary);
+  visibility: hidden;
+
+  .is-current & {
+    visibility: visible;
+  }
+}
+
+.select-menu__option.is-current {
+  font-weight: 600;
+}

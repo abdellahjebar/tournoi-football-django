@@ -1,3 +1,4 @@
+from django import forms
 from django.core.paginator import Paginator
 from django.template import Context, Template
 from django.test import RequestFactory, SimpleTestCase
@@ -14,8 +15,18 @@ class FieldWidgetTests(SimpleTestCase):
         self.assertIn('aria-describedby="id_nom-aide"', html)
         self.assertNotIn("aria-invalid", html)
 
-    def test_choice_field_is_a_select(self):
-        self.assertIn('class="form-select"', field_widget(CatalogueForm()["poste"]))
+    def test_choice_field_is_a_select_shown_as_a_list(self):
+        html = field_widget(CatalogueForm()["poste"])
+
+        self.assertIn('class="form-select"', html)
+        self.assertIn("data-select-menu", html)
+
+    def test_text_and_multiple_choice_fields_are_not_lists(self):
+        class Form(forms.Form):
+            postes = forms.MultipleChoiceField(choices=[("a", "A")])
+
+        self.assertNotIn("data-select-menu", field_widget(CatalogueForm()["nom"]))
+        self.assertNotIn("data-select-menu", field_widget(Form()["postes"]))
 
     def test_field_without_help_or_error_has_no_description(self):
         self.assertNotIn("aria-describedby", field_widget(CatalogueForm()["ville"]))

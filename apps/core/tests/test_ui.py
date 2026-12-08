@@ -72,6 +72,12 @@ class BaseLayoutTests(TestCase):
         self.assertIn('tabindex="-1" hx-history-elt>', html)
         self.assertIn('<p class="visually-hidden" aria-live="polite" data-annonce-region></p>', html)
 
+    def test_list_script_and_icon_sprite_address(self):
+        html = render_to_string("base.html", {})
+
+        self.assertIn("dist/js/select-menu.js", html)
+        self.assertIn('data-icones="/static/dist/icons.svg"', html)
+
     def test_notification_script_and_templates_are_always_there(self):
         html = render_to_string("base.html", {})
 
