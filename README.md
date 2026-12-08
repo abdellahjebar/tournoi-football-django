@@ -14,9 +14,28 @@ Application web de gestion d'un tournoi de football : équipes, joueurs, matchs 
 
 Les choix de versions sont justifiés dans [l'ADR 0001](docs/adr/0001-choix-des-versions.md), l'organisation de l'interface dans [l'ADR 0002](docs/adr/0002-style-heroui-accent-scanlitt-accessibilite.md).
 
-## Lancer le projet en local
+## Lancer le projet avec Docker
 
-Prérequis : Python 3.12, Node 20 ou plus et une base PostgreSQL. Le lancement complet avec Docker arrive dans un prochain jalon.
+Prérequis : Docker et Docker Compose.
+
+```bash
+cp .env.example .env               # puis renseigner DJANGO_SECRET_KEY
+docker compose up --build
+```
+
+L'application répond sur http://localhost:8000/. Compose démarre PostgreSQL 17, applique les migrations, puis lance l'application avec les réglages de production (gunicorn, whitenoise, utilisateur non privilégié). Les données sont conservées dans un volume : `docker compose down -v` les efface.
+
+Pour développer dans les conteneurs (code monté, rechargement automatique, page catalogue) :
+
+```bash
+docker compose -f compose.yaml -f compose.dev.yaml up --build
+```
+
+Sous Windows, les modifications d'un dossier monté ne sont pas signalées au conteneur : Django se recharge quand même, mais pour recompiler le CSS à chaque modification, on lance `npm run watch` sur la machine hôte.
+
+## Lancer le projet sans Docker
+
+Prérequis : Python 3.12, Node 20 ou plus et une base PostgreSQL.
 
 ```bash
 python -m venv .venv
@@ -60,6 +79,7 @@ frontend/        tokens de couleur (DTCG), paires de contraste, icônes, thème 
 templates/       gabarits HTML ; templates/components/ pour les composants
 requirements/    dépendances déclarées (.in), compilées dans requirements*.txt
 docs/adr/        décisions d'architecture
+Dockerfile       image de l'application ; compose.yaml (production locale), compose.dev.yaml (développement)
 ```
 
 ### Format des erreurs de l'API
