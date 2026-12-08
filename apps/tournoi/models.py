@@ -5,6 +5,7 @@ through ModelForm validation and the API through ModelCleanSerializerMixin, so a
 is written once (docs/adr/0003-regles-metier-dans-les-modeles.md).
 """
 
+from itertools import combinations
 from typing import Any, ClassVar
 
 from django.core.exceptions import ValidationError
@@ -169,6 +170,26 @@ class MatchQuerySet(models.QuerySet):
 
     def a_jouer(self) -> "MatchQuerySet":
         return self.filter(buts_domicile__isnull=True)
+
+    def generer_calendrier(self) -> int:
+        """Adds the missing matches so that each team meets every other team once.
+
+        Existing matches are kept, whichever team plays at home, so running it again
+        after adding a team only adds that team's matches. Home and away alternate, so
+        each team plays about half its matches at home. A pair added at the same moment
+        by another request is skipped by the database. Returns the number of matches added.
+        """
+        equipes = list(Equipe.objects.order_by("pk").values_list("pk", flat=True))
+        existantes = {frozenset(paire) for paire in Match.objects.values_list("equipe_domicile", "equipe_exterieur")}
+        nouveaux = [
+            Match(equipe_domicile_id=a, equipe_exterieur_id=b)
+            if (i + j) % 2 == 0
+            else Match(equipe_domicile_id=b, equipe_exterieur_id=a)
+            for (i, a), (j, b) in combinations(enumerate(equipes), 2)
+            if frozenset((a, b)) not in existantes
+        ]
+        Match.objects.bulk_create(nouveaux, ignore_conflicts=True)
+        return len(nouveaux)
 
 
 class Match(ConstraintErrorFieldsMixin, models.Model):
