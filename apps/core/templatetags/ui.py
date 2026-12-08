@@ -6,6 +6,7 @@ from django import forms, template
 from django.core.paginator import Page
 from django.forms.boundfield import BoundField
 from django.http import QueryDict
+from django.utils.html import format_html_join
 from django.utils.safestring import SafeString
 
 register = template.Library()
@@ -38,6 +39,27 @@ def query_replace(context: template.Context, **params: Any) -> str:
     for key, value in params.items():
         query[key] = value
     return f"?{query.urlencode()}"
+
+
+@register.simple_tag(takes_context=True)
+def query_remove(context: template.Context, *keys: str) -> str:
+    """The current address without some parameters, e.g. to clear a search."""
+    request = context["request"]
+    query: QueryDict = request.GET.copy()
+    for key in keys:
+        query.pop(key, None)
+    return f"?{query.urlencode()}" if query else request.path
+
+
+@register.simple_tag(takes_context=True)
+def hidden_query_inputs(context: template.Context, *excluded: str) -> SafeString:
+    """Hidden inputs repeating the current parameters, so a GET form keeps the active filters."""
+    params = context["request"].GET.lists()
+    return format_html_join(
+        "",
+        '<input type="hidden" name="{}" value="{}">',
+        ((key, value) for key, values in params if key not in excluded for value in values),
+    )
 
 
 @register.simple_tag

@@ -1,0 +1,14 @@
+{% comment %}
+Composant : jauge (valeur sur un maximum), par exemple l'effectif d'une équipe.
+Styles : frontend/scss/components/_meter.scss
+Paramètres :
+  value  valeur (obligatoire)
+  max    maximum (obligatoire)
+  label  nom lu par les lecteurs d'écran (obligatoire)
+Exemple :
+  {% include "components/meter.html" with value=8 max=11 label="Effectif de Cavigal" %}
+{% endcomment %}
+<div class="meter{% if value >= max %} meter--full{% endif %}" role="meter" aria-label="{{ label }}" aria-valuenow="{{ value }}" aria-valuemin="0" aria-valuemax="{{ max }}" aria-valuetext="{{ value }} sur {{ max }}">
+  <span class="meter__track"><span class="meter__fill" style="width: {% widthratio value max 100 %}%"></span></span>
+  <span class="meter__text tabular" aria-hidden="true">{{ value }} / {{ max }}</span>
+</div>

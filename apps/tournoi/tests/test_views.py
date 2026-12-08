@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import resolve, reverse
 
-from apps.tournoi.models import NOM_EQUIPE_DEJA_PRIS, Equipe
+from apps.tournoi.models import NOM_EQUIPE_DEJA_PRIS, Equipe, Joueur, Poste
 from apps.tournoi.views import EquipeListCreateView
 
 
@@ -22,6 +22,17 @@ class EquipesPageTests(TestCase):
         self.assertContains(response, "Cavigal")
         self.assertContains(response, '<span class="avatar" aria-hidden="true">CA</span>', html=True)
         self.assertContains(response, 'name="nom"')
+
+    def test_squad_size_is_shown_with_a_meter(self):
+        equipe = Equipe.objects.create(nom="Cavigal", ville="Nice")
+        Joueur.objects.bulk_create(Joueur(nom=f"J{i}", poste=Poste.MILIEU, equipe=equipe) for i in range(8))
+
+        # Session-free GET: page count, page rows with their squad size.
+        with self.assertNumQueries(2):
+            response = self.client.get(self.url)
+
+        self.assertContains(response, 'role="meter" aria-label="Effectif de Cavigal"')
+        self.assertContains(response, 'aria-valuetext="8 sur 11"')
 
     def test_navigation_marks_the_teams_page(self):
         response = self.client.get(self.url)

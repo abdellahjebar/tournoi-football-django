@@ -1,0 +1,19 @@
+// Composant : pastille. Gabarit : templates/components/chip.html
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: .125rem .625rem;
+  font-size: $small-font-size;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--#{$prefix}body-color);
+  white-space: nowrap;
+  background-color: var(--app-fill);
+  border-radius: 50rem;
+}
+
+.chip--accent {
+  color: var(--app-accent-soft-text);
+  background-color: var(--app-accent-soft);
+}

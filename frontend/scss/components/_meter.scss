@@ -1,0 +1,34 @@
+// Composant : jauge. Gabarit : templates/components/meter.html
+
+.meter {
+  display: inline-flex;
+  gap: .5rem;
+  align-items: center;
+  min-width: 8rem;
+}
+
+.meter__track {
+  flex: 1 1 auto;
+  height: .375rem;
+  overflow: hidden;
+  background-color: var(--app-fill);
+  border-radius: 50rem;
+}
+
+.meter__fill {
+  display: block;
+  height: 100%;
+  background-color: var(--app-accent-indicator);
+  border-radius: inherit;
+}
+
+.meter__text {
+  font-size: $small-font-size;
+  color: var(--#{$prefix}secondary-color);
+  white-space: nowrap;
+}
+
+.meter--full .meter__text {
+  font-weight: 600;
+  color: var(--#{$prefix}body-color);
+}
