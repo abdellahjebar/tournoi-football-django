@@ -183,7 +183,7 @@ class AffectationTests(TestCase):
         self.joueur.refresh_from_db()
         self.assertIsNone(self.joueur.equipe)
         self.assertContains(response, "Cavigal compte déjà 11 joueurs")
-        self.assertContains(response, "alert-danger")
+        self.assertContains(response, "toaster__item--danger")
 
     def test_team_filled_meanwhile_is_refused_with_a_message(self):
         erreur = ValidationError({"equipe": "Cavigal compte déjà 11 joueurs, le maximum pour une équipe."})
@@ -196,7 +196,7 @@ class AffectationTests(TestCase):
     def test_unknown_team_is_refused(self):
         response = self.client.post(self.url, {"equipe": 999999}, follow=True)
 
-        self.assertContains(response, "alert-danger")
+        self.assertContains(response, "toaster__item--danger")
 
     def test_return_address_is_always_built_on_this_site(self):
         retour = "next=https://exemple.org/&q=hugo&autre=x"

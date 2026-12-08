@@ -203,6 +203,17 @@
     </div>
   </div>
 
+  <div class="card mb-3"><div class="card-body">
+    <h3 class="card-title">Notifications</h3>
+    <p class="card-subtitle mb-3">Gabarit : <code>components/toast.html</code>, comportement : <code>frontend/js/toaster.js</code>. En bas à droite ; plusieurs notifications s'empilent et se déplient au survol ou au focus (Alt+T). Les succès et les infos se ferment après 4 secondes, les avertissements et les erreurs restent.</p>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn btn-secondary btn-sm" data-toaster-afficher="success" data-texte="Équipe « Cavigal » créée.">Succès</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-toaster-afficher="info" data-texte="276 matchs ajoutés au calendrier.">Info</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-toaster-afficher="warning" data-texte="Aucun match à ajouter.">Avertissement</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-toaster-afficher="danger" data-texte="Cavigal compte déjà 11 joueurs, le maximum pour une équipe.">Erreur</button>
+    </div>
+  </div></div>
+
   <div class="card"><div class="card-body">
     <h3 class="card-title">Icônes</h3>
     <p class="card-subtitle mb-3">Gabarit : <code>components/icon.html</code>. Liste déclarée dans <code>frontend/icons.json</code>.</p>
