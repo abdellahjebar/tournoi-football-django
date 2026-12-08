@@ -15,7 +15,7 @@ class SearchPaginateMixin:
     template is rendered; a history restore still gets the whole page.
     """
 
-    search_field = "nom"
+    search_field: str | None = "nom"  # None: no search on this list
     page_size = 20
     list_template_name: str = ""
     list_target = "liste"
@@ -36,7 +36,7 @@ class SearchPaginateMixin:
         context = super().get_context_data(**kwargs)
         query = self.request.GET.get("q", "").strip()
         items = self.filter_list(self.get_list_queryset())
-        if query:
+        if query and self.search_field:
             items = items.filter(**{f"{self.search_field}__icontains": query})
         context["query"] = query
         context["page_obj"] = Paginator(items, self.page_size).get_page(self.request.GET.get("page"))

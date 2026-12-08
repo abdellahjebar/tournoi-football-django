@@ -1,0 +1,40 @@
+// Saisie du score sur la ligne d'un match. Gabarit : templates/tournoi/_matchs_liste.html
+// Deux petits champs numériques centrés de part et d'autre d'un tiret, puis le bouton d'enregistrement.
+
+.score-form {
+  display: flex;
+  gap: .375rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.score-form__input {
+  width: 3.25rem;
+  padding-inline: .5rem;
+  text-align: center;
+  // Les flèches du navigateur prennent la moitié d'un champ aussi étroit.
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+  }
+}
+
+.score-form__separator {
+  color: var(--#{$prefix}secondary-color);
+}
+
+// Filtre par équipe à côté du choix par état (_matchs_liste.html).
+.filtre-equipe {
+  display: flex;
+  flex: 1 1 12rem;
+  gap: .5rem;
+  max-width: 18rem;
+
+  .select-menu,
+  .form-select {
+    flex: 1;
+  }
+}

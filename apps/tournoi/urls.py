@@ -8,4 +8,7 @@ urlpatterns = [
     path("equipes/", views.EquipeListCreateView.as_view(), name="equipes"),
     path("joueurs/", views.JoueurListCreateView.as_view(), name="joueurs"),
     path("joueurs/<int:pk>/equipe/", views.JoueurEquipeView.as_view(), name="joueur-equipe"),
+    path("matchs/", views.MatchListCreateView.as_view(), name="matchs"),
+    path("matchs/calendrier/", views.CalendrierView.as_view(), name="calendrier"),
+    path("matchs/<int:pk>/score/", views.MatchScoreView.as_view(), name="match-score"),
 ]

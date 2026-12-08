@@ -26,6 +26,7 @@
         <li><a class="app-nav__link{% if current == 'core:home' %} active{% endif %}" href="{% url 'core:home' %}"{% if current == 'core:home' %} aria-current="page"{% endif %}>Accueil</a></li>
         <li><a class="app-nav__link{% if current == 'tournoi:equipes' %} active{% endif %}" href="{% url 'tournoi:equipes' %}"{% if current == 'tournoi:equipes' %} aria-current="page"{% endif %}>Équipes</a></li>
         <li><a class="app-nav__link{% if current == 'tournoi:joueurs' %} active{% endif %}" href="{% url 'tournoi:joueurs' %}"{% if current == 'tournoi:joueurs' %} aria-current="page"{% endif %}>Joueurs</a></li>
+        <li><a class="app-nav__link{% if current == 'tournoi:matchs' %} active{% endif %}" href="{% url 'tournoi:matchs' %}"{% if current == 'tournoi:matchs' %} aria-current="page"{% endif %}>Matchs</a></li>
         <li><a class="app-nav__link" href="{% url 'api-docs' %}">API</a></li>
         {% endwith %}
       </ul>
