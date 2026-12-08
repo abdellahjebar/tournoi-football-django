@@ -3,8 +3,10 @@
 import copy
 from typing import Any
 
+from django.core.exceptions import NON_FIELD_ERRORS
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
+from rest_framework.settings import api_settings
 
 
 class ModelCleanSerializerMixin:
@@ -23,5 +25,9 @@ class ModelCleanSerializerMixin:
         try:
             instance.full_clean()
         except DjangoValidationError as error:
-            raise serializers.ValidationError(serializers.as_serializer_error(error)) from error
+            detail = serializers.as_serializer_error(error)
+            # Django files errors on no field under "__all__"; the API reads them under non_field_errors.
+            if NON_FIELD_ERRORS in detail:
+                detail[api_settings.NON_FIELD_ERRORS_KEY] = detail.pop(NON_FIELD_ERRORS)
+            raise serializers.ValidationError(detail) from error
         return attrs
