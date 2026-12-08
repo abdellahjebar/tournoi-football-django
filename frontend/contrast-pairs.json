@@ -24,6 +24,8 @@
     { "fg": "light.line.field", "bg": "light.bg.canvas", "min": 3 },
     { "fg": "light.accent.indicator", "bg": "light.bg.canvas", "min": 3 },
     { "fg": "light.accent.indicator", "bg": "light.bg.surface", "min": 3 },
+    { "fg": "light.text.primary", "bg": "light.bg.glass", "over": "light.bg.fill-hover", "min": 4.5 },
+    { "fg": "light.text.secondary", "bg": "light.bg.glass", "over": "light.bg.fill-hover", "min": 4.5 },
 
     { "fg": "contrast-more.light.text.secondary", "bg": "light.bg.canvas", "min": 7 },
     { "fg": "contrast-more.light.text.secondary", "bg": "light.bg.surface", "min": 7 },

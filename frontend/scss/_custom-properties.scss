@@ -15,6 +15,8 @@
   --app-nav-active-bg: var(--app-surface);
   --app-nav-active-shadow: var(--app-surface-shadow);
   --app-segmented-active-bg: var(--app-surface);
+  --app-glass: #{$color-light-bg-glass};
+  --app-header-shadow: 0 1px 0 var(--#{$prefix}border-color), 0 6px 16px -8px rgba(0, 0, 0, .12);
 }
 
 @media (prefers-contrast: more) {
@@ -23,5 +25,6 @@
     --bs-border-color: #{$color-contrast-more-light-line-separator};
     --app-field-border: #{$color-contrast-more-light-line-field};
     --app-surface-shadow: 0 0 0 1px #{$color-contrast-more-light-line-separator};
+    --app-header-shadow: 0 1px 0 #{$color-contrast-more-light-line-separator};
   }
 }
