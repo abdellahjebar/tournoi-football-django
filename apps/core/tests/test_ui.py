@@ -168,6 +168,46 @@ class EmptyStateComponentTests(SimpleTestCase):
         self.assertInHTML('<a class="btn btn-secondary" href="/x/">Effacer</a>', html)
 
 
+class MeterComponentTests(SimpleTestCase):
+    template = "components/meter.html"
+
+    def test_accessible_value(self):
+        html = render_to_string(self.template, {"value": 8, "max": 11, "label": "Effectif de Cavigal"})
+
+        self.assertIn('role="meter" aria-label="Effectif de Cavigal"', html)
+        self.assertIn('aria-valuenow="8" aria-valuemin="0" aria-valuemax="11" aria-valuetext="8 sur 11"', html)
+        self.assertIn('style="width: 73%"', html)
+        self.assertNotIn("meter--full", html)
+
+    def test_full(self):
+        html = render_to_string(self.template, {"value": 11, "max": 11, "label": "x"})
+
+        self.assertIn("meter--full", html)
+
+
+class ChipComponentTests(SimpleTestCase):
+    def test_neutral_and_accent(self):
+        self.assertInHTML(
+            '<span class="chip">Gardien</span>', render_to_string("components/chip.html", {"label": "Gardien"})
+        )
+        self.assertIn(
+            "chip chip--accent", render_to_string("components/chip.html", {"label": "x", "variant": "accent"})
+        )
+
+
+class SegmentedControlComponentTests(SimpleTestCase):
+    def test_links_with_the_current_option(self):
+        items = [
+            {"label": "Tous", "url": "/joueurs/", "active": False},
+            {"label": "Gardien", "url": "?poste=gardien", "active": True},
+        ]
+        html = render_to_string("components/segmented_control.html", {"items": items, "label": "Filtrer par poste"})
+
+        self.assertIn('<nav class="segmented-control" aria-label="Filtrer par poste">', html)
+        self.assertIn('href="?poste=gardien" aria-current="true">Gardien</a>', html)
+        self.assertEqual(html.count("aria-current"), 1)
+
+
 class CatalogueTests(TestCase):
     @override_settings(UI_CATALOGUE=False)
     def test_hidden_when_disabled(self):
@@ -184,6 +224,7 @@ class CatalogueTests(TestCase):
         self.assertIn("plus", response.context["icon_names"])
         self.assertContains(response, "components/form_field.html")
         self.assertContains(response, "components/pagination.html")
+        self.assertContains(response, "components/segmented_control.html")
 
 
 class ErrorPageTests(TestCase):

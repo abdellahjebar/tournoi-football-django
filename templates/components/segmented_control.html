@@ -1,0 +1,12 @@
+{% comment %}
+Composant : choix d'une option parmi plusieurs, par des liens (fonctionne sans JavaScript).
+Styles : frontend/scss/components/_segmented-control.scss
+Paramètres :
+  items  liste d'options {label, url, active}, voir apps/core/querystring.py (obligatoire)
+  label  nom du groupe lu par les lecteurs d'écran (obligatoire)
+Exemple :
+  {% include "components/segmented_control.html" with items=poste_options label="Filtrer par poste" %}
+{% endcomment %}
+<nav class="segmented-control" aria-label="{{ label }}">
+  {% for item in items %}<a class="segmented-control__item{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="true"{% endif %}>{{ item.label }}</a>{% endfor %}
+</nav>

@@ -1,0 +1,9 @@
+{% comment %}
+Composant : pastille courte (poste d'un joueur, statut). Styles : frontend/scss/components/_chip.scss
+Paramètres :
+  label    texte (obligatoire)
+  variant  « accent » pour la mettre en avant (facultatif)
+Exemple :
+  {% include "components/chip.html" with label="Gardien" %}
+{% endcomment %}
+<span class="chip{% if variant %} chip--{{ variant }}{% endif %}">{{ label }}</span>

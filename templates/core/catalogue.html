@@ -169,6 +169,40 @@
     </div>
   </div>
 
+  <div class="row g-3 mb-3">
+    <div class="col-lg-4">
+      <div class="card h-100"><div class="card-body">
+        <h3 class="card-title">Jauge</h3>
+        <p class="card-subtitle mb-3">Gabarit : <code>components/meter.html</code>. Vide, en cours, complète.</p>
+        <div class="d-flex flex-column gap-2">
+          {% include "components/meter.html" with value=0 max=11 label="Exemple vide" %}
+          {% include "components/meter.html" with value=8 max=11 label="Exemple en cours" %}
+          {% include "components/meter.html" with value=11 max=11 label="Exemple complet" %}
+        </div>
+      </div></div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card h-100"><div class="card-body">
+        <h3 class="card-title">Pastille</h3>
+        <p class="card-subtitle mb-3">Gabarit : <code>components/chip.html</code>. Neutre et accent.</p>
+        <div class="d-flex flex-wrap gap-2">
+          {% include "components/chip.html" with label="Gardien" %}
+          {% include "components/chip.html" with label="Défenseur" %}
+          {% include "components/chip.html" with label="Milieu" %}
+          {% include "components/chip.html" with label="Attaquant" %}
+          {% include "components/chip.html" with label="Accent" variant="accent" %}
+        </div>
+      </div></div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card h-100"><div class="card-body">
+        <h3 class="card-title">Choix segmenté</h3>
+        <p class="card-subtitle mb-3">Gabarit : <code>components/segmented_control.html</code>. Des liens, sans JavaScript.</p>
+        {% include "components/segmented_control.html" with items=segmented label="Exemple de choix" %}
+      </div></div>
+    </div>
+  </div>
+
   <div class="card"><div class="card-body">
     <h3 class="card-title">Icônes</h3>
     <p class="card-subtitle mb-3">Gabarit : <code>components/icon.html</code>. Liste déclarée dans <code>frontend/icons.json</code>.</p>

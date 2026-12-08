@@ -1,0 +1,30 @@
+// Composant : choix segmenté. Gabarit : templates/components/segmented_control.html
+// Une piste neutre ; l'option choisie est posée sur une surface (plus claire que la piste en sombre).
+
+.segmented-control {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .125rem;
+  padding: .25rem;
+  background-color: var(--app-fill);
+  border-radius: .875rem;
+}
+
+.segmented-control__item {
+  padding: .375rem .75rem;
+  font-size: $small-font-size;
+  font-weight: 500;
+  color: var(--#{$prefix}secondary-color);
+  text-decoration: none;
+  border-radius: .625rem;
+
+  &:hover {
+    color: var(--#{$prefix}body-color);
+  }
+
+  &.active {
+    color: var(--#{$prefix}body-color);
+    background-color: var(--app-segmented-active-bg);
+    box-shadow: var(--app-nav-active-shadow);
+  }
+}
