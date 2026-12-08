@@ -59,7 +59,9 @@ python manage.py runserver
 | http://localhost:8000/ | Accueil |
 | http://localhost:8000/equipes/ | Équipes : liste, recherche par nom et création |
 | http://localhost:8000/api/docs/ | Documentation de l'API (Swagger) |
-| http://localhost:8000/api/equipes/ | Équipes : liste paginée, création, consultation, modification, suppression ; `?ville=`, `?search=`, `?ordering=` |
+| http://localhost:8000/api/equipes/ | Équipes : liste paginée, création, consultation, modification, suppression ; `?ville=`, `?search=`, `?ordering=` (dont `nb_joueurs`) |
+| http://localhost:8000/api/equipes/{id}/joueurs/ | Joueurs d'une équipe |
+| http://localhost:8000/api/joueurs/ | Joueurs : mêmes opérations ; `?equipe=`, `?poste=`, `?sans_equipe=true`, `?search=`, `?ordering=` |
 | http://localhost:8000/api/schema/ | Schéma OpenAPI |
 | http://localhost:8000/health/ | État de l'application et de la base de données |
 | http://localhost:8000/admin/ | Administration Django |
@@ -75,12 +77,23 @@ ruff check . && ruff format --check .
 pre-commit install                 # contrôles automatiques à chaque commit
 ```
 
+## Interprétation de l'énoncé
+
+Les points que l'énoncé laisse ouverts, et le choix retenu :
+
+| Point | Choix | Raison |
+|---|---|---|
+| Nom d'équipe | Unique sans tenir compte des majuscules | « AS Nice » et « as nice » désignent la même équipe |
+| Joueur sans équipe | Autorisé | L'énoncé crée les joueurs (étape 2) avant de les affecter (étape 3) |
+| Suppression d'une équipe | Ses joueurs deviennent sans équipe | Aucune donnée n'est perdue par accident |
+| Limite de 11 joueurs | Vérifiée dans le modèle `Equipe`, puis de nouveau sous verrou à l'enregistrement | Deux ajouts simultanés ne peuvent pas créer un 12e joueur |
+
 ## Organisation
 
 ```
 config/          réglages (base, dev, test, prod), routes, WSGI/ASGI
 apps/core/       accueil, santé, format d'erreur commun de l'API, validation des serializers par le modèle
-apps/tournoi/    domaine du tournoi : équipes (modèle, API, pages, administration)
+apps/tournoi/    domaine du tournoi : équipes et joueurs (modèles, API, pages, administration)
 frontend/        tokens de couleur (DTCG), paires de contraste, icônes, thème et composants (SCSS), scripts de compilation
 templates/       gabarits HTML ; templates/components/ pour les composants
 requirements/    dépendances déclarées (.in), compilées dans requirements*.txt
