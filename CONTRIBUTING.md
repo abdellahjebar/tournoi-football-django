@@ -37,3 +37,22 @@ Avant d'ouvrir une PR :
 - toute nouvelle règle métier est couverte par un test.
 
 Les commandes exactes sont dans le [README](README.md).
+
+### Hooks pre-commit sous Windows avec Smart App Control
+
+Smart App Control bloque les petits exécutables non signés que pip génère pour certains hooks. On ne peut pas lui ajouter d'exception. Sur une machine concernée, on ignore ces hooks en local :
+
+```powershell
+$env:SKIP = "check-yaml,check-added-large-files"
+```
+
+La CI exécute tous les hooks sous Linux : c'est elle qui fait foi.
+
+## Dépendances
+
+Les dépendances directes se déclarent dans `requirements/base.in` (exécution) ou `requirements/dev.in` (outils), puis on recompile :
+
+```bash
+uv pip compile requirements/base.in --generate-hashes --universal --python-version 3.12 -o requirements.txt
+uv pip compile requirements/dev.in --generate-hashes --universal --python-version 3.12 -o requirements-dev.txt
+```
