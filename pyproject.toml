@@ -1,0 +1,43 @@
+[project]
+name = "tournoi-football-django"
+version = "0.1.0"
+description = "Gestion d'un tournoi de football : équipes, joueurs, matchs et classement."
+requires-python = ">=3.12,<3.13"
+license = "MIT"
+
+# Dependencies live in requirements/*.in and are compiled to requirements*.txt with hashes.
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+extend-exclude = ["**/migrations/*"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W",   # pycodestyle
+  "F",        # pyflakes
+  "I",        # isort
+  "B",        # bugbear
+  "UP",       # pyupgrade
+  "DJ",       # django
+  "S",        # bandit (security)
+  "SIM",      # simplify
+  "C4",       # comprehensions
+  "RUF",      # ruff-specific
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "config"]
+
+[tool.coverage.run]
+source = ["apps", "config"]
+branch = true
+omit = ["**/migrations/*", "**/tests/*", "config/asgi.py", "config/wsgi.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 90
