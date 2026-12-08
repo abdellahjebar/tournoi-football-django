@@ -313,6 +313,8 @@ class CatalogueTests(TestCase):
         self.assertContains(response, "dropdown-item--current")
         self.assertContains(response, 'data-toaster-afficher="danger"')
         self.assertContains(response, "components/site_footer.html")
+        self.assertContains(response, "components/stat.html")
+        self.assertContains(response, '<span class="resultat__equipe text-end fw-semibold">OGC Nice</span>')
 
 
 class ErrorPageTests(TestCase):
