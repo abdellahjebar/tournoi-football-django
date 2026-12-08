@@ -1,7 +1,15 @@
 from django.test import TestCase
 
-from apps.tournoi.models import NOM_EQUIPE_DEJA_PRIS, Equipe, Joueur, Poste
-from apps.tournoi.serializers import EquipeSerializer, JoueurSerializer
+from apps.tournoi.models import (
+    MATCH_DEJA_PROGRAMME,
+    NOM_EQUIPE_DEJA_PRIS,
+    SCORE_INCOMPLET,
+    Equipe,
+    Joueur,
+    Match,
+    Poste,
+)
+from apps.tournoi.serializers import EquipeSerializer, JoueurSerializer, MatchSerializer
 
 
 class EquipeSerializerTests(TestCase):
@@ -78,3 +86,27 @@ class JoueurSerializerTests(TestCase):
 
         self.assertFalse(serializer.is_valid())
         self.assertEqual(serializer.errors, {"equipe": ["Cavigal compte déjà 11 joueurs, le maximum pour une équipe."]})
+
+
+class MatchSerializerTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.nice = Equipe.objects.create(nom="Cavigal", ville="Nice")
+        cls.antibes = Equipe.objects.create(nom="FC Antibes", ville="Antibes")
+
+    def test_rule_on_no_field_is_filed_under_non_field_errors(self):
+        data = {"equipe_domicile": self.nice.pk, "equipe_exterieur": self.antibes.pk, "buts_exterieur": 2}
+        serializer = MatchSerializer(data=data)
+
+        self.assertFalse(serializer.is_valid())
+        self.assertEqual(serializer.errors, {"non_field_errors": [SCORE_INCOMPLET]})
+
+    def test_model_rules_apply_on_update(self):
+        Match.objects.create(equipe_domicile=self.nice, equipe_exterieur=self.antibes)
+        monaco = Equipe.objects.create(nom="AS Monaco", ville="Monaco")
+        autre = Match.objects.create(equipe_domicile=monaco, equipe_exterieur=self.antibes)
+
+        serializer = MatchSerializer(autre, data={"equipe_domicile": self.antibes.pk, "equipe_exterieur": self.nice.pk})
+
+        self.assertFalse(serializer.is_valid())
+        self.assertEqual(serializer.errors, {"equipe_exterieur": [MATCH_DEJA_PROGRAMME]})
