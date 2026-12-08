@@ -7,7 +7,7 @@ Seulement de vrais liens de l'application, de son API et de son dépôt.
 <footer class="app-footer">
   <div class="container app-footer__inner">
     <div class="app-footer__brand">
-      <a class="app-footer__logo" href="{% url 'core:home' %}">{% include "components/icon.html" with name="trophy" %}Tournoi Football</a>
+      <a class="app-footer__logo" href="{% url 'tournoi:accueil' %}">{% include "components/icon.html" with name="trophy" %}Tournoi Football</a>
       <p class="app-footer__lead">Gestion des équipes, des joueurs, des matchs et du classement.</p>
       <a class="btn btn-ghost btn-sm app-footer__code" href="{{ depot }}">{% include "components/icon.html" with name="code-xml" %}Code source</a>
     </div>
@@ -16,7 +16,7 @@ Seulement de vrais liens de l'application, de son API et de son dépôt.
       <div>
         <h2 class="app-footer__title">Tournoi</h2>
         <ul class="app-footer__links">
-          <li><a href="{% url 'core:home' %}">Accueil</a></li>
+          <li><a href="{% url 'tournoi:accueil' %}">Accueil</a></li>
           <li><a href="{% url 'tournoi:equipes' %}">Équipes</a></li>
           <li><a href="{% url 'tournoi:joueurs' %}">Joueurs</a></li>
           <li><a href="{% url 'tournoi:matchs' %}">Matchs</a></li>

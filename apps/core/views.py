@@ -16,10 +16,6 @@ from .querystring import segmented_options
 logger = logging.getLogger(__name__)
 
 
-class HomeView(TemplateView):
-    template_name = "core/home.html"
-
-
 class CatalogueView(TemplateView):
     """Every derived component with its variants. Development only (settings.UI_CATALOGUE)."""
 

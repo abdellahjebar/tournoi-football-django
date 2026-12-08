@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import ValidationError
-from django.db.models import Q, QuerySet
+from django.db.models import Count, F, Q, QuerySet, Sum
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
@@ -99,6 +99,35 @@ class JoueurEquipeView(View):
             else:
                 messages.success(request, f"{nom} affecté à {joueur.equipe.nom}.")
         return redirect(list_return_url("tournoi:joueurs", request.POST.get("retour", ""), RETOUR_PARAMETRES))
+
+
+class AccueilView(TemplateView):
+    """Home page: a summary of the tournament (key figures, progress, podium, latest results).
+
+    A handful of queries whatever the size of the tournament: counts, one aggregate over
+    the matches, the top of the standings and the five latest results.
+    """
+
+    template_name = "tournoi/accueil.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        matchs = Match.objects.aggregate(
+            total=Count("pk"),
+            joues=Count("pk", filter=Q(buts_domicile__isnull=False)),
+            buts=Sum(F("buts_domicile") + F("buts_exterieur")),
+        )
+        context["nb_equipes"] = Equipe.objects.count()
+        context["nb_joueurs"] = Joueur.objects.count()
+        context["matchs"] = {**matchs, "a_jouer": matchs["total"] - matchs["joues"], "buts": matchs["buts"] or 0}
+        # The top three of the standings, among the teams that have played.
+        context["podium"] = [equipe for equipe in Equipe.objects.classement()[:3] if equipe.joues]
+        context["derniers_resultats"] = list(
+            Match.objects.joues()
+            .select_related("equipe_domicile", "equipe_exterieur")
+            .order_by(F("date").desc(nulls_last=True), "-pk")[:5]
+        )
+        return context
 
 
 # Filter of the matches list by state: ?statut=a-jouer or ?statut=joues.

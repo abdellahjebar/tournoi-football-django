@@ -1,6 +1,0 @@
-{% extends "base.html" %}
-
-{% block content %}
-{% url 'tournoi:equipes' as equipes_url %}
-{% include "components/page_header.html" with title="Tournoi Football" lead="Gestion des équipes, des joueurs, des matchs et du classement." action_url=equipes_url action_label="Voir les équipes" action_icon="users" %}
-{% endblock %}
