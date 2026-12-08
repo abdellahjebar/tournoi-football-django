@@ -1,0 +1,140 @@
+from unittest import mock
+
+from django.core.exceptions import ValidationError
+from django.test import TestCase
+from django.urls import resolve, reverse
+
+from apps.tournoi.forms import EquipeChoiceField, JoueurForm
+from apps.tournoi.models import Equipe, Joueur, Poste
+from apps.tournoi.views import JoueurListCreateView
+
+
+def remplir(equipe, nombre=Equipe.MAX_JOUEURS):
+    Joueur.objects.bulk_create(Joueur(nom=f"J{i}", poste=Poste.MILIEU, equipe=equipe) for i in range(nombre))
+
+
+class JoueurFormTests(TestCase):
+    def test_team_labels_show_the_squad_size(self):
+        cavigal = Equipe.objects.create(nom="Cavigal", ville="Nice")
+        complete = Equipe.objects.create(nom="FC Antibes", ville="Antibes")
+        remplir(cavigal, 8)
+        remplir(complete)
+
+        html = str(JoueurForm()["equipe"])
+
+        self.assertIn(">Cavigal (8/11)</option>", html)
+        self.assertIn(f'value="{complete.pk}" disabled>FC Antibes (11/11), complète</option>', html)
+        self.assertIn('<option value="" selected>Sans équipe</option>', html)
+
+    def test_current_team_stays_selectable_when_full(self):
+        equipe = Equipe.objects.create(nom="Cavigal", ville="Nice")
+        remplir(equipe)
+
+        html = str(JoueurForm(instance=equipe.joueurs.first())["equipe"])
+
+        self.assertNotIn("disabled", html)
+
+    def test_standalone_field_annotates_the_squad_size(self):
+        Equipe.objects.create(nom="Cavigal", ville="Nice")
+
+        self.assertEqual(EquipeChoiceField().label_from_instance(EquipeChoiceField().queryset.get()), "Cavigal (0/11)")
+
+    def test_position_has_a_prompt_and_the_four_positions(self):
+        choices = JoueurForm().fields["poste"].choices
+
+        self.assertEqual(choices, [("", "Choisir un poste"), *Poste.choices])
+
+    def test_full_team_is_refused_by_the_model(self):
+        equipe = Equipe.objects.create(nom="Cavigal", ville="Nice")
+        remplir(equipe)
+
+        form = JoueurForm({"nom": "Hugo", "poste": Poste.GARDIEN, "equipe": equipe.pk})
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("compte déjà 11 joueurs", form.errors["equipe"][0])
+
+
+class JoueursPageTests(TestCase):
+    url = "/joueurs/"
+
+    def test_route(self):
+        self.assertEqual(reverse("tournoi:joueurs"), self.url)
+        self.assertIs(resolve(self.url).func.view_class, JoueurListCreateView)
+
+    def test_lists_players_with_position_and_team(self):
+        equipe = Equipe.objects.create(nom="Cavigal", ville="Nice")
+        Joueur.objects.create(nom="Hugo Lloris", poste=Poste.GARDIEN, equipe=equipe)
+        Joueur.objects.create(nom="Libre", poste=Poste.MILIEU)
+
+        response = self.client.get(self.url)
+
+        self.assertTemplateUsed(response, "tournoi/joueurs.html")
+        self.assertContains(response, '<span class="chip">Gardien</span>', html=True)
+        self.assertContains(response, "<td>Cavigal</td>", html=True)
+        self.assertContains(response, '<span class="text-body-secondary">Sans équipe</span>', html=True)
+        self.assertContains(response, "2 joueurs")
+        self.assertContains(response, f'href="{self.url}" aria-current="page"')
+
+    def test_list_query_count_does_not_grow_with_players(self):
+        equipe = Equipe.objects.create(nom="Cavigal", ville="Nice")
+        remplir(equipe, 10)
+
+        # Session-free GET: page count, page rows (with their team), team dropdown.
+        with self.assertNumQueries(3):
+            self.client.get(self.url)
+
+    def test_filter_by_position(self):
+        Joueur.objects.create(nom="Hugo", poste=Poste.GARDIEN)
+        Joueur.objects.create(nom="Zidane", poste=Poste.MILIEU)
+
+        response = self.client.get(self.url, {"poste": "gardien"})
+
+        self.assertEqual([j.nom for j in response.context["page_obj"]], ["Hugo"])
+        self.assertContains(response, 'href="?poste=gardien" aria-current="true">Gardien</a>')
+        self.assertContains(response, "1 joueur trouvé")
+
+    def test_unknown_position_is_ignored(self):
+        Joueur.objects.create(nom="Hugo", poste=Poste.GARDIEN)
+
+        response = self.client.get(self.url, {"poste": "libero"})
+
+        self.assertEqual(len(response.context["page_obj"]), 1)
+        self.assertFalse(response.context["filtre_actif"])
+
+    def test_search_and_position_combine(self):
+        Joueur.objects.create(nom="Hugo Lloris", poste=Poste.GARDIEN)
+        Joueur.objects.create(nom="Hugo Ekitike", poste=Poste.ATTAQUANT)
+
+        response = self.client.get(self.url, {"q": "hugo", "poste": "attaquant"})
+
+        self.assertEqual([j.nom for j in response.context["page_obj"]], ["Hugo Ekitike"])
+
+    def test_empty_states(self):
+        self.assertContains(self.client.get(self.url), "Aucun joueur pour l'instant.")
+        self.assertContains(self.client.get(self.url, {"q": "x"}), "Aucun joueur ne correspond à cette recherche.")
+
+    def test_valid_form_creates_the_player(self):
+        equipe = Equipe.objects.create(nom="Cavigal", ville="Nice")
+
+        data = {"nom": "Hugo", "poste": "gardien", "equipe": equipe.pk}
+        response = self.client.post(self.url, data, follow=True)
+
+        self.assertRedirects(response, self.url)
+        self.assertEqual(Joueur.objects.get().equipe, equipe)
+        self.assertContains(response, "Joueur « Hugo » créé.")
+
+    def test_player_without_team(self):
+        self.client.post(self.url, {"nom": "Hugo", "poste": "gardien", "equipe": ""})
+
+        self.assertIsNone(Joueur.objects.get().equipe)
+
+    def test_team_filled_meanwhile_is_reported_on_the_form(self):
+        equipe = Equipe.objects.create(nom="Cavigal", ville="Nice")
+        erreur = ValidationError({"equipe": "Cavigal compte déjà 11 joueurs, le maximum pour une équipe."})
+
+        with mock.patch.object(Joueur, "save", side_effect=erreur):
+            response = self.client.post(self.url, {"nom": "Hugo", "poste": "gardien", "equipe": equipe.pk})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "compte déjà 11 joueurs")
+        self.assertFalse(Joueur.objects.exists())

@@ -1,8 +1,9 @@
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from django import forms
+from django.db.models import Count
 
-from .models import Equipe
+from .models import Equipe, Joueur
 
 
 class EquipeForm(forms.ModelForm):
@@ -15,3 +16,49 @@ class EquipeForm(forms.ModelForm):
             "nom": forms.TextInput(attrs={"autocomplete": "organization"}),
             "ville": forms.TextInput(attrs={"autocomplete": "address-level2"}),
         }
+
+
+class EquipeSelect(forms.Select):
+    """Greys out full teams, except the player's current one. The server still checks the limit."""
+
+    current_pk: int | None = None
+
+    def create_option(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        option = super().create_option(*args, **kwargs)
+        equipe = getattr(option["value"], "instance", None)
+        if equipe is not None and equipe.nb_joueurs >= Equipe.MAX_JOUEURS and equipe.pk != self.current_pk:
+            option["attrs"]["disabled"] = True
+        return option
+
+
+class EquipeChoiceField(forms.ModelChoiceField):
+    """Team dropdown showing each squad size, such as « OGC Nice (8/11) »."""
+
+    widget = EquipeSelect
+
+    def __init__(self, **kwargs: Any) -> None:
+        queryset = kwargs.pop("queryset", None)
+        kwargs["queryset"] = (Equipe.objects.all() if queryset is None else queryset).annotate(
+            nb_joueurs=Count("joueurs")
+        )
+        kwargs.setdefault("empty_label", "Sans équipe")
+        super().__init__(**kwargs)
+
+    def label_from_instance(self, equipe: Equipe) -> str:
+        label = f"{equipe.nom} ({equipe.nb_joueurs}/{Equipe.MAX_JOUEURS})"
+        return f"{label}, complète" if equipe.nb_joueurs >= Equipe.MAX_JOUEURS else label
+
+
+class JoueurForm(forms.ModelForm):
+    """Name, position and team, both chosen from dropdowns as the statement asks."""
+
+    class Meta:
+        model = Joueur
+        fields = ("nom", "poste", "equipe")
+        field_classes: ClassVar[dict[str, type[forms.Field]]] = {"equipe": EquipeChoiceField}
+        widgets: ClassVar[dict[str, forms.Widget]] = {"nom": forms.TextInput(attrs={"autocomplete": "name"})}
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields["poste"].choices = [("", "Choisir un poste"), *self.fields["poste"].choices[1:]]
+        self.fields["equipe"].widget.current_pk = self.instance.equipe_id
