@@ -1,0 +1,39 @@
+// Tableau du classement. Gabarit : templates/tournoi/classement.html
+// Le rang dans une pastille ronde, les trois premiers en accent ; colonnes chiffrées alignées à droite.
+
+.rang {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: $font-size-sm;
+  font-weight: 600;
+  color: var(--#{$prefix}secondary-color);
+  border-radius: 50%;
+}
+
+.rang--podium {
+  color: var(--app-accent-soft-text);
+  background-color: var(--app-accent-soft);
+}
+
+.classement {
+  th[scope="row"] {
+    font-weight: 500;
+  }
+
+  abbr[title] {
+    text-decoration: none;
+    cursor: help;
+  }
+
+  td:last-child {
+    font-weight: 600;
+  }
+}
+
+// Dans une carte, l'ombre de défilement se fond dans la surface de la carte.
+.card .scroll-shadow-x {
+  --scroll-shadow-bg: var(--app-surface);
+}

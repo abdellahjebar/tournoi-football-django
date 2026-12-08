@@ -80,3 +80,13 @@ def initials(name: str) -> str:
     if len(words) >= 2:
         return (words[0][0] + words[1][0]).upper()
     return name[:2].upper()
+
+
+@register.filter
+def signe(value: int) -> str:
+    """A number with its sign, such as a goal difference: +3, 0, \u22122 (minus sign, read « moins »)."""
+    if value > 0:
+        return f"+{value}"
+    if value < 0:
+        return f"\u2212{-value}"
+    return "0"

@@ -11,4 +11,5 @@ urlpatterns = [
     path("matchs/", views.MatchListCreateView.as_view(), name="matchs"),
     path("matchs/calendrier/", views.CalendrierView.as_view(), name="calendrier"),
     path("matchs/<int:pk>/score/", views.MatchScoreView.as_view(), name="match-score"),
+    path("classement/", views.ClassementView.as_view(), name="classement"),
 ]

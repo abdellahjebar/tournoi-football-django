@@ -21,12 +21,13 @@
   <span class="app-header-sentinel" data-header-sentinel aria-hidden="true"></span>
   <header class="app-header" data-app-header>
     <nav class="container app-navbar" aria-label="Navigation principale">
-      <ul class="app-nav">
+      <ul class="app-nav scroll-shadow-x">
         {% with current=request.resolver_match.view_name %}
         <li><a class="app-nav__link{% if current == 'core:home' %} active{% endif %}" href="{% url 'core:home' %}"{% if current == 'core:home' %} aria-current="page"{% endif %}>Accueil</a></li>
         <li><a class="app-nav__link{% if current == 'tournoi:equipes' %} active{% endif %}" href="{% url 'tournoi:equipes' %}"{% if current == 'tournoi:equipes' %} aria-current="page"{% endif %}>Équipes</a></li>
         <li><a class="app-nav__link{% if current == 'tournoi:joueurs' %} active{% endif %}" href="{% url 'tournoi:joueurs' %}"{% if current == 'tournoi:joueurs' %} aria-current="page"{% endif %}>Joueurs</a></li>
         <li><a class="app-nav__link{% if current == 'tournoi:matchs' %} active{% endif %}" href="{% url 'tournoi:matchs' %}"{% if current == 'tournoi:matchs' %} aria-current="page"{% endif %}>Matchs</a></li>
+        <li><a class="app-nav__link{% if current == 'tournoi:classement' %} active{% endif %}" href="{% url 'tournoi:classement' %}"{% if current == 'tournoi:classement' %} aria-current="page"{% endif %}>Classement</a></li>
         <li><a class="app-nav__link" href="{% url 'api-docs' %}">API</a></li>
         {% endwith %}
       </ul>

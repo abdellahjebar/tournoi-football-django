@@ -6,7 +6,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View
-from django.views.generic import CreateView
+from django.views.generic import CreateView, TemplateView
 
 from apps.core.mixins import SearchPaginateMixin
 from apps.core.querystring import list_return_url, segmented_options
@@ -194,3 +194,33 @@ class CalendrierView(View):
         else:
             messages.info(request, "Aucun match à ajouter : toutes les rencontres sont déjà programmées.")
         return redirect("tournoi:matchs")
+
+
+# Abbreviated columns of the standings, explained in the legend under the table.
+COLONNES_CLASSEMENT = (
+    ("J", "Matchs joués"),
+    ("G", "Gagnés"),
+    ("N", "Nuls"),
+    ("P", "Perdus"),
+    ("BP", "Buts marqués"),
+    ("BC", "Buts reçus"),
+    ("Diff", "Différence de buts"),
+    ("Pts", "Points"),
+)
+
+
+class ClassementView(TemplateView):
+    """Standings: every team, by points then goals scored, computed from the scores in one query (ADR 0004)."""
+
+    template_name = "tournoi/classement.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["classement"] = list(Equipe.objects.classement())
+        context["aucun_match_joue"] = not any(equipe.joues for equipe in context["classement"])
+        context["regle"] = (
+            f"Victoire {Match.POINTS_VICTOIRE} points, match nul {Match.POINTS_NUL}, défaite {Match.POINTS_DEFAITE}. "
+            "À égalité de points, l'équipe qui a marqué le plus de buts passe devant."
+        )
+        context["colonnes"] = COLONNES_CLASSEMENT
+        return context

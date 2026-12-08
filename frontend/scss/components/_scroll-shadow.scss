@@ -15,3 +15,22 @@
     radial-gradient(farthest-side at 50% 100%, var(--scroll-shadow-color), transparent) center bottom / 100% .75rem no-repeat scroll;
   background-color: var(--scroll-shadow-bg);
 }
+
+// Même principe à l'horizontale, pour un tableau large qui défile sur un petit écran (classement).
+.scroll-shadow-x {
+  --scroll-shadow-bg: var(--#{$prefix}body-bg);
+  --scroll-shadow-color: rgba(0, 0, 0, .16);
+
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--scroll-shadow-bg) 30%, transparent) left center / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--scroll-shadow-bg) 30%, transparent) right center / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--scroll-shadow-color), transparent) left center / .75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--scroll-shadow-color), transparent) right center / .75rem 100% no-repeat scroll;
+  background-color: var(--scroll-shadow-bg);
+
+  // Le tableau laisse voir l'ombre : ses cellules n'ont pas de fond propre (l'en-tête garde le sien).
+  > .table {
+    --#{$prefix}table-bg: transparent;
+  }
+}
