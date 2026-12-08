@@ -70,11 +70,40 @@ class JoueursPageTests(TestCase):
 
         self.assertTemplateUsed(response, "tournoi/joueurs.html")
         self.assertContains(response, '<span class="chip">Gardien</span>', html=True)
-        self.assertContains(response, f'<option value="{equipe.pk}" selected>Cavigal (1/11)</option>')
-        self.assertContains(response, '<label class="visually-hidden" for="equipe-', count=2)
-        self.assertContains(response, "Équipe de Libre")
+        self.assertContains(response, "<span>Cavigal</span>", html=True)
+        self.assertContains(response, '<span class="text-body-secondary">Sans équipe</span>', html=True)
         self.assertContains(response, "2 joueurs")
         self.assertContains(response, f'href="{self.url}" aria-current="page"')
+
+    def test_each_row_has_a_team_menu(self):
+        cavigal = Equipe.objects.create(nom="Cavigal", ville="Nice")
+        antibes = Equipe.objects.create(nom="FC Antibes", ville="Antibes")
+        monaco = Equipe.objects.create(nom="AS Monaco", ville="Monaco")
+        remplir(antibes)
+        Joueur.objects.create(nom="Zinedine", poste=Poste.MILIEU, equipe=cavigal)
+
+        html = self.client.get(self.url, {"q": "zinedine"}).content.decode()
+
+        self.assertIn('Changer<span class="visually-hidden"> l\'équipe de Zinedine</span>', html)
+        self.assertIn('class="dropdown-item dropdown-item--current disabled" aria-current="true"', html)
+        self.assertIn(f'name="equipe" value="{antibes.pk}" class="dropdown-item" disabled>FC Antibes', html)
+        self.assertIn(f'name="equipe" value="{monaco.pk}" class="dropdown-item">AS Monaco', html)
+        self.assertIn("Retirer de l'équipe", html)
+
+    def test_a_player_without_team_has_nothing_to_leave(self):
+        Equipe.objects.create(nom="Cavigal", ville="Nice")
+        Joueur.objects.create(nom="Libre", poste=Poste.MILIEU)
+
+        html = self.client.get(self.url).content.decode()
+
+        self.assertIn('Affecter<span class="visually-hidden"> l\'équipe de Libre</span>', html)
+        self.assertNotIn("Retirer de l", html)
+        self.assertNotIn("dropdown-item--current", html)
+
+    def test_menu_without_any_team(self):
+        Joueur.objects.create(nom="Libre", poste=Poste.MILIEU)
+
+        self.assertContains(self.client.get(self.url), "Aucune équipe pour l'instant.")
 
     def test_list_query_count_does_not_grow_with_players(self):
         equipe = Equipe.objects.create(nom="Cavigal", ville="Nice")
