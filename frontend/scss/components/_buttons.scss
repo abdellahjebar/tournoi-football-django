@@ -2,6 +2,8 @@
 //   .btn-primary            action principale (accent)
 //   .btn-secondary          action secondaire (fond neutre)
 //   .btn-outline-secondary  « contour » : surface avec une ombre fine
+//   .btn-soft-primary       « doux » : accent en fond clair
+//   .btn-ghost              « discret » : sans fond tant qu'on ne le survole pas
 
 .btn {
   display: inline-flex;
@@ -34,4 +36,21 @@
   --#{$prefix}btn-active-color: var(--#{$prefix}body-color);
   --#{$prefix}btn-active-bg: var(--app-surface-secondary);
   box-shadow: var(--app-surface-shadow);
+}
+
+.btn-soft-primary {
+  --#{$prefix}btn-color: var(--app-accent-soft-text);
+  --#{$prefix}btn-bg: var(--app-accent-soft);
+  --#{$prefix}btn-hover-color: var(--app-accent-soft-text);
+  --#{$prefix}btn-hover-bg: var(--app-accent-soft-hover);
+  --#{$prefix}btn-active-color: var(--app-accent-soft-text);
+  --#{$prefix}btn-active-bg: var(--app-accent-soft-hover);
+}
+
+.btn-ghost {
+  --#{$prefix}btn-color: var(--#{$prefix}body-color);
+  --#{$prefix}btn-hover-color: var(--#{$prefix}body-color);
+  --#{$prefix}btn-hover-bg: var(--app-fill);
+  --#{$prefix}btn-active-color: var(--#{$prefix}body-color);
+  --#{$prefix}btn-active-bg: var(--app-fill-hover);
 }

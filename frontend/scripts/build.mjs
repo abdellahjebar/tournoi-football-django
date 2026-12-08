@@ -1,12 +1,12 @@
 // Builds the interface assets into static/dist/:
-//   1. tokens: DTCG JSON -> Sass variables
-//   2. contrast check (fails the build)
-//   3. CSS (Sass + Bootstrap) and Bootstrap JS
+//   1. tokens: DTCG JSON -> Sass variables      3. icons: Lucide SVG sprite
+//   2. contrast check (fails the build)         4. CSS (Sass + Bootstrap) and Bootstrap JS
 // Usage: npm run build   |   npm run watch (rebuilds on every token or SCSS change)
 import { copyFileSync, mkdirSync, watch, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import * as sass from "sass";
 import { checkContrast } from "./check-contrast.mjs";
+import { buildIcons } from "./icons.mjs";
 import { BUILD_DIR, buildTokens } from "./tokens.mjs";
 
 const watching = process.argv.includes("--watch");
@@ -38,6 +38,7 @@ function copyJs() {
 async function build() {
   await buildTokens();
   checkContrast();
+  buildIcons();
   compileCss();
 }
 

@@ -44,6 +44,26 @@ class PageHeaderComponentTests(SimpleTestCase):
         self.assertInHTML('<p class="page-header__lead">Les équipes inscrites.</p>', html)
         self.assertInHTML('<a class="btn btn-primary" href="/x/">Ajouter</a>', html)
 
+    def test_action_with_icon(self):
+        context = {"title": "Équipes", "action_url": "/x/", "action_label": "Ajouter", "action_icon": "plus"}
+        html = render_to_string(self.template, context)
+
+        self.assertIn("#i-plus", html)
+
+
+class IconComponentTests(SimpleTestCase):
+    def test_icon_points_to_the_sprite_and_is_hidden_from_screen_readers(self):
+        html = render_to_string("components/icon.html", {"name": "plus"})
+
+        self.assertIn('href="/static/dist/icons.svg#i-plus"', html)
+        self.assertIn('aria-hidden="true"', html)
+        self.assertIn('class="icon"', html)
+
+    def test_extra_classes(self):
+        html = render_to_string("components/icon.html", {"name": "plus", "class": "mt-1"})
+
+        self.assertIn('class="icon mt-1"', html)
+
 
 class CatalogueTests(TestCase):
     @override_settings(UI_CATALOGUE=False)

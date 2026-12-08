@@ -1,0 +1,19 @@
+{
+  "$description": "Lucide icons bundled into static/dist/icons.svg. Add a name here before using it in a template.",
+  "icons": [
+    "calendar",
+    "chevron-right",
+    "circle-alert",
+    "circle-check",
+    "download",
+    "house",
+    "info",
+    "menu",
+    "plus",
+    "search",
+    "shield",
+    "triangle-alert",
+    "trophy",
+    "users"
+  ]
+}

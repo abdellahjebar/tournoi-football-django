@@ -1,0 +1,8 @@
+{% load static %}{% comment %}
+Composant : icône Lucide, décorative (masquée aux lecteurs d'écran). Styles : frontend/scss/components/_icon.scss
+Paramètres :
+  name   nom de l'icône, déclaré dans frontend/icons.json (obligatoire)
+  class  classes supplémentaires (facultatif)
+Exemple :
+  {% include "components/icon.html" with name="plus" %}
+{% endcomment %}<svg class="icon{% if class %} {{ class }}{% endif %}" aria-hidden="true" focusable="false"><use href="{% static 'dist/icons.svg' %}#i-{{ name }}"></use></svg>
