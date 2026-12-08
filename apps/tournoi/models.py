@@ -8,13 +8,16 @@ is written once (docs/adr/0003-regles-metier-dans-les-modeles.md).
 from typing import Any, ClassVar
 
 from django.core.exceptions import ValidationError
-from django.db import models, transaction
-from django.db.models import Count
-from django.db.models.functions import Lower
+from django.db import IntegrityError, models, transaction
+from django.db.models import Count, F, Q
+from django.db.models.functions import Greatest, Least, Lower
 
 from apps.core.models import ConstraintErrorFieldsMixin
 
 NOM_EQUIPE_DEJA_PRIS = "Une équipe porte déjà ce nom."
+MATCH_DEJA_PROGRAMME = "Ces deux équipes ont déjà un match : chaque équipe rencontre chaque autre une seule fois."
+MATCH_CONTRE_SOI = "Une équipe ne peut pas jouer contre elle-même."
+SCORE_INCOMPLET = "Saisissez les buts des deux équipes, ou aucun si le match n'est pas encore joué."
 
 
 class EquipeQuerySet(models.QuerySet):
@@ -109,3 +112,78 @@ class Joueur(models.Model):
     def clean(self) -> None:
         if self.equipe_id is not None:
             self.equipe.valider_ajout(self)
+
+
+class MatchQuerySet(models.QuerySet):
+    def joues(self) -> "MatchQuerySet":
+        return self.filter(buts_domicile__isnull=False)
+
+    def a_jouer(self) -> "MatchQuerySet":
+        return self.filter(buts_domicile__isnull=True)
+
+
+class Match(ConstraintErrorFieldsMixin, models.Model):
+    """A match between two teams. Empty scores mean the match is not played yet.
+
+    Each pair of teams meets once, whichever team plays at home.
+    """
+
+    equipe_domicile = models.ForeignKey(
+        Equipe, verbose_name="équipe à domicile", related_name="matchs_domicile", on_delete=models.PROTECT
+    )
+    equipe_exterieur = models.ForeignKey(
+        Equipe, verbose_name="équipe à l'extérieur", related_name="matchs_exterieur", on_delete=models.PROTECT
+    )
+    buts_domicile = models.PositiveSmallIntegerField("buts à domicile", null=True, blank=True)
+    buts_exterieur = models.PositiveSmallIntegerField("buts à l'extérieur", null=True, blank=True)
+    date = models.DateField("date", null=True, blank=True)
+
+    objects = MatchQuerySet.as_manager()
+
+    constraint_error_fields: ClassVar[dict[str, str]] = {
+        MATCH_DEJA_PROGRAMME: "equipe_exterieur",
+        MATCH_CONTRE_SOI: "equipe_exterieur",
+    }
+
+    class Meta:
+        verbose_name = "match"
+        verbose_name_plural = "matchs"
+        ordering = (F("date").asc(nulls_last=True), "pk")
+        constraints = (
+            models.CheckConstraint(
+                check=~Q(equipe_domicile=F("equipe_exterieur")),
+                name="match_equipes_differentes",
+                violation_error_message=MATCH_CONTRE_SOI,
+            ),
+            models.CheckConstraint(
+                check=Q(buts_domicile__isnull=True, buts_exterieur__isnull=True)
+                | Q(buts_domicile__isnull=False, buts_exterieur__isnull=False),
+                name="match_score_complet_ou_vide",
+                violation_error_message=SCORE_INCOMPLET,
+            ),
+            models.UniqueConstraint(
+                Least("equipe_domicile", "equipe_exterieur"),
+                Greatest("equipe_domicile", "equipe_exterieur"),
+                name="match_paire_unique",
+                violation_error_message=MATCH_DEJA_PROGRAMME,
+            ),
+        )
+
+    def __str__(self) -> str:
+        if self.joue:
+            return f"{self.equipe_domicile} {self.buts_domicile} - {self.buts_exterieur} {self.equipe_exterieur}"
+        return f"{self.equipe_domicile} - {self.equipe_exterieur} (à jouer)"
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        """Report a pair created meanwhile by another request like a validation error."""
+        try:
+            with transaction.atomic():
+                super().save(*args, **kwargs)
+        except IntegrityError as error:
+            if "match_paire_unique" not in str(error):
+                raise
+            raise ValidationError({"equipe_exterieur": MATCH_DEJA_PROGRAMME}, code="unique") from error
+
+    @property
+    def joue(self) -> bool:
+        return self.buts_domicile is not None
