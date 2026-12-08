@@ -111,6 +111,14 @@ class SearchFieldComponentTests(SimpleTestCase):
         self.assertIn('<label class="visually-hidden" for="recherche-q">Rechercher une équipe</label>', html)
         self.assertNotIn("Effacer la recherche", html)
 
+    def test_search_keeps_the_active_filters(self):
+        request = RequestFactory().get("/joueurs/", {"poste": "gardien", "q": "hugo", "page": "2"})
+        html = render_to_string(self.template, {"request": request, "label": "x", "value": "hugo"})
+
+        self.assertIn('<input type="hidden" name="poste" value="gardien">', html)
+        self.assertNotIn('name="page"', html)
+        self.assertIn('href="?poste=gardien" aria-label="Effacer la recherche"', html)
+
     def test_active_search_can_be_cleared(self):
         html = self.render(label="Rechercher une équipe", value="Nice")
 
