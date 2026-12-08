@@ -47,10 +47,6 @@ $toaster-motion: 400ms;
   background-color: var(--app-surface);
   border-radius: .875rem;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .04), 0 8px 24px -4px rgba(0, 0, 0, .16);
-
-  @include color-mode(dark) {
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 8px 24px -4px rgba(0, 0, 0, .6);
-  }
 }
 
 .toaster__icon {

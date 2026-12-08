@@ -67,10 +67,10 @@ L'interface suit [l'ADR 0002](docs/adr/0002-style-heroui-accent-scanlitt-accessi
 
 ### Couleurs
 
-- Les couleurs se déclarent uniquement dans `frontend/tokens/` (format DTCG) : `primitive.json` pour la palette, `light.json` et `dark.json` pour les rôles de chaque mode, `contrast-more.json` pour le contraste renforcé.
+- Les couleurs se déclarent uniquement dans `frontend/tokens/` (format DTCG) : `primitive.json` pour la palette, `light.json` pour les rôles (texte, fonds, accent, états), `contrast-more.json` pour le contraste renforcé. L'interface est en mode clair uniquement ([ADR 0005](docs/adr/0005-mode-clair-uniquement.md)).
 - Chaque couleur utilisée pour du texte ou une bordure a ses paires dans `frontend/contrast-pairs.json` : 4,5:1 pour le texte, 3:1 pour les bordures et les éléments d'interface, 7:1 pour le contraste renforcé.
 - `npm run build` vérifie toutes les paires et s'arrête sur la première non conforme. On corrige la couleur, jamais le seuil.
-- Dans le SCSS, aucune couleur n'est écrite en dur : on passe par les variables Bootstrap ou les variables CSS `--app-*` de `frontend/scss/_custom-properties.scss`, qui changent avec le mode.
+- Dans le SCSS, aucune couleur n'est écrite en dur : on passe par les variables Bootstrap ou les variables CSS `--app-*` de `frontend/scss/_custom-properties.scss`, qui se renforcent quand le système demande plus de contraste.
 
 ### Icônes
 
@@ -83,7 +83,7 @@ L'interface suit [l'ADR 0002](docs/adr/0002-style-heroui-accent-scanlitt-accessi
 - Un composant dérivé n'est créé que lorsqu'un écran en a besoin. Il comprend :
   1. un fichier `frontend/scss/components/_nom.scss`, importé dans `frontend/scss/main.scss` ;
   2. un gabarit `templates/components/nom.html`, qui documente ses paramètres en tête et s'inclut avec `{% include %}` ;
-  3. une entrée dans la page catalogue (`templates/core/catalogue.html`), avec ses variantes, vérifiée en mode clair et en mode sombre ;
+  3. une entrée dans la page catalogue (`templates/core/catalogue.html`), avec ses variantes, vérifiée en mode clair et avec le contraste renforcé ;
   4. un test de rendu.
 
 ## Dépendances

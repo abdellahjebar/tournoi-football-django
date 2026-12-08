@@ -1,5 +1,5 @@
-// Variables CSS propres à l'application (--app-*), pour les couleurs que Bootstrap ne gère pas par mode.
-// Clair par défaut, sombre selon le système, renforcées si le système demande plus de contraste.
+// Variables CSS propres à l'application (--app-*), pour les couleurs que Bootstrap ne fournit pas.
+// Mode clair uniquement (ADR 0005) ; renforcées si le système demande plus de contraste.
 
 :root {
   --app-surface: #{$color-light-bg-surface};
@@ -17,37 +17,11 @@
   --app-segmented-active-bg: var(--app-surface);
 }
 
-@include color-mode(dark, true) {
-  --app-surface: #{$color-dark-bg-surface};
-  --app-surface-secondary: #{$color-dark-bg-surface-secondary};
-  --app-fill: #{$color-dark-bg-fill};
-  --app-fill-hover: #{$color-dark-bg-fill-hover};
-  --app-field-border: #{$color-dark-line-field};
-  --app-accent-soft: #{$color-dark-accent-soft};
-  --app-accent-soft-hover: #{$color-dark-accent-soft-hover};
-  --app-accent-soft-text: #{$color-dark-accent-soft-text};
-  --app-accent-indicator: #{$color-dark-accent-indicator};
-  --#{$prefix}focus-ring-color: #{$color-dark-accent-indicator};
-  --app-surface-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 1px 2px 0 rgba(0, 0, 0, .4);
-  --app-nav-active-bg: var(--app-fill);
-  --app-nav-active-shadow: none;
-  --app-segmented-active-bg: var(--app-fill-hover);
-}
-
 @media (prefers-contrast: more) {
   :root {
     --bs-secondary-color: #{$color-contrast-more-light-text-secondary};
     --bs-border-color: #{$color-contrast-more-light-line-separator};
     --app-field-border: #{$color-contrast-more-light-line-field};
     --app-surface-shadow: 0 0 0 1px #{$color-contrast-more-light-line-separator};
-  }
-}
-
-@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
-  :root {
-    --bs-secondary-color: #{$color-contrast-more-dark-text-secondary};
-    --bs-border-color: #{$color-contrast-more-dark-line-separator};
-    --app-field-border: #{$color-contrast-more-dark-line-field};
-    --app-surface-shadow: 0 0 0 1px #{$color-contrast-more-dark-line-separator};
   }
 }

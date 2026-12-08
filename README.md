@@ -11,11 +11,11 @@ Application web de gestion d'un tournoi de football : équipes, joueurs, matchs 
 
 - Python 3.12, Django 4.2 (LTS), Django REST Framework
 - PostgreSQL 17
-- Bootstrap 5.3 au style HeroUI, accent bleu Scanlitt, modes clair et sombre, contrastes WCAG AA vérifiés à la compilation (Sass, Node 20 ou plus)
+- Bootstrap 5.3 au style HeroUI, accent bleu Scanlitt, mode clair, contrastes WCAG AA vérifiés à la compilation (Sass, Node 20 ou plus)
 - Elasticsearch pour la recherche avancée
 - Docker et Docker Compose
 
-Les choix de versions sont justifiés dans [l'ADR 0001](docs/adr/0001-choix-des-versions.md), l'organisation de l'interface dans [l'ADR 0002](docs/adr/0002-style-heroui-accent-scanlitt-accessibilite.md), l'emplacement des règles métier dans [l'ADR 0003](docs/adr/0003-regles-metier-dans-les-modeles.md), le calcul du classement dans [l'ADR 0004](docs/adr/0004-classement-calcule-a-la-lecture.md).
+Les choix de versions sont justifiés dans [l'ADR 0001](docs/adr/0001-choix-des-versions.md), l'organisation de l'interface dans [l'ADR 0002](docs/adr/0002-style-heroui-accent-scanlitt-accessibilite.md), l'emplacement des règles métier dans [l'ADR 0003](docs/adr/0003-regles-metier-dans-les-modeles.md), le calcul du classement dans [l'ADR 0004](docs/adr/0004-classement-calcule-a-la-lecture.md), le choix du mode clair seul dans [l'ADR 0005](docs/adr/0005-mode-clair-uniquement.md).
 
 ## Lancer le projet avec Docker
 
