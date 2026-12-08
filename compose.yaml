@@ -1,0 +1,61 @@
+# Runs the application as in production, on http://localhost:8000.
+# Usage: cp .env.example .env, then docker compose up --build
+name: tournoi-football
+
+x-app-environment: &app-environment
+  DJANGO_SETTINGS_MODULE: config.settings.prod
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Définir DJANGO_SECRET_KEY dans .env (voir .env.example)}
+  DATABASE_URL: postgres://candidat:${POSTGRES_PASSWORD:-candidat}@db:5432/tech_test
+  DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+  DJANGO_LOG_LEVEL: ${DJANGO_LOG_LEVEL:-INFO}
+  # Local HTTP only: no TLS proxy in front, so HTTPS redirect, secure cookies and HSTS are off.
+  DJANGO_SECURE_SSL_REDIRECT: "false"
+  DJANGO_SECURE_COOKIES: "false"
+  DJANGO_SECURE_HSTS_SECONDS: "0"
+
+services:
+  db:
+    image: postgres:17.9-trixie
+    environment:
+      POSTGRES_DB: tech_test
+      POSTGRES_USER: candidat
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-candidat}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "--username=candidat", "--dbname=tech_test"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # Applies migrations once, then exits. The web service starts only if it succeeds,
+  # so several web containers never race on the same migration.
+  migrate:
+    build: .
+    image: tournoi-football:local
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    environment: *app-environment
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    image: tournoi-football:local
+    environment: *app-environment
+    ports:
+      - "8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  pgdata:

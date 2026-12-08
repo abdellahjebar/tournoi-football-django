@@ -32,6 +32,8 @@ function compileCss() {
 function copyJs() {
   mkdirSync(dirname(outputs.js), { recursive: true });
   copyFileSync("node_modules/bootstrap/dist/js/bootstrap.bundle.min.js", outputs.js);
+  // The bundle references its source map; collectstatic's manifest storage fails without it.
+  copyFileSync("node_modules/bootstrap/dist/js/bootstrap.bundle.min.js.map", `${outputs.js}.map`);
   console.log(`JS copié : ${outputs.js}`);
 }
 
