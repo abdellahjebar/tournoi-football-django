@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Stage 1: interface assets (tokens, contrast check, icons, CSS). A failing contrast pair stops the build.
-FROM node:24.23.0-slim AS assets
+FROM node:26.14.0-slim AS assets
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
@@ -9,7 +9,7 @@ COPY frontend ./frontend
 RUN npm run build
 
 # Stage 2: the application, served by gunicorn and whitenoise as an unprivileged user.
-FROM python:3.12.16-slim-trixie AS app
+FROM python:3.15.2-slim-trixie AS app
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
