@@ -14,8 +14,4 @@
     radial-gradient(farthest-side at 50% 0, var(--scroll-shadow-color), transparent) center top / 100% .75rem no-repeat scroll,
     radial-gradient(farthest-side at 50% 100%, var(--scroll-shadow-color), transparent) center bottom / 100% .75rem no-repeat scroll;
   background-color: var(--scroll-shadow-bg);
-
-  @include color-mode(dark) {
-    --scroll-shadow-color: rgba(0, 0, 0, .6);
-  }
 }

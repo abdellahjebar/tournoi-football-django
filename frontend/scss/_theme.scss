@@ -2,10 +2,10 @@
 // Style HeroUI v3 (rayons, surfaces, ombres fines), accent bleu Scanlitt, police du système.
 // Chargé avant bootstrap/scss/variables, qui ne remplace pas une variable déjà définie (!default).
 
-// Le mode sombre suit le réglage du système (prefers-color-scheme), sans JavaScript.
-$color-mode-type: media-query;
+// Mode clair uniquement (docs/adr/0005-mode-clair-uniquement.md) : Bootstrap ne génère aucune règle sombre.
+$enable-dark-mode: false;
 
-// Couleurs de thème (mode clair)
+// Couleurs de thème
 $primary: $color-light-accent-solid;
 $secondary: $color-light-bg-fill;
 $success: $color-light-success-solid;
@@ -35,25 +35,6 @@ $warning-bg-subtle: $color-light-warning-soft; $warning-text-emphasis: $color-li
 $danger-bg-subtle: $color-light-danger-soft; $danger-text-emphasis: $color-light-danger-text; $danger-border-subtle: transparent;
 $info-bg-subtle: $color-light-accent-soft; $info-text-emphasis: $color-light-accent-soft-text; $info-border-subtle: transparent;
 $secondary-bg-subtle: $color-light-bg-fill; $secondary-text-emphasis: $color-light-text-primary; $secondary-border-subtle: transparent;
-
-// Mode sombre
-$body-bg-dark: $color-dark-bg-canvas;
-$body-color-dark: $color-dark-text-primary;
-$body-secondary-color-dark: $color-dark-text-secondary;
-$body-secondary-bg-dark: $color-dark-bg-surface-secondary;
-$code-color-dark: $color-dark-text-primary;
-$body-tertiary-bg-dark: $color-dark-bg-fill;
-$headings-color-dark: $color-dark-text-primary;
-$border-color-dark: $color-dark-line-separator;
-$link-color-dark: $color-dark-text-link;
-$link-hover-color-dark: $color-dark-text-link-hover;
-
-$primary-bg-subtle-dark: $color-dark-accent-soft; $primary-text-emphasis-dark: $color-dark-accent-soft-text; $primary-border-subtle-dark: transparent;
-$success-bg-subtle-dark: $color-dark-success-soft; $success-text-emphasis-dark: $color-dark-success-text; $success-border-subtle-dark: transparent;
-$warning-bg-subtle-dark: $color-dark-warning-soft; $warning-text-emphasis-dark: $color-dark-warning-text; $warning-border-subtle-dark: transparent;
-$danger-bg-subtle-dark: $color-dark-danger-soft; $danger-text-emphasis-dark: $color-dark-danger-text; $danger-border-subtle-dark: transparent;
-$info-bg-subtle-dark: $color-dark-accent-soft; $info-text-emphasis-dark: $color-dark-accent-soft-text; $info-border-subtle-dark: transparent;
-$secondary-bg-subtle-dark: $color-dark-bg-fill; $secondary-text-emphasis-dark: $color-dark-text-primary; $secondary-border-subtle-dark: transparent;
 
 // Typographie : pile système de Bootstrap (San Francisco, Segoe UI, Roboto...), texte d'interface en 14 px
 $font-size-base: .875rem;

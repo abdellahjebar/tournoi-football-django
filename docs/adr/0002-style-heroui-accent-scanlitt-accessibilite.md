@@ -1,6 +1,6 @@
 # ADR 0002 : Style HeroUI sur Bootstrap 5, accent Scanlitt, accessibilité AA
 
-- **Statut** : acceptée
+- **Statut** : acceptée ; partiellement remplacée par [l'ADR 0005](0005-mode-clair-uniquement.md) (mode clair uniquement)
 - **Date** : 8 décembre 2026
 
 ## Contexte
