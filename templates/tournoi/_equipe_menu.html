@@ -1,0 +1,33 @@
+{% comment %}
+Menu « Changer d'équipe » d'une ligne de la liste des joueurs (Dropdown de HeroUI, sur le dropdown de Bootstrap).
+Chaque équipe est un bouton du formulaire : un clic l'affecte. L'équipe actuelle est cochée, les équipes complètes
+sont grisées ; la limite de 11 reste vérifiée par le modèle. Contexte : joueur, equipes (avec nb_joueurs), max_joueurs.
+Le menu est positionné en « fixed » pour ne pas être coupé par le défilement horizontal du tableau.
+{% endcomment %}
+{% load ui %}
+<div class="dropdown">
+  <button type="button" class="btn btn-ghost btn-sm" data-bs-toggle="dropdown" data-bs-config='{"popperConfig":{"strategy":"fixed"}}' aria-expanded="false">
+    {% if joueur.equipe_id %}Changer{% else %}Affecter{% endif %}<span class="visually-hidden"> l'équipe de {{ joueur.nom }}</span>
+    {% include "components/icon.html" with name="chevron-down" class="dropdown-chevron" %}
+  </button>
+  <form method="post" action="{% url 'tournoi:joueur-equipe' joueur.pk %}" class="dropdown-menu dropdown-menu-end scroll-shadow-y">
+    {% csrf_token %}
+    <input type="hidden" name="retour" value="{{ request.GET.urlencode }}">
+    <div class="dropdown-header">Affecter {{ joueur.nom }} à</div>
+    {% for equipe in equipes %}
+      {% if equipe.pk == joueur.equipe_id %}
+    <span class="dropdown-item dropdown-item--current disabled" aria-current="true"><span class="d-inline-flex align-items-center gap-2">{% include "components/icon.html" with name="check" %}{{ equipe.nom }}</span><span class="dropdown-item__meta">{{ equipe.nb_joueurs }}/{{ max_joueurs }}</span></span>
+      {% elif equipe.nb_joueurs >= max_joueurs %}
+    <button type="submit" name="equipe" value="{{ equipe.pk }}" class="dropdown-item" disabled>{{ equipe.nom }}<span class="dropdown-item__meta">complète</span></button>
+      {% else %}
+    <button type="submit" name="equipe" value="{{ equipe.pk }}" class="dropdown-item">{{ equipe.nom }}<span class="dropdown-item__meta">{{ equipe.nb_joueurs }}/{{ max_joueurs }}</span></button>
+      {% endif %}
+    {% empty %}
+    <span class="dropdown-item-text text-body-secondary">Aucune équipe pour l'instant.</span>
+    {% endfor %}
+    {% if joueur.equipe_id %}
+    <hr class="dropdown-divider">
+    <button type="submit" name="equipe" value="" class="dropdown-item">Retirer de l'équipe</button>
+    {% endif %}
+  </form>
+</div>
