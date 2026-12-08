@@ -5,12 +5,14 @@ through ModelForm validation and the API through ModelCleanSerializerMixin, so a
 is written once (docs/adr/0003-regles-metier-dans-les-modeles.md).
 """
 
-from typing import Any
+from typing import Any, ClassVar
 
-from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
+from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.db.models import Count
 from django.db.models.functions import Lower
+
+from apps.core.models import ConstraintErrorFieldsMixin
 
 NOM_EQUIPE_DEJA_PRIS = "Une équipe porte déjà ce nom."
 
@@ -24,8 +26,9 @@ class EquipeQuerySet(models.QuerySet):
         return self.annotate(nb_joueurs=Count("joueurs")).order_by(*Equipe._meta.ordering)
 
 
-class Equipe(models.Model):
+class Equipe(ConstraintErrorFieldsMixin, models.Model):
     MAX_JOUEURS = 11
+    constraint_error_fields: ClassVar[dict[str, str]] = {NOM_EQUIPE_DEJA_PRIS: "nom"}
 
     nom = models.CharField("nom", max_length=50)
     ville = models.CharField("ville", max_length=100)
@@ -59,21 +62,6 @@ class Equipe(models.Model):
                 {"equipe": f"{self.nom} compte déjà {self.MAX_JOUEURS} joueurs, le maximum pour une équipe."},
                 code="equipe_complete",
             )
-
-    def validate_constraints(self, exclude: set[str] | None = None) -> None:
-        """Report the case-insensitive name uniqueness on the nom field.
-
-        Django reports a violated expression-based constraint as a non-field error;
-        attaching it to nom lets forms and the API show it next to the field.
-        """
-        try:
-            super().validate_constraints(exclude=exclude)
-        except ValidationError as error:
-            errors = error.update_error_dict({})
-            for message in errors.pop(NON_FIELD_ERRORS, []):
-                field = "nom" if NOM_EQUIPE_DEJA_PRIS in message.messages else NON_FIELD_ERRORS
-                errors.setdefault(field, []).append(message)
-            raise ValidationError(errors) from None
 
 
 class Poste(models.TextChoices):
