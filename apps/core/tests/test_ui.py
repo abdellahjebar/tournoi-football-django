@@ -273,6 +273,7 @@ class CatalogueTests(TestCase):
         self.assertContains(response, "components/form_field.html")
         self.assertContains(response, "components/pagination.html")
         self.assertContains(response, "components/segmented_control.html")
+        self.assertContains(response, "dropdown-item--current")
         self.assertContains(response, 'data-toaster-afficher="danger"')
 
 

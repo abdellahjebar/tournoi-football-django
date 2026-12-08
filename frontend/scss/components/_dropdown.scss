@@ -1,0 +1,86 @@
+// Composant : menu déroulant (Dropdown de HeroUI) sur le dropdown de Bootstrap.
+// Exemple d'usage : templates/tournoi/_equipe_menu.html. Surface claire, coins arrondis, ombre d'élévation,
+// entrées arrondies avec un fond au survol et au focus clavier.
+
+.dropdown-menu {
+  --#{$prefix}dropdown-bg: var(--app-surface);
+  --#{$prefix}dropdown-border-width: 0;
+  --#{$prefix}dropdown-border-radius: .875rem;
+  --#{$prefix}dropdown-padding-x: .25rem;
+  --#{$prefix}dropdown-padding-y: .25rem;
+  --#{$prefix}dropdown-font-size: #{$small-font-size};
+  --#{$prefix}dropdown-item-padding-x: .625rem;
+  --#{$prefix}dropdown-item-padding-y: .375rem;
+  --#{$prefix}dropdown-item-border-radius: .5rem;
+  --#{$prefix}dropdown-link-color: var(--#{$prefix}body-color);
+  --#{$prefix}dropdown-link-hover-color: var(--#{$prefix}body-color);
+  --#{$prefix}dropdown-link-hover-bg: var(--app-fill);
+  --#{$prefix}dropdown-link-active-color: var(--#{$prefix}body-color);
+  --#{$prefix}dropdown-link-active-bg: var(--app-fill);
+  --#{$prefix}dropdown-link-disabled-color: var(--#{$prefix}secondary-color);
+  --#{$prefix}dropdown-header-color: var(--#{$prefix}secondary-color);
+  --#{$prefix}dropdown-header-padding-x: .625rem;
+  --#{$prefix}dropdown-header-padding-y: .375rem;
+  --#{$prefix}dropdown-divider-bg: var(--#{$prefix}border-color);
+  --#{$prefix}dropdown-divider-margin-y: .25rem;
+  --#{$prefix}dropdown-min-width: 15rem;
+
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .04), 0 8px 24px -4px rgba(0, 0, 0, .16);
+
+  @include color-mode(dark) {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 8px 24px -4px rgba(0, 0, 0, .6);
+  }
+
+  &.scroll-shadow-y {
+    --scroll-shadow-bg: var(--app-surface);
+    max-height: 18rem;
+  }
+}
+
+.dropdown-item {
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  justify-content: space-between;
+
+  &:focus-visible {
+    outline: 2px solid var(--#{$prefix}primary);
+    outline-offset: -2px;
+  }
+
+  &:disabled,
+  &.disabled {
+    opacity: .6;
+  }
+}
+
+// Entrée courante (par exemple l'équipe actuelle) : affichée, cochée, mais sans action.
+.dropdown-item--current,
+.dropdown-item--current.disabled {
+  font-weight: 600;
+  color: var(--#{$prefix}body-color);
+  opacity: 1;
+
+  .icon {
+    color: var(--#{$prefix}primary);
+  }
+}
+
+.dropdown-item__meta {
+  color: var(--#{$prefix}secondary-color);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// Bouton qui ouvre un menu : un chevron qui pivote quand le menu est ouvert.
+.dropdown-chevron {
+  transition: transform .15s ease;
+
+  [aria-expanded="true"] > & {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
