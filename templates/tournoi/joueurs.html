@@ -43,7 +43,18 @@
               <tr>
                 <td><span class="d-inline-flex align-items-center gap-2"><span class="avatar" aria-hidden="true">{{ joueur.nom|initials }}</span>{{ joueur.nom }}</span></td>
                 <td>{% include "components/chip.html" with label=joueur.get_poste_display %}</td>
-                <td>{% if joueur.equipe %}{{ joueur.equipe.nom }}{% else %}<span class="text-body-secondary">Sans équipe</span>{% endif %}</td>
+                <td>
+                  <form method="post" action="{% url 'tournoi:joueur-equipe' joueur.pk %}" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <label class="visually-hidden" for="equipe-{{ joueur.pk }}">Équipe de {{ joueur.nom }}</label>
+                    <select class="form-select form-select-sm" id="equipe-{{ joueur.pk }}" name="equipe">
+                      <option value=""{% if not joueur.equipe_id %} selected{% endif %}>Sans équipe</option>
+                      {% for equipe in equipes %}<option value="{{ equipe.pk }}"{% if equipe.pk == joueur.equipe_id %} selected{% elif equipe.nb_joueurs >= max_joueurs %} disabled{% endif %}>{{ equipe.nom }} ({{ equipe.nb_joueurs }}/{{ max_joueurs }})</option>{% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-secondary btn-sm">Affecter<span class="visually-hidden"> {{ joueur.nom }}</span></button>
+                  </form>
+                </td>
               </tr>
               {% endfor %}
             </tbody>

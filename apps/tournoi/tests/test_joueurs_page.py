@@ -70,8 +70,9 @@ class JoueursPageTests(TestCase):
 
         self.assertTemplateUsed(response, "tournoi/joueurs.html")
         self.assertContains(response, '<span class="chip">Gardien</span>', html=True)
-        self.assertContains(response, "<td>Cavigal</td>", html=True)
-        self.assertContains(response, '<span class="text-body-secondary">Sans équipe</span>', html=True)
+        self.assertContains(response, f'<option value="{equipe.pk}" selected>Cavigal (1/11)</option>')
+        self.assertContains(response, '<label class="visually-hidden" for="equipe-', count=2)
+        self.assertContains(response, "Équipe de Libre")
         self.assertContains(response, "2 joueurs")
         self.assertContains(response, f'href="{self.url}" aria-current="page"')
 
@@ -79,8 +80,8 @@ class JoueursPageTests(TestCase):
         equipe = Equipe.objects.create(nom="Cavigal", ville="Nice")
         remplir(equipe, 10)
 
-        # Session-free GET: page count, page rows (with their team), team dropdown.
-        with self.assertNumQueries(3):
+        # Session-free GET: page count, page rows (with their team), creation dropdown, row dropdowns.
+        with self.assertNumQueries(4):
             self.client.get(self.url)
 
     def test_filter_by_position(self):
@@ -138,3 +139,67 @@ class JoueursPageTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "compte déjà 11 joueurs")
         self.assertFalse(Joueur.objects.exists())
+
+
+class AffectationTests(TestCase):
+    def setUp(self):
+        self.equipe = Equipe.objects.create(nom="Cavigal", ville="Nice")
+        self.joueur = Joueur.objects.create(nom="Hugo", poste=Poste.GARDIEN)
+        self.url = reverse("tournoi:joueur-equipe", args=[self.joueur.pk])
+
+    def test_route(self):
+        self.assertEqual(self.url, f"/joueurs/{self.joueur.pk}/equipe/")
+
+    def test_assigns_and_returns_to_the_same_list_page(self):
+        response = self.client.post(self.url, {"equipe": self.equipe.pk, "next": "/joueurs/?poste=gardien&page=2"})
+
+        self.assertRedirects(response, "/joueurs/?poste=gardien&page=2", fetch_redirect_response=False)
+        self.joueur.refresh_from_db()
+        self.assertEqual(self.joueur.equipe, self.equipe)
+        self.assertContains(self.client.get("/joueurs/"), "Hugo affecté à Cavigal.")
+
+    def test_removes_the_player_from_their_team(self):
+        self.joueur.equipe = self.equipe
+        self.joueur.save()
+
+        response = self.client.post(self.url, {"equipe": ""}, follow=True)
+
+        self.joueur.refresh_from_db()
+        self.assertIsNone(self.joueur.equipe)
+        self.assertContains(response, "Hugo n&#x27;a plus d&#x27;équipe.")
+
+    def test_full_team_is_refused_with_a_message(self):
+        remplir(self.equipe)
+
+        response = self.client.post(self.url, {"equipe": self.equipe.pk}, follow=True)
+
+        self.joueur.refresh_from_db()
+        self.assertIsNone(self.joueur.equipe)
+        self.assertContains(response, "Cavigal compte déjà 11 joueurs")
+        self.assertContains(response, "alert-danger")
+
+    def test_team_filled_meanwhile_is_refused_with_a_message(self):
+        erreur = ValidationError({"equipe": "Cavigal compte déjà 11 joueurs, le maximum pour une équipe."})
+
+        with mock.patch.object(Joueur, "save", side_effect=erreur):
+            response = self.client.post(self.url, {"equipe": self.equipe.pk}, follow=True)
+
+        self.assertContains(response, "compte déjà 11 joueurs")
+
+    def test_unknown_team_is_refused(self):
+        response = self.client.post(self.url, {"equipe": 999999}, follow=True)
+
+        self.assertContains(response, "alert-danger")
+
+    def test_external_next_falls_back_to_the_players_page(self):
+        response = self.client.post(self.url, {"equipe": "", "next": "https://exemple.org/"})
+
+        self.assertRedirects(response, "/joueurs/", fetch_redirect_response=False)
+
+    def test_unknown_player_is_not_found(self):
+        response = self.client.post(reverse("tournoi:joueur-equipe", args=[999999]), {"equipe": ""})
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_only_post_is_allowed(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)

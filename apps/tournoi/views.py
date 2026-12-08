@@ -1,14 +1,18 @@
+from django.contrib import messages
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import ValidationError
 from django.db.models import QuerySet
-from django.http import HttpResponse
-from django.urls import reverse_lazy
+from django.http import HttpRequest, HttpResponse
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse, reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views import View
 from django.views.generic import CreateView
 
 from apps.core.mixins import SearchPaginateMixin
 from apps.core.querystring import segmented_options
 
-from .forms import EquipeForm, JoueurForm
+from .forms import EquipeForm, JoueurEquipeForm, JoueurForm
 from .models import Equipe, Joueur, Poste
 
 
@@ -49,6 +53,9 @@ class JoueurListCreateView(SearchPaginateMixin, SuccessMessageMixin, CreateView)
         context = super().get_context_data(**kwargs)
         context["poste_options"] = segmented_options(self.request, "poste", Poste.choices, "Tous")
         context["filtre_actif"] = bool(context["query"]) or self.request.GET.get("poste") in Poste.values
+        # Team list for the row dropdowns, loaded once for the whole page.
+        context["equipes"] = list(Equipe.objects.avec_effectif())
+        context["max_joueurs"] = Equipe.MAX_JOUEURS
         return context
 
     def form_valid(self, form: JoueurForm) -> HttpResponse:
@@ -58,3 +65,35 @@ class JoueurListCreateView(SearchPaginateMixin, SuccessMessageMixin, CreateView)
             # The team filled up between validation and saving (checked again under a lock).
             form.add_error(None, error)
             return self.form_invalid(form)
+
+
+class JoueurEquipeView(View):
+    """Changes a player's team from the players list, then goes back to the same list page."""
+
+    http_method_names = ("post",)
+
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        joueur = get_object_or_404(Joueur, pk=pk)
+        nom = joueur.nom
+        form = JoueurEquipeForm(request.POST, instance=joueur)
+        try:
+            if not form.is_valid():
+                raise ValidationError([message for erreurs in form.errors.values() for message in erreurs])
+            joueur = form.save()
+        except ValidationError as error:
+            # Invalid choice, or the team filled up between validation and saving.
+            messages.error(request, " ".join(error.messages))
+        else:
+            if joueur.equipe is None:
+                messages.success(request, f"{nom} n'a plus d'équipe.")
+            else:
+                messages.success(request, f"{nom} affecté à {joueur.equipe.nom}.")
+        return redirect(self.retour(request))
+
+    @staticmethod
+    def retour(request: HttpRequest) -> str:
+        suivant = request.POST.get("next", "")
+        sur_ce_site = url_has_allowed_host_and_scheme(
+            suivant, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+        )
+        return suivant if sur_ce_site else reverse("tournoi:joueurs")

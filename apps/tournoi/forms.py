@@ -1,7 +1,6 @@
 from typing import Any, ClassVar
 
 from django import forms
-from django.db.models import Count
 
 from .models import Equipe, Joueur
 
@@ -38,9 +37,7 @@ class EquipeChoiceField(forms.ModelChoiceField):
 
     def __init__(self, **kwargs: Any) -> None:
         queryset = kwargs.pop("queryset", None)
-        kwargs["queryset"] = (Equipe.objects.all() if queryset is None else queryset).annotate(
-            nb_joueurs=Count("joueurs")
-        )
+        kwargs["queryset"] = (Equipe.objects if queryset is None else queryset).avec_effectif()
         kwargs.setdefault("empty_label", "Sans équipe")
         super().__init__(**kwargs)
 
@@ -62,3 +59,12 @@ class JoueurForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["poste"].choices = [("", "Choisir un poste"), *self.fields["poste"].choices[1:]]
         self.fields["equipe"].widget.current_pk = self.instance.equipe_id
+
+
+class JoueurEquipeForm(forms.ModelForm):
+    """Assigns a player to a team, or removes them from their team, from the players list."""
+
+    class Meta:
+        model = Joueur
+        fields = ("equipe",)
+        field_classes: ClassVar[dict[str, type[forms.Field]]] = {"equipe": EquipeChoiceField}
