@@ -48,6 +48,18 @@ $env:SKIP = "check-yaml,check-added-large-files"
 
 La CI exécute tous les hooks sous Linux : c'est elle qui fait foi.
 
+## Interface
+
+L'interface suit [l'ADR 0002](docs/adr/0002-bootstrap-couleurs-scanlitt-et-composants-derives.md) : une base Bootstrap aux couleurs de Scanlitt, des composants dérivés, puis les pages.
+
+- On utilise d'abord les classes et les composants de Bootstrap.
+- Un composant dérivé n'est créé que lorsqu'un écran en a besoin. Il comprend :
+  1. un fichier `frontend/scss/components/_nom.scss`, importé dans `frontend/scss/main.scss`, qui n'utilise que les variables et les mixins de Bootstrap (aucune couleur écrite en dur) ;
+  2. un gabarit `templates/components/nom.html`, qui documente ses paramètres en tête et s'inclut avec `{% include %}` ;
+  3. une entrée dans la page catalogue (`templates/core/catalogue.html`), avec ses variantes ;
+  4. un test de rendu.
+- Les couleurs viennent du paquet design-tokens. `frontend/scss/tokens/_colors.scss` est généré : on ne le modifie pas, on le met à jour avec `npm run tokens:sync`.
+
 ## Dépendances
 
 Les dépendances directes se déclarent dans `requirements/base.in` (exécution) ou `requirements/dev.in` (outils), puis on recompile :
@@ -56,3 +68,5 @@ Les dépendances directes se déclarent dans `requirements/base.in` (exécution)
 uv pip compile requirements/base.in --generate-hashes --universal --python-version 3.12 -o requirements.txt
 uv pip compile requirements/dev.in --generate-hashes --universal --python-version 3.12 -o requirements-dev.txt
 ```
+
+Côté interface, les versions sont exactes (`npm install --save-exact`) et verrouillées dans `package-lock.json`. Les scripts d'installation des paquets sont refusés par défaut (`allowScripts` dans `package.json`).
