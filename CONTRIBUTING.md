@@ -7,6 +7,15 @@
 3. On ouvre une **pull request** qui référence le ticket (`Closes #12`).
 4. La PR est fusionnée par **merge commit** une fois la CI au vert. Personne ne pousse directement sur `main`, ni ne la réécrit.
 
+## Titres de pull request
+
+Le titre de la PR devient le corps du message de fusion. On l'écrit donc **en langage courant**, jamais au format Conventional Commits. Sinon, release-please le lit comme un commit de plus, et le CHANGELOG compte deux fois les mêmes changements.
+
+- Correct : `Équipes : modèle, API et formulaire`
+- À éviter : `feat(equipes): ajouter le modèle Equipe`
+
+Les Conventional Commits restent obligatoires pour les commits de la branche.
+
 ## Commits
 
 On suit les [Conventional Commits](https://www.conventionalcommits.org/fr/v1.0.0/), et chaque commit est **signé**.
@@ -18,8 +27,6 @@ test(matchs): couvrir l'unicité des rencontres
 ```
 
 Types utilisés : `feat`, `fix`, `test`, `docs`, `refactor`, `perf`, `build`, `ci`, `chore`.
-
-Le corps du merge commit reste neutre (sans préfixe `feat:`), pour que le CHANGELOG ne compte pas deux fois les mêmes changements.
 
 ## Qualité
 
