@@ -5,14 +5,18 @@ through ModelForm validation and the API through ModelCleanSerializerMixin, so a
 is written once (docs/adr/0003-regles-metier-dans-les-modeles.md).
 """
 
+from typing import Any
+
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
-from django.db import models
+from django.db import models, transaction
 from django.db.models.functions import Lower
 
 NOM_EQUIPE_DEJA_PRIS = "Une équipe porte déjà ce nom."
 
 
 class Equipe(models.Model):
+    MAX_JOUEURS = 11
+
     nom = models.CharField("nom", max_length=50)
     ville = models.CharField("ville", max_length=100)
 
@@ -30,6 +34,19 @@ class Equipe(models.Model):
 
     def __str__(self) -> str:
         return self.nom
+
+    def valider_ajout(self, joueur: "Joueur") -> None:
+        """Refuse a player who would take the team beyond MAX_JOUEURS.
+
+        The player is not counted twice when already in the team, so a player of a
+        full team can still be edited.
+        """
+        autres = self.joueurs.exclude(pk=joueur.pk) if joueur.pk else self.joueurs.all()
+        if autres.count() >= self.MAX_JOUEURS:
+            raise ValidationError(
+                {"equipe": f"{self.nom} compte déjà {self.MAX_JOUEURS} joueurs, le maximum pour une équipe."},
+                code="equipe_complete",
+            )
 
     def validate_constraints(self, exclude: set[str] | None = None) -> None:
         """Report the case-insensitive name uniqueness on the nom field.
@@ -76,3 +93,19 @@ class Joueur(models.Model):
 
     def __str__(self) -> str:
         return self.nom
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        """Check the team limit again under a lock on the team row.
+
+        clean() runs before saving, outside any lock: two requests could both see 10
+        players and both add one. Locking the team (SELECT ... FOR UPDATE) makes them
+        wait for each other, so the second one counts the first one's player.
+        """
+        with transaction.atomic():
+            if self.equipe_id is not None:
+                Equipe.objects.select_for_update().get(pk=self.equipe_id).valider_ajout(self)
+            super().save(*args, **kwargs)
+
+    def clean(self) -> None:
+        if self.equipe_id is not None:
+            self.equipe.valider_ajout(self)
