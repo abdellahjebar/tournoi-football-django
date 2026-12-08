@@ -1,0 +1,168 @@
+// Composant : notifications en bas à droite, à la manière de sonner.
+// Gabarits : templates/components/toast.html (une notification) et la zone « Notifications » de templates/base.html.
+// Comportement : frontend/js/toaster.js. Sans JavaScript, les notifications s'affichent en colonne et restent visibles.
+
+$toaster-offset: 1.5rem;     // 24px du bord, comme sonner
+$toaster-width: 22.25rem;    // 356px
+$toaster-motion: 400ms;
+
+.toaster-region {
+  position: fixed;
+  inset-block-end: $toaster-offset;
+  inset-inline-end: $toaster-offset;
+  z-index: $zindex-toast;
+  width: $toaster-width;
+  max-width: calc(100vw - 2 * #{$toaster-offset});
+
+  &:focus-visible {
+    outline: 2px solid var(--#{$prefix}primary);
+    outline-offset: 4px;
+    border-radius: .875rem;
+  }
+
+  @include media-breakpoint-down(sm) {
+    inset-inline: 1rem;
+    inset-block-end: 1rem;
+    width: auto;
+    max-width: none;
+  }
+}
+
+.toaster {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.toaster__item {
+  display: flex;
+  gap: .75rem;
+  align-items: flex-start;
+  padding: .875rem 1rem;
+  font-size: $small-font-size;
+  color: var(--#{$prefix}body-color);
+  background-color: var(--app-surface);
+  border-radius: .875rem;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .04), 0 8px 24px -4px rgba(0, 0, 0, .16);
+
+  @include color-mode(dark) {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 8px 24px -4px rgba(0, 0, 0, .6);
+  }
+}
+
+.toaster__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-block-start: .0625rem;
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.toaster__item--success .toaster__icon { color: var(--#{$prefix}success); }
+.toaster__item--info .toaster__icon,
+.toaster__item--debug .toaster__icon { color: var(--#{$prefix}primary); }
+.toaster__item--warning .toaster__icon { color: var(--#{$prefix}warning-text-emphasis); }
+.toaster__item--danger .toaster__icon { color: var(--#{$prefix}danger); }
+
+.toaster__message {
+  flex-grow: 1;
+  margin: 0;
+  font-weight: 500;
+}
+
+.toaster__close {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  margin: -.125rem -.375rem 0 0;
+  color: var(--#{$prefix}secondary-color);
+  background: none;
+  border: 0;
+  border-radius: .5rem;
+
+  &:hover {
+    color: var(--#{$prefix}body-color);
+    background-color: var(--app-fill);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--#{$prefix}primary);
+    outline-offset: 1px;
+  }
+
+  // Sans JavaScript, on ne peut pas fermer : le bouton n'apparaît qu'une fois le script prêt.
+  .toaster-region:not(.is-ready) & {
+    display: none;
+  }
+}
+
+// Pile animée, une fois le script prêt. Le script place chaque notification avec --y (décalage
+// vertical), --scale (réduction des notifications de derrière) et --swipe (glissement vers la droite).
+.toaster-region.is-ready {
+  .toaster {
+    display: block;
+    position: relative;
+    height: 100%;
+  }
+
+  .toaster__item {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    overflow: hidden;
+    touch-action: pan-y;
+    transform: translate(var(--swipe, 0), var(--y, 0)) scale(var(--scale, 1));
+    transform-origin: center bottom;
+    transition: transform $toaster-motion ease, opacity $toaster-motion ease;
+    will-change: transform;
+
+    // Repliée, seule la notification de devant montre son contenu.
+    &:not([data-front="true"]) > * {
+      opacity: 0;
+      transition: opacity 200ms ease;
+    }
+
+    &[data-cache="true"] {
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    &[data-state="entering"] {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+
+    &[data-state="leaving"] {
+      opacity: 0;
+      transform: translate(var(--swipe, 0), calc(var(--y, 0px) + 25%)) scale(var(--scale, 1));
+    }
+
+    &[data-state="swiped"] {
+      opacity: 0;
+      transform: translate(calc(100% + #{$toaster-offset}), var(--y, 0));
+    }
+
+    &[data-swiping="true"] {
+      transition: none;
+    }
+  }
+
+  // Dépliée (survol ou focus clavier) : toutes les notifications visibles, l'une au-dessus de l'autre.
+  &.is-expanded .toaster__item:not([data-front="true"]) > * {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toaster-region.is-ready .toaster__item,
+  .toaster-region.is-ready .toaster__item > * {
+    transition: none;
+  }
+}

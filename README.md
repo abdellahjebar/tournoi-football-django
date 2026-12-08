@@ -102,7 +102,7 @@ Les points que l'énoncé laisse ouverts, et le choix retenu :
 config/          réglages (base, dev, test, prod), routes, WSGI/ASGI
 apps/core/       accueil, santé, format d'erreur commun de l'API, validation des serializers par le modèle
 apps/tournoi/    domaine du tournoi : équipes, joueurs, matchs et classement (modèles, API, pages, administration)
-frontend/        tokens de couleur (DTCG), paires de contraste, icônes, thème et composants (SCSS), scripts de compilation
+frontend/        tokens de couleur (DTCG), paires de contraste, icônes, thème et composants (SCSS), JavaScript des notifications, scripts de compilation
 templates/       gabarits HTML ; templates/components/ pour les composants
 requirements/    dépendances déclarées (.in), compilées dans requirements*.txt
 docs/adr/        décisions d'architecture

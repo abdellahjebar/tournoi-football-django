@@ -1,6 +1,6 @@
 // Builds the interface assets into static/dist/:
 //   1. tokens: DTCG JSON -> Sass variables      3. icons: Lucide SVG sprite
-//   2. contrast check (fails the build)         4. CSS (Sass + Bootstrap) and Bootstrap JS
+//   2. contrast check (fails the build)         4. CSS (Sass + Bootstrap), Bootstrap JS and the app's JS
 // Usage: npm run build   |   npm run watch (rebuilds on every token or SCSS change)
 import { copyFileSync, mkdirSync, watch, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -13,7 +13,10 @@ const watching = process.argv.includes("--watch");
 const outputs = {
   css: "static/dist/css/app.css",
   js: "static/dist/js/bootstrap.bundle.min.js",
+  appJs: "static/dist/js",
 };
+// The app's own scripts, copied as they are (small, readable, no bundler needed).
+const appScripts = ["frontend/js/toaster.js"];
 
 function compileCss() {
   const result = sass.compile("frontend/scss/main.scss", {
@@ -37,11 +40,19 @@ function copyJs() {
   console.log(`JS copié : ${outputs.js}`);
 }
 
+function copyAppJs() {
+  for (const script of appScripts) {
+    copyFileSync(script, `${outputs.appJs}/${script.split("/").pop()}`);
+  }
+  console.log(`JS de l'application copié : ${appScripts.join(", ")}`);
+}
+
 async function build() {
   await buildTokens();
   checkContrast();
   buildIcons();
   compileCss();
+  copyAppJs();
 }
 
 try {
