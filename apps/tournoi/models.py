@@ -9,8 +9,8 @@ from typing import Any, ClassVar
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, models, transaction
-from django.db.models import Count, F, Q
-from django.db.models.functions import Greatest, Least, Lower
+from django.db.models import Count, F, IntegerField, OuterRef, Q, Subquery, Sum, Window
+from django.db.models.functions import Coalesce, Greatest, Least, Lower, Rank
 
 from apps.core.models import ConstraintErrorFieldsMixin
 
@@ -27,6 +27,55 @@ class EquipeQuerySet(models.QuerySet):
         Django leaves Meta.ordering out of aggregate queries, so the order is restated here.
         """
         return self.annotate(nb_joueurs=Count("joueurs")).order_by(*Equipe._meta.ordering)
+
+    def classement(self) -> "EquipeQuerySet":
+        """Standings computed at read time, in one query (docs/adr/0004-classement-calcule-a-la-lecture.md).
+
+        Each statistic adds the played matches at home and away. Both sides are read by
+        subqueries, so they never multiply each other's rows. Teams are sorted by points,
+        then goals scored as the statement asks, then name; tied teams share their rang.
+        """
+        statistiques = {
+            nom: _statistique("domicile", domicile) + _statistique("exterieur", exterieur)
+            for nom, domicile, exterieur in _par_cote()
+        }
+        tri = (F("points").desc(), F("buts_marques").desc())
+        return (
+            self.annotate(**statistiques)
+            .annotate(
+                points=F("victoires") * Match.POINTS_VICTOIRE
+                + F("nuls") * Match.POINTS_NUL
+                + F("defaites") * Match.POINTS_DEFAITE,
+                difference=F("buts_marques") - F("buts_recus"),
+            )
+            .annotate(rang=Window(Rank(), order_by=tri))
+            .order_by(*tri, Lower("nom"))
+        )
+
+
+def _par_cote() -> list[tuple[str, Any, Any]]:
+    """Each statistic, written once for a team at home and once for a team away."""
+
+    def depuis(pour: str, contre: str) -> dict[str, Any]:
+        return {
+            "joues": Count("pk"),
+            "victoires": Count("pk", filter=Q(**{f"{pour}__gt": F(contre)})),
+            "nuls": Count("pk", filter=Q(**{pour: F(contre)})),
+            "defaites": Count("pk", filter=Q(**{f"{pour}__lt": F(contre)})),
+            "buts_marques": Sum(pour),
+            "buts_recus": Sum(contre),
+        }
+
+    domicile, exterieur = depuis("buts_domicile", "buts_exterieur"), depuis("buts_exterieur", "buts_domicile")
+    return [(nom, domicile[nom], exterieur[nom]) for nom in domicile]
+
+
+def _statistique(cote: str, expression: Any) -> Coalesce:
+    """One statistic of the team over its played matches on one side (0 without any)."""
+    equipe = f"equipe_{cote}"
+    matchs = Match.objects.joues().filter(**{equipe: OuterRef("pk")}).order_by().values(equipe)
+    valeur = Subquery(matchs.annotate(valeur=expression).values("valeur"), output_field=IntegerField())
+    return Coalesce(valeur, 0, output_field=IntegerField())
 
 
 class Equipe(ConstraintErrorFieldsMixin, models.Model):
@@ -137,6 +186,11 @@ class Match(ConstraintErrorFieldsMixin, models.Model):
     buts_domicile = models.PositiveSmallIntegerField("buts à domicile", null=True, blank=True)
     buts_exterieur = models.PositiveSmallIntegerField("buts à l'extérieur", null=True, blank=True)
     date = models.DateField("date", null=True, blank=True)
+
+    # Points per result, as the statement sets them. The standings read them from here.
+    POINTS_VICTOIRE = 3
+    POINTS_NUL = 1
+    POINTS_DEFAITE = 0
 
     objects = MatchQuerySet.as_manager()
 

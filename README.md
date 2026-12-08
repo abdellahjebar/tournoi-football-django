@@ -15,7 +15,7 @@ Application web de gestion d'un tournoi de football : équipes, joueurs, matchs 
 - Elasticsearch pour la recherche avancée
 - Docker et Docker Compose
 
-Les choix de versions sont justifiés dans [l'ADR 0001](docs/adr/0001-choix-des-versions.md), l'organisation de l'interface dans [l'ADR 0002](docs/adr/0002-style-heroui-accent-scanlitt-accessibilite.md), l'emplacement des règles métier dans [l'ADR 0003](docs/adr/0003-regles-metier-dans-les-modeles.md).
+Les choix de versions sont justifiés dans [l'ADR 0001](docs/adr/0001-choix-des-versions.md), l'organisation de l'interface dans [l'ADR 0002](docs/adr/0002-style-heroui-accent-scanlitt-accessibilite.md), l'emplacement des règles métier dans [l'ADR 0003](docs/adr/0003-regles-metier-dans-les-modeles.md), le calcul du classement dans [l'ADR 0004](docs/adr/0004-classement-calcule-a-la-lecture.md).
 
 ## Lancer le projet avec Docker
 
