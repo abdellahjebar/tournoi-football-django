@@ -25,43 +25,7 @@
 
   <div class="col-lg-8">
     <section class="card" aria-labelledby="titre-liste">
-      <div class="card-body">
-        <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
-          <h2 id="titre-liste" class="card-title mb-0">Liste des joueurs</h2>
-          {% with count=page_obj.paginator.count %}<p class="small text-body-secondary mb-0 tabular">{{ count }} joueur{% if count > 1 %}s{% endif %}{% if filtre_actif %} trouvé{% if count > 1 %}s{% endif %}{% endif %}</p>{% endwith %}
-        </div>
-        <div class="mb-3">{% include "components/search_field.html" with label="Rechercher un joueur par son nom" placeholder="Rechercher par nom" value=query %}</div>
-        <div class="mb-3">{% include "components/segmented_control.html" with items=poste_options label="Filtrer par poste" %}</div>
-
-        {% if page_obj.object_list %}
-        <div class="table-responsive">
-          <table class="table table-hover align-middle mb-3">
-            <caption class="visually-hidden">Joueurs, triés par nom</caption>
-            <thead><tr><th scope="col">Joueur</th><th scope="col">Poste</th><th scope="col">Équipe</th></tr></thead>
-            <tbody>
-              {% for joueur in page_obj %}
-              <tr>
-                <td><span class="d-inline-flex align-items-center gap-2"><span class="avatar" aria-hidden="true">{{ joueur.nom|initials }}</span>{{ joueur.nom }}</span></td>
-                <td>{% include "components/chip.html" with label=joueur.get_poste_display %}</td>
-                <td>
-                  <div class="d-flex align-items-center justify-content-between gap-2">
-                    {% if joueur.equipe %}<span>{{ joueur.equipe.nom }}</span>{% else %}<span class="text-body-secondary">Sans équipe</span>{% endif %}
-                    {% include "tournoi/_equipe_menu.html" %}
-                  </div>
-                </td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-        {% include "components/pagination.html" with page=page_obj label="Pages des joueurs" %}
-        {% elif filtre_actif %}
-        {% url 'tournoi:joueurs' as joueurs_url %}
-        {% include "components/empty_state.html" with icon="search-x" title="Aucun joueur ne correspond à cette recherche." text="Essayez une partie du nom ou un autre poste." action_url=joueurs_url action_label="Voir tous les joueurs" %}
-        {% else %}
-        {% include "components/empty_state.html" with icon="users" title="Aucun joueur pour l'instant." text="Créez le premier joueur avec le formulaire." %}
-        {% endif %}
-      </div>
+      {% include "tournoi/_joueurs_liste.html" %}
     </section>
   </div>
 </div>

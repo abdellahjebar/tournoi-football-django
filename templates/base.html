@@ -4,11 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
+  {# htmx (ADR 0006) : pas de styles injectés, pas d'évaluation de code, requêtes vers ce site seulement. #}
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false,"selfRequestsOnly":true,"scrollIntoViewOnBoost":false}'>
   <title>{% block title %}Tournoi Football{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'dist/css/app.css' %}">
   <script src="{% static 'dist/js/bootstrap.bundle.min.js' %}" defer></script>
   <script src="{% static 'dist/js/header.js' %}" defer></script>
   <script src="{% static 'dist/js/toaster.js' %}" defer></script>
+  <script src="{% static 'dist/js/htmx.min.js' %}" defer></script>
+  <script src="{% static 'dist/js/htmx-app.js' %}" defer></script>
 </head>
 <body class="d-flex flex-column min-vh-100">
   <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 px-3 py-2 bg-body rounded-3 shadow-sm z-3" href="#contenu">Aller au contenu</a>
@@ -27,11 +31,14 @@
     </nav>
   </header>
 
-  <main id="contenu" class="container flex-grow-1 py-4 py-lg-5" tabindex="-1">
+  <main id="contenu" class="container flex-grow-1 py-4 py-lg-5" tabindex="-1" hx-history-elt>
     {% block content %}{% endblock %}
   </main>
 
   {% include "components/site_footer.html" %}
+
+  {# Annonce des mises à jour htmx aux lecteurs d'écran (frontend/js/htmx-app.js). #}
+  <p class="visually-hidden" aria-live="polite" data-annonce-region></p>
 
   {# Notifications en bas à droite (components/toast.html, frontend/js/toaster.js). Alt+T y amène le focus. #}
   <section class="toaster-region" aria-label="Notifications (Alt+T)" tabindex="-1" data-toaster>

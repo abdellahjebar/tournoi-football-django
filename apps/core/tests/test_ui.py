@@ -62,6 +62,16 @@ class BaseLayoutTests(TestCase):
         self.assertIn("Équipe complète.", html)
         self.assertNotIn("alert-dismissible", html)
 
+    def test_htmx_is_loaded_and_locked_down(self):
+        html = render_to_string("base.html", {})
+
+        self.assertIn("dist/js/htmx.min.js", html)
+        self.assertIn("dist/js/htmx-app.js", html)
+        self.assertIn('"allowEval":false', html)
+        self.assertIn('"selfRequestsOnly":true', html)
+        self.assertIn('tabindex="-1" hx-history-elt>', html)
+        self.assertIn('<p class="visually-hidden" aria-live="polite" data-annonce-region></p>', html)
+
     def test_notification_script_and_templates_are_always_there(self):
         html = render_to_string("base.html", {})
 

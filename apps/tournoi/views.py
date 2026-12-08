@@ -26,6 +26,7 @@ class EquipeListCreateView(SearchPaginateMixin, SuccessMessageMixin, CreateView)
     model = Equipe
     form_class = EquipeForm
     template_name = "tournoi/equipes.html"
+    list_template_name = "tournoi/_equipes_liste.html"
     success_url = reverse_lazy("tournoi:equipes")
     success_message = "Équipe « %(nom)s » créée."
 
@@ -44,6 +45,7 @@ class JoueurListCreateView(SearchPaginateMixin, SuccessMessageMixin, CreateView)
     model = Joueur
     form_class = JoueurForm
     template_name = "tournoi/joueurs.html"
+    list_template_name = "tournoi/_joueurs_liste.html"
     success_url = reverse_lazy("tournoi:joueurs")
     success_message = "Joueur « %(nom)s » créé."
 

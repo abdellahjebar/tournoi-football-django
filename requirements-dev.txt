@@ -6,6 +6,7 @@ asgiref==3.13.0 \
     # via
     #   -c requirements/../requirements.txt
     #   django
+    #   django-htmx
 attrs==26.1.0 \
     --hash=sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309 \
     --hash=sha256:d03ceb89cb322a8fd706d4fb91940737b6642aa36998fe130a9bc96c985eff32
@@ -149,6 +150,7 @@ django==4.2.30 \
     #   -c requirements/../requirements.txt
     #   -r requirements/base.in
     #   django-filter
+    #   django-htmx
     #   djangorestframework
     #   drf-spectacular
 django-environ==0.14.0 \
@@ -160,6 +162,12 @@ django-environ==0.14.0 \
 django-filter==25.1 \
     --hash=sha256:1ec9eef48fa8da1c0ac9b411744b16c3f4c31176c867886e4c48da369c407153 \
     --hash=sha256:4fa48677cf5857b9b1347fed23e355ea792464e0fe07244d1fdfb8a806215b80
+    # via
+    #   -c requirements/../requirements.txt
+    #   -r requirements/base.in
+django-htmx==1.27.0 \
+    --hash=sha256:036e5da801bfdf5f1ca815f21592cfb9f004a898f330c842f15e55c70e301a75 \
+    --hash=sha256:13e1e13b87d39b57f95aae6e4987cb3df056d0b1373a41f4a94504a00298ffd8
     # via
     #   -c requirements/../requirements.txt
     #   -r requirements/base.in

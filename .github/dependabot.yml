@@ -28,6 +28,9 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: django-filter
         update-types: ["version-update:semver-major"]
+      # 1.28 drops Django 4.2 (ADR 0006)
+      - dependency-name: django-htmx
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   - package-ecosystem: npm
     directory: /

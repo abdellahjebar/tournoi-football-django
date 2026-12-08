@@ -1,0 +1,16 @@
+// Zone mise à jour par htmx (data-zone-maj, ADR 0006) : pendant la requête, elle s'estompe légèrement,
+// après un court délai pour ne pas clignoter quand la réponse est immédiate.
+// Elle reçoit le focus par script après une mise à jour : pas de contour, comme <main id="contenu">.
+
+[data-zone-maj] {
+  transition: opacity .15s ease;
+
+  &:focus {
+    outline: 0;
+  }
+
+  &.htmx-request {
+    opacity: .6;
+    transition-delay: .2s;
+  }
+}

@@ -24,36 +24,7 @@
 
   <div class="col-lg-8">
     <section class="card" aria-labelledby="titre-liste">
-      <div class="card-body">
-        <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
-          <h2 id="titre-liste" class="card-title mb-0">Liste des équipes</h2>
-          {% with count=page_obj.paginator.count %}<p class="small text-body-secondary mb-0 tabular">{{ count }} équipe{% if count > 1 %}s{% endif %}{% if query %} trouvée{% if count > 1 %}s{% endif %}{% endif %}</p>{% endwith %}
-        </div>
-        <div class="mb-3">{% include "components/search_field.html" with label="Rechercher une équipe par son nom" placeholder="Rechercher par nom" value=query %}</div>
-
-        {% if page_obj.object_list %}
-        <div class="table-responsive">
-          <table class="table table-hover align-middle mb-3">
-            <caption class="visually-hidden">Équipes, triées par nom</caption>
-            <thead><tr><th scope="col">Équipe</th><th scope="col">Ville</th><th scope="col">Effectif</th></tr></thead>
-            <tbody>
-              {% for equipe in page_obj %}
-              <tr>
-                <td><span class="d-inline-flex align-items-center gap-2"><span class="avatar" aria-hidden="true">{{ equipe.nom|initials }}</span>{{ equipe.nom }}</span></td>
-                <td>{{ equipe.ville }}</td>
-                <td>{% with label="Effectif de "|add:equipe.nom %}{% include "components/meter.html" with value=equipe.nb_joueurs max=max_joueurs label=label %}{% endwith %}</td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-        {% include "components/pagination.html" with page=page_obj label="Pages des équipes" %}
-        {% elif query %}
-        {% include "components/empty_state.html" with icon="search-x" title="Aucune équipe ne correspond à cette recherche." text="Vérifiez l'orthographe ou essayez une partie du nom." action_url=request.path action_label="Effacer la recherche" %}
-        {% else %}
-        {% include "components/empty_state.html" with icon="users" title="Aucune équipe pour l'instant." text="Créez la première équipe avec le formulaire." %}
-        {% endif %}
-      </div>
+      {% include "tournoi/_equipes_liste.html" %}
     </section>
   </div>
 </div>
