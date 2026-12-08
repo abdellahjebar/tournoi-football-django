@@ -1,8 +1,10 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db.models import ProtectedError
 from django.test import SimpleTestCase
 from rest_framework import exceptions
 
 from apps.core.exceptions import api_exception_handler
+from apps.tournoi.models import Match
 
 
 class ApiExceptionHandlerTests(SimpleTestCase):
@@ -45,3 +47,34 @@ class ApiExceptionHandlerTests(SimpleTestCase):
 
     def test_unhandled_exception_is_left_to_django(self):
         self.assertIsNone(self.handle(RuntimeError("boom")))
+
+
+class ProtectedErrorTests(SimpleTestCase):
+    def handle(self, objets):
+        return api_exception_handler(ProtectedError("protected", objets), context={})
+
+    def test_becomes_a_409_saying_what_blocks_the_deletion(self):
+        response = self.handle({Match(pk=1), Match(pk=2), Match(pk=3)})
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.data,
+            {
+                "error": {
+                    "status": 409,
+                    "code": "protected",
+                    "message": "Suppression impossible : 3 matchs en dépendent.",
+                    "details": None,
+                }
+            },
+        )
+
+    def test_singular(self):
+        self.assertEqual(
+            self.handle({Match(pk=1)}).data["error"]["message"], "Suppression impossible : 1 match en dépend."
+        )
+
+    def test_generic_message_without_objects(self):
+        message = self.handle(set()).data["error"]["message"]
+
+        self.assertEqual(message, "Suppression impossible : d'autres données en dépendent.")

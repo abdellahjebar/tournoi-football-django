@@ -5,14 +5,20 @@ through ModelForm validation and the API through ModelCleanSerializerMixin, so a
 is written once (docs/adr/0003-regles-metier-dans-les-modeles.md).
 """
 
-from typing import Any
+from itertools import combinations
+from typing import Any, ClassVar
 
-from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
-from django.db import models, transaction
-from django.db.models import Count
-from django.db.models.functions import Lower
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, models, transaction
+from django.db.models import Count, F, IntegerField, OuterRef, Q, Subquery, Sum, Window
+from django.db.models.functions import Coalesce, Greatest, Least, Lower, Rank
+
+from apps.core.models import ConstraintErrorFieldsMixin
 
 NOM_EQUIPE_DEJA_PRIS = "Une équipe porte déjà ce nom."
+MATCH_DEJA_PROGRAMME = "Ces deux équipes ont déjà un match : chaque équipe rencontre chaque autre une seule fois."
+MATCH_CONTRE_SOI = "Une équipe ne peut pas jouer contre elle-même."
+SCORE_INCOMPLET = "Saisissez les buts des deux équipes, ou aucun si le match n'est pas encore joué."
 
 
 class EquipeQuerySet(models.QuerySet):
@@ -23,9 +29,59 @@ class EquipeQuerySet(models.QuerySet):
         """
         return self.annotate(nb_joueurs=Count("joueurs")).order_by(*Equipe._meta.ordering)
 
+    def classement(self) -> "EquipeQuerySet":
+        """Standings computed at read time, in one query (docs/adr/0004-classement-calcule-a-la-lecture.md).
 
-class Equipe(models.Model):
+        Each statistic adds the played matches at home and away. Both sides are read by
+        subqueries, so they never multiply each other's rows. Teams are sorted by points,
+        then goals scored as the statement asks, then name; tied teams share their rang.
+        """
+        statistiques = {
+            nom: _statistique("domicile", domicile) + _statistique("exterieur", exterieur)
+            for nom, domicile, exterieur in _par_cote()
+        }
+        tri = (F("points").desc(), F("buts_marques").desc())
+        return (
+            self.annotate(**statistiques)
+            .annotate(
+                points=F("victoires") * Match.POINTS_VICTOIRE
+                + F("nuls") * Match.POINTS_NUL
+                + F("defaites") * Match.POINTS_DEFAITE,
+                difference=F("buts_marques") - F("buts_recus"),
+            )
+            .annotate(rang=Window(Rank(), order_by=tri))
+            .order_by(*tri, Lower("nom"))
+        )
+
+
+def _par_cote() -> list[tuple[str, Any, Any]]:
+    """Each statistic, written once for a team at home and once for a team away."""
+
+    def depuis(pour: str, contre: str) -> dict[str, Any]:
+        return {
+            "joues": Count("pk"),
+            "victoires": Count("pk", filter=Q(**{f"{pour}__gt": F(contre)})),
+            "nuls": Count("pk", filter=Q(**{pour: F(contre)})),
+            "defaites": Count("pk", filter=Q(**{f"{pour}__lt": F(contre)})),
+            "buts_marques": Sum(pour),
+            "buts_recus": Sum(contre),
+        }
+
+    domicile, exterieur = depuis("buts_domicile", "buts_exterieur"), depuis("buts_exterieur", "buts_domicile")
+    return [(nom, domicile[nom], exterieur[nom]) for nom in domicile]
+
+
+def _statistique(cote: str, expression: Any) -> Coalesce:
+    """One statistic of the team over its played matches on one side (0 without any)."""
+    equipe = f"equipe_{cote}"
+    matchs = Match.objects.joues().filter(**{equipe: OuterRef("pk")}).order_by().values(equipe)
+    valeur = Subquery(matchs.annotate(valeur=expression).values("valeur"), output_field=IntegerField())
+    return Coalesce(valeur, 0, output_field=IntegerField())
+
+
+class Equipe(ConstraintErrorFieldsMixin, models.Model):
     MAX_JOUEURS = 11
+    constraint_error_fields: ClassVar[dict[str, str]] = {NOM_EQUIPE_DEJA_PRIS: "nom"}
 
     nom = models.CharField("nom", max_length=50)
     ville = models.CharField("ville", max_length=100)
@@ -59,21 +115,6 @@ class Equipe(models.Model):
                 {"equipe": f"{self.nom} compte déjà {self.MAX_JOUEURS} joueurs, le maximum pour une équipe."},
                 code="equipe_complete",
             )
-
-    def validate_constraints(self, exclude: set[str] | None = None) -> None:
-        """Report the case-insensitive name uniqueness on the nom field.
-
-        Django reports a violated expression-based constraint as a non-field error;
-        attaching it to nom lets forms and the API show it next to the field.
-        """
-        try:
-            super().validate_constraints(exclude=exclude)
-        except ValidationError as error:
-            errors = error.update_error_dict({})
-            for message in errors.pop(NON_FIELD_ERRORS, []):
-                field = "nom" if NOM_EQUIPE_DEJA_PRIS in message.messages else NON_FIELD_ERRORS
-                errors.setdefault(field, []).append(message)
-            raise ValidationError(errors) from None
 
 
 class Poste(models.TextChoices):
@@ -121,3 +162,103 @@ class Joueur(models.Model):
     def clean(self) -> None:
         if self.equipe_id is not None:
             self.equipe.valider_ajout(self)
+
+
+class MatchQuerySet(models.QuerySet):
+    def joues(self) -> "MatchQuerySet":
+        return self.filter(buts_domicile__isnull=False)
+
+    def a_jouer(self) -> "MatchQuerySet":
+        return self.filter(buts_domicile__isnull=True)
+
+    def generer_calendrier(self) -> int:
+        """Adds the missing matches so that each team meets every other team once.
+
+        Existing matches are kept, whichever team plays at home, so running it again
+        after adding a team only adds that team's matches. Home and away alternate, so
+        each team plays about half its matches at home. A pair added at the same moment
+        by another request is skipped by the database. Returns the number of matches added.
+        """
+        equipes = list(Equipe.objects.order_by("pk").values_list("pk", flat=True))
+        existantes = {frozenset(paire) for paire in Match.objects.values_list("equipe_domicile", "equipe_exterieur")}
+        nouveaux = [
+            Match(equipe_domicile_id=a, equipe_exterieur_id=b)
+            if (i + j) % 2 == 0
+            else Match(equipe_domicile_id=b, equipe_exterieur_id=a)
+            for (i, a), (j, b) in combinations(enumerate(equipes), 2)
+            if frozenset((a, b)) not in existantes
+        ]
+        Match.objects.bulk_create(nouveaux, ignore_conflicts=True)
+        return len(nouveaux)
+
+
+class Match(ConstraintErrorFieldsMixin, models.Model):
+    """A match between two teams. Empty scores mean the match is not played yet.
+
+    Each pair of teams meets once, whichever team plays at home.
+    """
+
+    equipe_domicile = models.ForeignKey(
+        Equipe, verbose_name="équipe à domicile", related_name="matchs_domicile", on_delete=models.PROTECT
+    )
+    equipe_exterieur = models.ForeignKey(
+        Equipe, verbose_name="équipe à l'extérieur", related_name="matchs_exterieur", on_delete=models.PROTECT
+    )
+    buts_domicile = models.PositiveSmallIntegerField("buts à domicile", null=True, blank=True)
+    buts_exterieur = models.PositiveSmallIntegerField("buts à l'extérieur", null=True, blank=True)
+    date = models.DateField("date", null=True, blank=True)
+
+    # Points per result, as the statement sets them. The standings read them from here.
+    POINTS_VICTOIRE = 3
+    POINTS_NUL = 1
+    POINTS_DEFAITE = 0
+
+    objects = MatchQuerySet.as_manager()
+
+    constraint_error_fields: ClassVar[dict[str, str]] = {
+        MATCH_DEJA_PROGRAMME: "equipe_exterieur",
+        MATCH_CONTRE_SOI: "equipe_exterieur",
+    }
+
+    class Meta:
+        verbose_name = "match"
+        verbose_name_plural = "matchs"
+        ordering = (F("date").asc(nulls_last=True), "pk")
+        constraints = (
+            models.CheckConstraint(
+                check=~Q(equipe_domicile=F("equipe_exterieur")),
+                name="match_equipes_differentes",
+                violation_error_message=MATCH_CONTRE_SOI,
+            ),
+            models.CheckConstraint(
+                check=Q(buts_domicile__isnull=True, buts_exterieur__isnull=True)
+                | Q(buts_domicile__isnull=False, buts_exterieur__isnull=False),
+                name="match_score_complet_ou_vide",
+                violation_error_message=SCORE_INCOMPLET,
+            ),
+            models.UniqueConstraint(
+                Least("equipe_domicile", "equipe_exterieur"),
+                Greatest("equipe_domicile", "equipe_exterieur"),
+                name="match_paire_unique",
+                violation_error_message=MATCH_DEJA_PROGRAMME,
+            ),
+        )
+
+    def __str__(self) -> str:
+        if self.joue:
+            return f"{self.equipe_domicile} {self.buts_domicile} - {self.buts_exterieur} {self.equipe_exterieur}"
+        return f"{self.equipe_domicile} - {self.equipe_exterieur} (à jouer)"
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        """Report a pair created meanwhile by another request like a validation error."""
+        try:
+            with transaction.atomic():
+                super().save(*args, **kwargs)
+        except IntegrityError as error:
+            if "match_paire_unique" not in str(error):
+                raise
+            raise ValidationError({"equipe_exterieur": MATCH_DEJA_PROGRAMME}, code="unique") from error
+
+    @property
+    def joue(self) -> bool:
+        return self.buts_domicile is not None
