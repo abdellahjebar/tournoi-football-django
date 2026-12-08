@@ -5,8 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node frontend/scripts/build.mjs",
-    "watch": "node frontend/scripts/build.mjs --watch",
-    "tokens:sync": "node frontend/scripts/sync-tokens.mjs"
+    "watch": "node frontend/scripts/build.mjs --watch"
   },
   "engines": {
     "node": ">=20"
@@ -15,9 +14,14 @@
     "bootstrap": "5.3.9"
   },
   "devDependencies": {
-    "sass": "1.108.2"
+    "culori": "4.0.2",
+    "sass": "1.108.2",
+    "style-dictionary": "5.8.0"
   },
   "allowScripts": {
     "@parcel/watcher": false
+  },
+  "overrides": {
+    "glob": "15.0.2"
   }
 }

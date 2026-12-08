@@ -1,19 +1,23 @@
-// Compiles the theme to static/dist/css/app.css and copies the Bootstrap JavaScript bundle.
-// Usage: npm run build   |   npm run watch (recompiles on every SCSS change)
+// Builds the interface assets into static/dist/:
+//   1. tokens: DTCG JSON -> Sass variables
+//   2. contrast check (fails the build)
+//   3. CSS (Sass + Bootstrap) and Bootstrap JS
+// Usage: npm run build   |   npm run watch (rebuilds on every token or SCSS change)
 import { copyFileSync, mkdirSync, watch, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import * as sass from "sass";
+import { checkContrast } from "./check-contrast.mjs";
+import { BUILD_DIR, buildTokens } from "./tokens.mjs";
 
 const watching = process.argv.includes("--watch");
-const entry = "frontend/scss/main.scss";
 const outputs = {
   css: "static/dist/css/app.css",
   js: "static/dist/js/bootstrap.bundle.min.js",
 };
 
 function compileCss() {
-  const result = sass.compile(entry, {
-    loadPaths: ["node_modules"],
+  const result = sass.compile("frontend/scss/main.scss", {
+    loadPaths: ["node_modules", BUILD_DIR],
     style: watching ? "expanded" : "compressed",
     // Bootstrap 5.3 relies on Sass features that Dart Sass now flags as deprecated.
     // They are silenced here; the upgrade path is Bootstrap 6, not patching its sources.
@@ -31,14 +35,26 @@ function copyJs() {
   console.log(`JS copié : ${outputs.js}`);
 }
 
-copyJs();
-compileCss();
+async function build() {
+  await buildTokens();
+  checkContrast();
+  compileCss();
+}
+
+try {
+  copyJs();
+  await build();
+} catch (error) {
+  console.error(error.message);
+  if (!watching) process.exit(1);
+}
 
 if (watching) {
-  console.log("Surveillance de frontend/scss ...");
-  watch("frontend/scss", { recursive: true }, () => {
+  console.log("Surveillance de frontend/ ...");
+  watch("frontend", { recursive: true }, async (_event, file) => {
+    if (!file || file.includes(".build")) return;
     try {
-      compileCss();
+      await build();
     } catch (error) {
       console.error(error.message);
     }
