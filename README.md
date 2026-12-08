@@ -1,5 +1,8 @@
 # Tournoi Football Django
 
+[![CI](https://github.com/abdellahjebar/tournoi-football-django/actions/workflows/ci.yml/badge.svg)](https://github.com/abdellahjebar/tournoi-football-django/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/abdellahjebar/tournoi-football-django/actions/workflows/codeql.yml/badge.svg)](https://github.com/abdellahjebar/tournoi-football-django/actions/workflows/codeql.yml)
+
 Application web de gestion d'un tournoi de football : équipes, joueurs, matchs et classement. Elle propose une interface Bootstrap et une API REST.
 
 > Projet en cours de construction. Ce README est complété à chaque jalon.

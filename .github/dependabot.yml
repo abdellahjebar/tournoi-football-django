@@ -1,4 +1,4 @@
-# pip, npm and docker ecosystems are added in the milestone that introduces their manifests.
+# Weekly dependency updates, one grouped pull request per ecosystem.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -9,4 +9,52 @@ updates:
       prefix: ci
     groups:
       actions:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    groups:
+      python:
+        patterns: ["*"]
+    # Django 4.2 and the versions compatible with it: docs/adr/0001-choix-des-versions.md
+    ignore:
+      - dependency-name: django
+        update-types: ["version-update:semver-major"]
+      - dependency-name: djangorestframework
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: django-filter
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    groups:
+      frontend:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    groups:
+      images:
+        patterns: ["*"]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    groups:
+      compose-images:
         patterns: ["*"]
