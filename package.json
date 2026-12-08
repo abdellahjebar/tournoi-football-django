@@ -1,0 +1,23 @@
+{
+  "name": "tournoi-football-django-frontend",
+  "private": true,
+  "description": "Thème Bootstrap et composants de l'interface, compilés dans static/dist.",
+  "type": "module",
+  "scripts": {
+    "build": "node frontend/scripts/build.mjs",
+    "watch": "node frontend/scripts/build.mjs --watch",
+    "tokens:sync": "node frontend/scripts/sync-tokens.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bootstrap": "5.3.9"
+  },
+  "devDependencies": {
+    "sass": "1.108.2"
+  },
+  "allowScripts": {
+    "@parcel/watcher": false
+  }
+}
