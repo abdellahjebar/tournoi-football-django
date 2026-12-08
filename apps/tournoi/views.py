@@ -30,7 +30,12 @@ class EquipeListCreateView(SearchPaginateMixin, SuccessMessageMixin, CreateView)
     success_message = "Équipe « %(nom)s » créée."
 
     def get_list_queryset(self) -> QuerySet[Equipe]:
-        return Equipe.objects.all()
+        return Equipe.objects.avec_effectif()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["max_joueurs"] = Equipe.MAX_JOUEURS
+        return context
 
 
 class JoueurListCreateView(SearchPaginateMixin, SuccessMessageMixin, CreateView):
