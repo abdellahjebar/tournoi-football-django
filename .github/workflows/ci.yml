@@ -85,6 +85,8 @@ jobs:
           DJANGO_ALLOWED_HOSTS: example.com
           DJANGO_SECRET_KEY: ci-only-deploy-check-${{ github.run_id }}-0123456789abcdefghijklmnopqrstuvwxyz
         run: python manage.py check --deploy --fail-level WARNING
+      - name: The API schema is valid and has no warnings
+        run: python manage.py spectacular --validate --fail-on-warn --file /dev/null
       - name: Tests and coverage (90 % minimum)
         run: |
           coverage run manage.py test

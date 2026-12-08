@@ -46,7 +46,7 @@ Chaque PR déclenche le workflow [CI](.github/workflows/ci.yml). Ses quatre vér
 |---|---|
 | Lint | tous les hooks pre-commit (ruff, fichiers, secrets) |
 | Interface | compilation du front, dont le contrôle des contrastes |
-| Tests | migrations à jour, `check --deploy` des réglages de production, tests sur PostgreSQL 17 avec 90 % de couverture minimum |
+| Tests | migrations à jour, `check --deploy` des réglages de production, schéma OpenAPI sans avertissement, tests sur PostgreSQL 17 avec 90 % de couverture minimum |
 | Image Docker | construction de l'image, démarrage avec Compose, appel à `/health/` |
 
 [CodeQL](.github/workflows/codeql.yml) analyse aussi le code Python et JavaScript à chaque PR et chaque semaine. Dependabot propose chaque semaine les mises à jour des actions, des paquets pip et npm, et des images Docker. Les actions sont épinglées par SHA, et le jeton des workflows est en lecture seule.
