@@ -35,12 +35,13 @@
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-3">
             <caption class="visually-hidden">Équipes, triées par nom</caption>
-            <thead><tr><th scope="col">Équipe</th><th scope="col">Ville</th></tr></thead>
+            <thead><tr><th scope="col">Équipe</th><th scope="col">Ville</th><th scope="col">Effectif</th></tr></thead>
             <tbody>
               {% for equipe in page_obj %}
               <tr>
                 <td><span class="d-inline-flex align-items-center gap-2"><span class="avatar" aria-hidden="true">{{ equipe.nom|initials }}</span>{{ equipe.nom }}</span></td>
                 <td>{{ equipe.ville }}</td>
+                <td>{% with label="Effectif de "|add:equipe.nom %}{% include "components/meter.html" with value=equipe.nb_joueurs max=max_joueurs label=label %}{% endwith %}</td>
               </tr>
               {% endfor %}
             </tbody>

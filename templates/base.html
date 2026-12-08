@@ -29,6 +29,9 @@
               <a class="nav-link{% if current == 'tournoi:equipes' %} active{% endif %}" href="{% url 'tournoi:equipes' %}"{% if current == 'tournoi:equipes' %} aria-current="page"{% endif %}>Équipes</a>
             </li>
             <li class="nav-item">
+              <a class="nav-link{% if current == 'tournoi:joueurs' %} active{% endif %}" href="{% url 'tournoi:joueurs' %}"{% if current == 'tournoi:joueurs' %} aria-current="page"{% endif %}>Joueurs</a>
+            </li>
+            <li class="nav-item">
               <a class="nav-link" href="{% url 'api-docs' %}">API</a>
             </li>
             {% endwith %}

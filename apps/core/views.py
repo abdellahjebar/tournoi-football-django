@@ -11,6 +11,7 @@ from django.views.decorators.http import require_GET
 from django.views.generic import TemplateView
 
 from .forms import CatalogueForm
+from .querystring import segmented_options
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,9 @@ class CatalogueView(TemplateView):
         context["form_errors"].is_valid()
         pages = Paginator(range(200), 20)
         context["pages"] = [pages.get_page(1), pages.get_page(5), pages.get_page(10)]
+        context["segmented"] = segmented_options(
+            self.request, "exemple", [("a", "Option A"), ("b", "Option B"), ("c", "Option C")], "Toutes"
+        )
         return context
 
 

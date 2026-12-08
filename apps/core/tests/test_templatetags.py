@@ -39,6 +39,26 @@ class QueryReplaceTests(SimpleTestCase):
         self.assertEqual(template.render(Context({"request": request})), "?q=Nice&amp;page=3")
 
 
+class QueryRemoveTests(SimpleTestCase):
+    def render(self, **params):
+        request = RequestFactory().get("/joueurs/", params)
+        return Template('{% load ui %}{% query_remove "q" "page" %}').render(Context({"request": request}))
+
+    def test_keeps_the_other_parameters(self):
+        self.assertEqual(self.render(q="hugo", poste="gardien", page="2"), "?poste=gardien")
+
+    def test_falls_back_to_the_page_address(self):
+        self.assertEqual(self.render(q="hugo"), "/joueurs/")
+
+
+class HiddenQueryInputsTests(SimpleTestCase):
+    def test_repeats_the_active_filters_escaped(self):
+        request = RequestFactory().get("/joueurs/", {"q": "hugo", "poste": 'a"b', "page": "2"})
+        html = Template('{% load ui %}{% hidden_query_inputs "q" "page" %}').render(Context({"request": request}))
+
+        self.assertEqual(html, '<input type="hidden" name="poste" value="a&quot;b">')
+
+
 class PageRangeTests(SimpleTestCase):
     def test_elides_distant_pages(self):
         page = Paginator(range(200), 20).get_page(5)

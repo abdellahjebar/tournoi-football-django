@@ -14,6 +14,7 @@
   --app-surface-shadow: 0 0 0 1px rgba(0, 0, 0, .04), 0 1px 2px 0 rgba(0, 0, 0, .04);
   --app-nav-active-bg: var(--app-surface);
   --app-nav-active-shadow: var(--app-surface-shadow);
+  --app-segmented-active-bg: var(--app-surface);
 }
 
 @include color-mode(dark, true) {
@@ -30,6 +31,7 @@
   --app-surface-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 1px 2px 0 rgba(0, 0, 0, .4);
   --app-nav-active-bg: var(--app-fill);
   --app-nav-active-shadow: none;
+  --app-segmented-active-bg: var(--app-fill-hover);
 }
 
 @media (prefers-contrast: more) {
