@@ -15,7 +15,7 @@ Application web de gestion d'un tournoi de football : équipes, joueurs, matchs 
 - Elasticsearch pour la recherche avancée
 - Docker et Docker Compose
 
-Les choix de versions sont justifiés dans [l'ADR 0001](docs/adr/0001-choix-des-versions.md), l'organisation de l'interface dans [l'ADR 0002](docs/adr/0002-style-heroui-accent-scanlitt-accessibilite.md).
+Les choix de versions sont justifiés dans [l'ADR 0001](docs/adr/0001-choix-des-versions.md), l'organisation de l'interface dans [l'ADR 0002](docs/adr/0002-style-heroui-accent-scanlitt-accessibilite.md), l'emplacement des règles métier dans [l'ADR 0003](docs/adr/0003-regles-metier-dans-les-modeles.md).
 
 ## Lancer le projet avec Docker
 
@@ -58,6 +58,7 @@ python manage.py runserver
 |---|---|
 | http://localhost:8000/ | Accueil |
 | http://localhost:8000/api/docs/ | Documentation de l'API (Swagger) |
+| http://localhost:8000/api/equipes/ | Équipes : liste paginée, création, consultation, modification, suppression ; `?ville=`, `?search=`, `?ordering=` |
 | http://localhost:8000/api/schema/ | Schéma OpenAPI |
 | http://localhost:8000/health/ | État de l'application et de la base de données |
 | http://localhost:8000/admin/ | Administration Django |
@@ -77,7 +78,8 @@ pre-commit install                 # contrôles automatiques à chaque commit
 
 ```
 config/          réglages (base, dev, test, prod), routes, WSGI/ASGI
-apps/core/       accueil, santé, format d'erreur commun de l'API
+apps/core/       accueil, santé, format d'erreur commun de l'API, validation des serializers par le modèle
+apps/tournoi/    domaine du tournoi : équipes (modèle, API, administration)
 frontend/        tokens de couleur (DTCG), paires de contraste, icônes, thème et composants (SCSS), scripts de compilation
 templates/       gabarits HTML ; templates/components/ pour les composants
 requirements/    dépendances déclarées (.in), compilées dans requirements*.txt
