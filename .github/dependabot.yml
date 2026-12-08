@@ -1,0 +1,12 @@
+# pip, npm and docker ecosystems are added in the milestone that introduces their manifests.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]
