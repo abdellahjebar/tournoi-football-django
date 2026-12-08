@@ -115,6 +115,60 @@
     <div class="border-top pt-3">{% include "components/page_header.html" with title="Avec action" lead="L'action principale est alignée à droite." action_url="#" action_label="Nouvelle équipe" action_icon="plus" %}</div>
   </div></div>
 
+  <div class="row g-3 mb-3">
+    <div class="col-lg-6">
+      <div class="card h-100"><div class="card-body">
+        <h3 class="card-title">Champ de formulaire</h3>
+        <p class="card-subtitle mb-3">Gabarit : <code>components/form_field.html</code>. Texte, aide, champ facultatif, liste déroulante.</p>
+        {% include "components/form_field.html" with field=form_empty.nom %}
+        {% include "components/form_field.html" with field=form_empty.ville %}
+        {% include "components/form_field.html" with field=form_empty.poste %}
+      </div></div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card h-100"><div class="card-body">
+        <h3 class="card-title">Champ en erreur</h3>
+        <p class="card-subtitle mb-3">Erreur reliée au champ (<code>aria-describedby</code>, <code>aria-invalid</code>).</p>
+        {% include "components/form_field.html" with field=form_errors.nom %}
+        {% include "components/form_field.html" with field=form_errors.poste %}
+      </div></div>
+    </div>
+  </div>
+
+  <div class="card mb-3"><div class="card-body">
+    <h3 class="card-title">Champ de recherche</h3>
+    <p class="card-subtitle mb-3">Gabarit : <code>components/search_field.html</code>. Vide, puis avec une recherche en cours.</p>
+    <div class="d-flex flex-column gap-3">
+      {% include "components/search_field.html" with label="Rechercher une équipe" placeholder="Nom de l'équipe" name="exemple" %}
+      {% include "components/search_field.html" with label="Rechercher une équipe" value="Nice" %}
+    </div>
+  </div></div>
+
+  <div class="card mb-3"><div class="card-body">
+    <h3 class="card-title">Pagination</h3>
+    <p class="card-subtitle mb-3">Gabarit : <code>components/pagination.html</code>. Première page, page du milieu, dernière page.</p>
+    <div class="d-flex flex-column gap-3">
+      {% for page in pages %}{% include "components/pagination.html" with page=page label="Exemple de pagination" %}{% endfor %}
+    </div>
+  </div></div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-lg-6">
+      <div class="card h-100"><div class="card-body">
+        <h3 class="card-title">État vide</h3>
+        <p class="card-subtitle">Gabarit : <code>components/empty_state.html</code>. Sans action.</p>
+        {% include "components/empty_state.html" with icon="users" title="Aucune équipe pour l'instant" text="Créez la première équipe avec le formulaire." %}
+      </div></div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card h-100"><div class="card-body">
+        <h3 class="card-title">État vide avec action</h3>
+        <p class="card-subtitle">Recherche sans résultat.</p>
+        {% include "components/empty_state.html" with icon="search-x" title="Aucune équipe ne correspond à « Monaco »" action_url="#" action_label="Effacer la recherche" %}
+      </div></div>
+    </div>
+  </div>
+
   <div class="card"><div class="card-body">
     <h3 class="card-title">Icônes</h3>
     <p class="card-subtitle mb-3">Gabarit : <code>components/icon.html</code>. Liste déclarée dans <code>frontend/icons.json</code>.</p>

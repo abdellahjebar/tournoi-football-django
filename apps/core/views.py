@@ -3,11 +3,14 @@ import logging
 from typing import Any
 
 from django.conf import settings
+from django.core.paginator import Paginator
 from django.db import DatabaseError, connection
 from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 from django.views.generic import TemplateView
+
+from .forms import CatalogueForm
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +33,11 @@ class CatalogueView(TemplateView):
         context = super().get_context_data(**kwargs)
         icons_file = settings.BASE_DIR / "frontend" / "icons.json"
         context["icon_names"] = json.loads(icons_file.read_text(encoding="utf-8"))["icons"]
+        context["form_empty"] = CatalogueForm(auto_id="vide-%s")
+        context["form_errors"] = CatalogueForm({"nom": "", "poste": "M"}, auto_id="erreur-%s")
+        context["form_errors"].is_valid()
+        pages = Paginator(range(200), 20)
+        context["pages"] = [pages.get_page(1), pages.get_page(5), pages.get_page(10)]
         return context
 
 

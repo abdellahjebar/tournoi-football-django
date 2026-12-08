@@ -1,9 +1,12 @@
 from django.contrib.messages import constants
 from django.contrib.messages.storage.base import Message
+from django.core.paginator import Paginator
 from django.template.loader import render_to_string
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.views.defaults import server_error
+
+from apps.core.forms import CatalogueForm
 
 
 class BaseLayoutTests(TestCase):
@@ -71,6 +74,100 @@ class IconComponentTests(SimpleTestCase):
         self.assertIn('class="icon mt-1"', html)
 
 
+class FormFieldComponentTests(SimpleTestCase):
+    template = "components/form_field.html"
+
+    def test_label_help_and_field(self):
+        html = render_to_string(self.template, {"field": CatalogueForm()["nom"]})
+
+        self.assertInHTML('<label class="form-label fw-medium" for="id_nom">Nom de l\'équipe</label>', html)
+        self.assertIn('<div id="id_nom-aide" class="form-text">50 caractères au maximum.</div>', html)
+        self.assertNotIn("invalid-feedback", html)
+
+    def test_optional_field_is_marked(self):
+        html = render_to_string(self.template, {"field": CatalogueForm()["ville"]})
+
+        self.assertIn("(facultatif)", html)
+
+    def test_error_is_shown_under_the_field(self):
+        form = CatalogueForm({"nom": "", "poste": "M"})
+        form.is_valid()
+
+        html = render_to_string(self.template, {"field": form["nom"]})
+
+        self.assertIn('<div id="id_nom-erreur" class="invalid-feedback">Ce champ est obligatoire.</div>', html)
+
+
+class SearchFieldComponentTests(SimpleTestCase):
+    template = "components/search_field.html"
+
+    def render(self, **context):
+        return render_to_string(self.template, {"request": RequestFactory().get("/equipes/"), **context})
+
+    def test_empty_search(self):
+        html = self.render(label="Rechercher une équipe")
+
+        self.assertIn('role="search"', html)
+        self.assertIn('<label class="visually-hidden" for="recherche-q">Rechercher une équipe</label>', html)
+        self.assertNotIn("Effacer la recherche", html)
+
+    def test_active_search_can_be_cleared(self):
+        html = self.render(label="Rechercher une équipe", value="Nice")
+
+        self.assertIn('value="Nice"', html)
+        self.assertIn('href="/equipes/" aria-label="Effacer la recherche"', html)
+
+
+class PaginationComponentTests(SimpleTestCase):
+    template = "components/pagination.html"
+
+    def render(self, number, count=200):
+        page = Paginator(range(count), 20).get_page(number)
+        return render_to_string(self.template, {"page": page, "request": RequestFactory().get("/equipes/", {"q": "a"})})
+
+    def test_nothing_for_a_single_page(self):
+        self.assertEqual(self.render(1, count=5).strip(), "")
+
+    def test_first_page_has_no_previous_link(self):
+        html = self.render(1)
+
+        self.assertNotIn("Page précédente", html)
+        self.assertIn('href="?q=a&amp;page=2" aria-label="Page suivante"', html)
+        self.assertIn('<span class="page-link" aria-current="page">1</span>', html)
+
+    def test_middle_page_keeps_the_search_and_elides_far_pages(self):
+        html = self.render(5)
+
+        self.assertIn('href="?q=a&amp;page=4" aria-label="Page précédente"', html)
+        self.assertIn("…", html)
+
+    def test_last_page_has_no_next_link(self):
+        self.assertNotIn("Page suivante", self.render(10))
+
+
+class EmptyStateComponentTests(SimpleTestCase):
+    template = "components/empty_state.html"
+
+    def test_without_action(self):
+        html = render_to_string(self.template, {"icon": "users", "title": "Aucune équipe"})
+
+        self.assertIn('<p class="empty-state__title">Aucune équipe</p>', html)
+        self.assertNotIn("btn", html)
+
+    def test_with_text_and_action(self):
+        context = {
+            "icon": "search-x",
+            "title": "Aucun résultat",
+            "text": "Essayez un autre nom.",
+            "action_url": "/x/",
+            "action_label": "Effacer",
+        }
+        html = render_to_string(self.template, context)
+
+        self.assertIn('<p class="empty-state__text">Essayez un autre nom.</p>', html)
+        self.assertInHTML('<a class="btn btn-secondary" href="/x/">Effacer</a>', html)
+
+
 class CatalogueTests(TestCase):
     @override_settings(UI_CATALOGUE=False)
     def test_hidden_when_disabled(self):
@@ -85,6 +182,8 @@ class CatalogueTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "components/page_header.html")
         self.assertIn("plus", response.context["icon_names"])
+        self.assertContains(response, "components/form_field.html")
+        self.assertContains(response, "components/pagination.html")
 
 
 class ErrorPageTests(TestCase):

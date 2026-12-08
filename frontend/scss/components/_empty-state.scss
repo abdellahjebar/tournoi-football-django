@@ -1,0 +1,34 @@
+// Composant : état vide. Gabarit : templates/components/empty_state.html
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: $spacer * 2.5 $spacer;
+  text-align: center;
+}
+
+.empty-state__icon {
+  display: inline-flex;
+  padding: .75rem;
+  margin-bottom: .75rem;
+  color: var(--#{$prefix}secondary-color);
+  background-color: var(--app-fill);
+  border-radius: 50rem;
+
+  .icon {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+.empty-state__title {
+  margin-bottom: .25rem;
+  font-weight: 600;
+}
+
+.empty-state__text {
+  max-width: 40ch;
+  margin-bottom: $spacer;
+  color: var(--#{$prefix}secondary-color);
+}

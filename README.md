@@ -57,6 +57,7 @@ python manage.py runserver
 | Adresse | Contenu |
 |---|---|
 | http://localhost:8000/ | Accueil |
+| http://localhost:8000/equipes/ | Équipes : liste, recherche par nom et création |
 | http://localhost:8000/api/docs/ | Documentation de l'API (Swagger) |
 | http://localhost:8000/api/equipes/ | Équipes : liste paginée, création, consultation, modification, suppression ; `?ville=`, `?search=`, `?ordering=` |
 | http://localhost:8000/api/schema/ | Schéma OpenAPI |
@@ -79,7 +80,7 @@ pre-commit install                 # contrôles automatiques à chaque commit
 ```
 config/          réglages (base, dev, test, prod), routes, WSGI/ASGI
 apps/core/       accueil, santé, format d'erreur commun de l'API, validation des serializers par le modèle
-apps/tournoi/    domaine du tournoi : équipes (modèle, API, administration)
+apps/tournoi/    domaine du tournoi : équipes (modèle, API, pages, administration)
 frontend/        tokens de couleur (DTCG), paires de contraste, icônes, thème et composants (SCSS), scripts de compilation
 templates/       gabarits HTML ; templates/components/ pour les composants
 requirements/    dépendances déclarées (.in), compilées dans requirements*.txt

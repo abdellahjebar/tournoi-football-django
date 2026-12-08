@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block title %}Équipes · Tournoi Football{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Équipes" lead="Les équipes inscrites au tournoi." %}
+
+<div class="row g-3 align-items-start">
+  <div class="col-lg-4 order-lg-last">
+    <section class="card" aria-labelledby="titre-creation">
+      <div class="card-body">
+        <h2 id="titre-creation" class="card-title mb-3">Nouvelle équipe</h2>
+        <form method="post" action="{{ request.get_full_path }}">
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+          {% include "components/form_field.html" with field=form.nom %}
+          {% include "components/form_field.html" with field=form.ville %}
+          <button type="submit" class="btn btn-primary w-100">{% include "components/icon.html" with name="plus" %}Créer l'équipe</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-8">
+    <section class="card" aria-labelledby="titre-liste">
+      <div class="card-body">
+        <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+          <h2 id="titre-liste" class="card-title mb-0">Liste des équipes</h2>
+          {% with count=page_obj.paginator.count %}<p class="small text-body-secondary mb-0 tabular">{{ count }} équipe{% if count > 1 %}s{% endif %}{% if query %} trouvée{% if count > 1 %}s{% endif %}{% endif %}</p>{% endwith %}
+        </div>
+        <div class="mb-3">{% include "components/search_field.html" with label="Rechercher une équipe par son nom" placeholder="Rechercher par nom" value=query %}</div>
+
+        {% if page_obj.object_list %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-3">
+            <caption class="visually-hidden">Équipes, triées par nom</caption>
+            <thead><tr><th scope="col">Équipe</th><th scope="col">Ville</th></tr></thead>
+            <tbody>
+              {% for equipe in page_obj %}
+              <tr>
+                <td><span class="d-inline-flex align-items-center gap-2"><span class="avatar" aria-hidden="true">{{ equipe.nom|initials }}</span>{{ equipe.nom }}</span></td>
+                <td>{{ equipe.ville }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% include "components/pagination.html" with page=page_obj label="Pages des équipes" %}
+        {% elif query %}
+        {% include "components/empty_state.html" with icon="search-x" title="Aucune équipe ne correspond à cette recherche." text="Vérifiez l'orthographe ou essayez une partie du nom." action_url=request.path action_label="Effacer la recherche" %}
+        {% else %}
+        {% include "components/empty_state.html" with icon="users" title="Aucune équipe pour l'instant." text="Créez la première équipe avec le formulaire." %}
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

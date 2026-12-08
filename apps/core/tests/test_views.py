@@ -9,6 +9,7 @@ class HomePageTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "core/home.html")
         self.assertContains(response, reverse("api-docs"))
+        self.assertContains(response, reverse("tournoi:equipes"))
 
 
 class ApiDocumentationTests(TestCase):

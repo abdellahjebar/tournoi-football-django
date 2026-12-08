@@ -1,0 +1,46 @@
+// Composant : champ de recherche. Gabarit : templates/components/search_field.html
+// Loupe dans le champ, lien pour effacer la recherche en cours, bouton à droite.
+
+.search-field {
+  display: flex;
+  gap: .5rem;
+}
+
+.search-field__control {
+  position: relative;
+  flex: 1 1 auto;
+
+  .form-control {
+    padding-inline: 2.25rem;
+  }
+
+  // The browser's own clear button would duplicate the clear link.
+  input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+}
+
+.search-field__icon {
+  position: absolute;
+  top: 50%;
+  left: .75rem;
+  color: var(--#{$prefix}secondary-color);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.search-field__clear {
+  position: absolute;
+  top: 50%;
+  right: .375rem;
+  display: inline-flex;
+  padding: .375rem;
+  color: var(--#{$prefix}secondary-color);
+  border-radius: 50rem;
+  transform: translateY(-50%);
+
+  &:hover {
+    color: var(--#{$prefix}body-color);
+    background-color: var(--app-fill);
+  }
+}
