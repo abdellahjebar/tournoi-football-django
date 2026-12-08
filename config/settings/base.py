@@ -7,6 +7,7 @@ variables (see .env.example). Environment modules (dev, test, prod) only overrid
 from pathlib import Path
 
 import environ
+from django.contrib.messages import constants as message_constants
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -86,6 +87,12 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+
+# Django messages use Bootstrap alert names ("error" becomes "alert-danger").
+MESSAGE_TAGS = {message_constants.ERROR: "danger"}
+
+# Component catalogue (/catalogue/): a development tool, never exposed in production.
+UI_CATALOGUE = False
 
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",

@@ -1,7 +1,8 @@
 import logging
 
+from django.conf import settings
 from django.db import DatabaseError, connection
-from django.http import HttpRequest, JsonResponse
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 from django.views.generic import TemplateView
@@ -11,6 +12,17 @@ logger = logging.getLogger(__name__)
 
 class HomeView(TemplateView):
     template_name = "core/home.html"
+
+
+class CatalogueView(TemplateView):
+    """Every derived component with its variants. Development only (settings.UI_CATALOGUE)."""
+
+    template_name = "core/catalogue.html"
+
+    def dispatch(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        if not settings.UI_CATALOGUE:
+            raise Http404
+        return super().dispatch(request, *args, **kwargs)
 
 
 @never_cache
