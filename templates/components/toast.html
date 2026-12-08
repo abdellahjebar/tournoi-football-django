@@ -1,0 +1,17 @@
+{% comment %}
+Composant : notification (à la manière de sonner), affichée en bas à droite par frontend/js/toaster.js.
+Styles : frontend/scss/components/_toaster.scss
+Paramètres :
+  level  success, info, warning ou danger (les autres valeurs, comme debug, s'affichent en info)
+  texte  le message
+Les succès et les infos disparaissent après 4 secondes (data-duree, en millisecondes) ; les avertissements
+et les erreurs restent jusqu'à ce qu'on les ferme. Les lecteurs d'écran annoncent une erreur ou un
+avertissement tout de suite (role="alert"), les autres sur un ton discret (role="status").
+Exemple :
+  {% include "components/toast.html" with level="success" texte="Équipe « Cavigal » créée." %}
+{% endcomment %}
+<li class="toaster__item toaster__item--{{ level }}" role="{% if level == 'danger' or level == 'warning' %}alert{% else %}status{% endif %}" data-duree="{% if level == 'danger' or level == 'warning' %}0{% else %}4000{% endif %}">
+  <span class="toaster__icon">{% if level == "success" %}{% include "components/icon.html" with name="circle-check" %}{% elif level == "danger" %}{% include "components/icon.html" with name="circle-alert" %}{% elif level == "warning" %}{% include "components/icon.html" with name="triangle-alert" %}{% else %}{% include "components/icon.html" with name="info" %}{% endif %}</span>
+  <p class="toaster__message">{{ texte }}</p>
+  <button type="button" class="toaster__close" aria-label="Fermer la notification" data-toaster-fermer>{% include "components/icon.html" with name="x" %}</button>
+</li>

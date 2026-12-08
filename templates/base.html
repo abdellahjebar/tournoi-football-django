@@ -7,6 +7,7 @@
   <title>{% block title %}Tournoi Football{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'dist/css/app.css' %}">
   <script src="{% static 'dist/js/bootstrap.bundle.min.js' %}" defer></script>
+  <script src="{% static 'dist/js/toaster.js' %}" defer></script>
 </head>
 <body class="d-flex flex-column min-vh-100">
   <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 px-3 py-2 bg-body rounded-3 shadow-sm z-3" href="#contenu">Aller au contenu</a>
@@ -41,17 +42,6 @@
     </nav>
   </header>
 
-  {% if messages %}
-  <div class="container mt-3">
-    {% for message in messages %}
-    <div class="alert alert-{{ message.level_tag }} alert-dismissible fade show" role="alert">
-      {{ message }}
-      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
-    </div>
-    {% endfor %}
-  </div>
-  {% endif %}
-
   <main id="contenu" class="container flex-grow-1 py-4 py-lg-5" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
@@ -59,5 +49,17 @@
   <footer class="py-4">
     <div class="container small text-body-secondary">Tournoi Football · Django, Django REST Framework et Bootstrap</div>
   </footer>
+
+  {# Notifications en bas à droite (components/toast.html, frontend/js/toaster.js). Alt+T y amène le focus. #}
+  <section class="toaster-region" aria-label="Notifications (Alt+T)" tabindex="-1" data-toaster>
+    <ol class="toaster">
+      {% for message in messages %}{% include "components/toast.html" with level=message.level_tag texte=message %}{% endfor %}
+    </ol>
+    {# Modèles pour les notifications créées dans la page (window.Toaster.afficher). #}
+    <template data-modele="success">{% include "components/toast.html" with level="success" texte="" %}</template>
+    <template data-modele="info">{% include "components/toast.html" with level="info" texte="" %}</template>
+    <template data-modele="warning">{% include "components/toast.html" with level="warning" texte="" %}</template>
+    <template data-modele="danger">{% include "components/toast.html" with level="danger" texte="" %}</template>
+  </section>
 </body>
 </html>

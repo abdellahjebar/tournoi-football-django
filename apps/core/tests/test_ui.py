@@ -29,11 +29,24 @@ class BaseLayoutTests(TestCase):
 
         self.assertContains(response, 'aria-current="page"', count=1)
 
-    def test_error_message_uses_the_danger_alert(self):
-        html = render_to_string("base.html", {"messages": [Message(constants.ERROR, "Équipe complète.")]})
+    def test_messages_become_notifications(self):
+        messages = [Message(constants.SUCCESS, "Équipe créée."), Message(constants.ERROR, "Équipe complète.")]
+        html = render_to_string("base.html", {"messages": messages})
 
-        self.assertIn("alert-danger", html)
+        self.assertIn(
+            '<section class="toaster-region" aria-label="Notifications (Alt+T)" tabindex="-1" data-toaster>', html
+        )
+        self.assertIn('class="toaster__item toaster__item--success" role="status" data-duree="4000"', html)
+        self.assertIn('class="toaster__item toaster__item--danger" role="alert" data-duree="0"', html)
         self.assertIn("Équipe complète.", html)
+        self.assertNotIn("alert-dismissible", html)
+
+    def test_notification_script_and_templates_are_always_there(self):
+        html = render_to_string("base.html", {})
+
+        self.assertIn("dist/js/toaster.js", html)
+        for niveau in ("success", "info", "warning", "danger"):
+            self.assertIn(f'<template data-modele="{niveau}">', html)
 
 
 class PageHeaderComponentTests(SimpleTestCase):
@@ -176,6 +189,33 @@ class EmptyStateComponentTests(SimpleTestCase):
         self.assertInHTML('<a class="btn btn-secondary" href="/x/">Effacer</a>', html)
 
 
+class ToastComponentTests(SimpleTestCase):
+    template = "components/toast.html"
+
+    def render(self, level):
+        return render_to_string(self.template, {"level": level, "texte": "Texte"})
+
+    def test_success_and_info_close_by_themselves_and_are_announced_politely(self):
+        for level, icon in (("success", "circle-check"), ("info", "info"), ("debug", "info")):
+            with self.subTest(level=level):
+                html = self.render(level)
+                self.assertIn('role="status" data-duree="4000"', html)
+                self.assertIn(f"#i-{icon}", html)
+
+    def test_warnings_and_errors_stay_and_are_announced_at_once(self):
+        for level, icon in (("warning", "triangle-alert"), ("danger", "circle-alert")):
+            with self.subTest(level=level):
+                html = self.render(level)
+                self.assertIn('role="alert" data-duree="0"', html)
+                self.assertIn(f"#i-{icon}", html)
+
+    def test_message_and_close_button(self):
+        html = self.render("success")
+
+        self.assertIn('<p class="toaster__message">Texte</p>', html)
+        self.assertIn('aria-label="Fermer la notification" data-toaster-fermer', html)
+
+
 class MeterComponentTests(SimpleTestCase):
     template = "components/meter.html"
 
@@ -234,6 +274,7 @@ class CatalogueTests(TestCase):
         self.assertContains(response, "components/pagination.html")
         self.assertContains(response, "components/segmented_control.html")
         self.assertContains(response, "dropdown-item--current")
+        self.assertContains(response, 'data-toaster-afficher="danger"')
 
 
 class ErrorPageTests(TestCase):
