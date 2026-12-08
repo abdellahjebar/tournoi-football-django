@@ -1,63 +1,126 @@
-// Couche 1 : variables Bootstrap alimentées par les couleurs Scanlitt.
-// Seules les couleurs changent. Typographie, arrondis et ombres restent ceux de Bootstrap.
+// Couche 1 : variables Bootstrap, alimentées par les tokens (frontend/tokens, générés dans _tokens.scss).
+// Style HeroUI v3 (rayons, surfaces, ombres fines), accent bleu Scanlitt, police du système.
 // Chargé avant bootstrap/scss/variables, qui ne remplace pas une variable déjà définie (!default).
 
-// Couleurs de thème
-$primary: $sl-color-blue-600;
-$secondary: $sl-color-navy-700;
-$success: $sl-color-green-700;
-$info: $sl-color-blue-400;
-$warning: $sl-color-amber-500;
-$danger: $sl-color-red-700;
-$light: $sl-color-gray-50;
-$dark: $sl-color-blue-900;
+// Le mode sombre suit le réglage du système (prefers-color-scheme), sans JavaScript.
+$color-mode-type: media-query;
 
-// Texte calculé sur un fond coloré (boutons, badges) : navy plutôt que noir.
-$color-contrast-dark: $sl-color-navy-900;
-$color-contrast-light: $sl-color-white;
+// Couleurs de thème (mode clair)
+$primary: $color-light-accent-solid;
+$secondary: $color-light-bg-fill;
+$success: $color-light-success-solid;
+$info: $color-light-accent-solid;
+$warning: $color-light-warning-solid;
+$danger: $color-light-danger-solid;
+$light: $color-light-bg-surface-secondary;
+$dark: $color-light-text-primary;
+$color-contrast-dark: $color-light-text-primary;
+$color-contrast-light: $color-light-accent-on-solid;
 
-// Variantes claires (fonds d'alerte, badges) et foncées (texte posé dessus).
-// Chaque paire fond / texte est contrôlée WCAG AA dans le paquet de tokens.
-$primary-bg-subtle: $sl-color-blue-50;
-$primary-border-subtle: $sl-color-blue-200;
-$primary-text-emphasis: $sl-color-blue-900;
-$secondary-bg-subtle: $sl-color-navy-50;
-$secondary-border-subtle: $sl-color-navy-200;
-$secondary-text-emphasis: $sl-color-navy-900;
-$success-bg-subtle: $sl-color-green-50;
-$success-border-subtle: $sl-color-green-200;
-$success-text-emphasis: $sl-color-green-700;
-$info-bg-subtle: $sl-color-blue-50;
-$info-border-subtle: $sl-color-blue-200;
-$info-text-emphasis: $sl-color-blue-900;
-$warning-bg-subtle: $sl-color-amber-50;
-$warning-border-subtle: $sl-color-amber-200;
-$warning-text-emphasis: $sl-color-amber-900;
-$danger-bg-subtle: $sl-color-red-50;
-$danger-border-subtle: $sl-color-red-200;
-$danger-text-emphasis: $sl-color-red-700;
-$light-bg-subtle: $sl-color-gray-50;
-$light-border-subtle: $sl-color-gray-200;
-$light-text-emphasis: $sl-color-navy-700;
-$dark-bg-subtle: $sl-color-navy-100;
-$dark-border-subtle: $sl-color-navy-300;
-$dark-text-emphasis: $sl-color-navy-900;
+$body-bg: $color-light-bg-canvas;
+$body-color: $color-light-text-primary;
+$body-secondary-color: $color-light-text-secondary;
+$body-secondary-bg: $color-light-bg-surface-secondary;
+$code-color: $color-light-text-primary;
+$body-tertiary-bg: $color-light-bg-fill;
+$headings-color: $color-light-text-primary;
+$border-color: $color-light-line-separator;
+$link-color: $color-light-text-link;
+$link-hover-color: $color-light-text-link-hover;
+$link-decoration: none;
 
-// Corps de page et texte
-$body-bg: $sl-color-surface-default;
-$body-color: $sl-color-content-primary;
-$body-secondary-color: $sl-color-content-secondary;
-$body-secondary-bg: $sl-color-surface-muted;
-$body-tertiary-color: $sl-color-content-muted;
-$body-tertiary-bg: $sl-color-surface-canvas;
-$headings-color: $sl-color-content-heading;
+$primary-bg-subtle: $color-light-accent-soft; $primary-text-emphasis: $color-light-accent-soft-text; $primary-border-subtle: transparent;
+$success-bg-subtle: $color-light-success-soft; $success-text-emphasis: $color-light-success-text; $success-border-subtle: transparent;
+$warning-bg-subtle: $color-light-warning-soft; $warning-text-emphasis: $color-light-warning-text; $warning-border-subtle: transparent;
+$danger-bg-subtle: $color-light-danger-soft; $danger-text-emphasis: $color-light-danger-text; $danger-border-subtle: transparent;
+$info-bg-subtle: $color-light-accent-soft; $info-text-emphasis: $color-light-accent-soft-text; $info-border-subtle: transparent;
+$secondary-bg-subtle: $color-light-bg-fill; $secondary-text-emphasis: $color-light-text-primary; $secondary-border-subtle: transparent;
 
-// Liens
-$link-color: $sl-color-content-link;
-$link-hover-color: $sl-color-content-link-hover;
+// Mode sombre
+$body-bg-dark: $color-dark-bg-canvas;
+$body-color-dark: $color-dark-text-primary;
+$body-secondary-color-dark: $color-dark-text-secondary;
+$body-secondary-bg-dark: $color-dark-bg-surface-secondary;
+$code-color-dark: $color-dark-text-primary;
+$body-tertiary-bg-dark: $color-dark-bg-fill;
+$headings-color-dark: $color-dark-text-primary;
+$border-color-dark: $color-dark-line-separator;
+$link-color-dark: $color-dark-text-link;
+$link-hover-color-dark: $color-dark-text-link-hover;
 
-// Bordures : décoratives en gris clair, contrôles de formulaire en navy (contraste 3,5:1, WCAG 1.4.11).
-$border-color: $sl-color-line-default;
-$input-border-color: $sl-color-line-strong;
-$form-check-input-border: 1px solid $sl-color-line-strong;
-$form-select-border-color: $sl-color-line-strong;
+$primary-bg-subtle-dark: $color-dark-accent-soft; $primary-text-emphasis-dark: $color-dark-accent-soft-text; $primary-border-subtle-dark: transparent;
+$success-bg-subtle-dark: $color-dark-success-soft; $success-text-emphasis-dark: $color-dark-success-text; $success-border-subtle-dark: transparent;
+$warning-bg-subtle-dark: $color-dark-warning-soft; $warning-text-emphasis-dark: $color-dark-warning-text; $warning-border-subtle-dark: transparent;
+$danger-bg-subtle-dark: $color-dark-danger-soft; $danger-text-emphasis-dark: $color-dark-danger-text; $danger-border-subtle-dark: transparent;
+$info-bg-subtle-dark: $color-dark-accent-soft; $info-text-emphasis-dark: $color-dark-accent-soft-text; $info-border-subtle-dark: transparent;
+$secondary-bg-subtle-dark: $color-dark-bg-fill; $secondary-text-emphasis-dark: $color-dark-text-primary; $secondary-border-subtle-dark: transparent;
+
+// Typographie : pile système de Bootstrap (San Francisco, Segoe UI, Roboto...), texte d'interface en 14 px
+$font-size-base: .875rem;
+$h1-font-size: 1.875rem;
+$h2-font-size: 1.5rem;
+$h3-font-size: 1.25rem;
+$h4-font-size: 1rem;
+$h5-font-size: .9375rem;
+$h6-font-size: .875rem;
+$small-font-size: .8125rem;
+$headings-font-weight: 600;
+
+// Formes HeroUI : rayon de base 0,5 rem, champs et boutons à 1,5 fois, cartes très arrondies
+$border-radius: .5rem;
+$border-radius-sm: .375rem;
+$border-radius-lg: .75rem;
+$border-radius-xl: 1rem;
+$border-radius-xxl: 1.5rem;
+
+$btn-padding-y: .5rem;
+$btn-padding-x: 1rem;
+$btn-font-weight: 500;
+$btn-border-width: 0;
+$btn-border-radius: .75rem;
+$btn-border-radius-sm: .625rem;
+$btn-border-radius-lg: 1rem;
+
+$input-padding-y: .5rem;
+$input-padding-x: .75rem;
+$input-bg: var(--app-surface);
+$input-border-color: var(--app-field-border);
+$input-border-radius: .75rem;
+$input-focus-border-color: var(--app-accent-indicator);
+$input-focus-box-shadow: 0 0 0 1px var(--app-accent-indicator);
+$input-placeholder-color: var(--bs-secondary-color);
+$form-select-border-color: var(--app-field-border);
+$form-select-border-radius: .75rem;
+$form-select-focus-box-shadow: 0 0 0 1px var(--app-accent-indicator);
+$form-check-input-border: var(--bs-border-width) solid var(--app-field-border);
+$focus-ring-width: 2px;
+$focus-ring-opacity: 1;
+$focus-ring-color: $color-light-accent-indicator;
+$btn-focus-box-shadow: 0 0 0 2px var(--bs-body-bg), 0 0 0 4px var(--app-accent-indicator);
+
+$card-bg: var(--app-surface);
+$card-border-width: 0;
+$card-border-radius: 1.5rem;
+$card-spacer-y: 1.25rem;
+$card-spacer-x: 1.25rem;
+$card-cap-bg: transparent;
+
+$badge-border-radius: 50rem;
+$badge-font-weight: 500;
+$badge-font-size: .75rem;
+$badge-padding-y: .25rem;
+$badge-padding-x: .5rem;
+
+$table-bg: transparent;
+$table-border-color: var(--bs-border-color);
+$table-cell-padding-y: .625rem;
+$table-cell-padding-x: .75rem;
+$table-th-font-weight: 500;
+
+$progress-height: .5rem;
+$progress-bg: var(--app-fill);
+$progress-bar-bg: var(--app-accent-indicator);
+$progress-border-radius: 50rem;
+
+$nav-link-font-weight: 500;
+$alert-border-width: 0;

@@ -1,6 +1,0 @@
-// Couleur de thème supplémentaire « accent » (citron Scanlitt) : .btn-accent, .text-bg-accent, .bg-accent...
-// Chargé avant bootstrap/scss/maps, qui en dérive la variante RGB et les utilitaires.
-// Ses variantes claires et foncées sont dans _accent-variants.scss, chargé après maps.
-
-$accent: $sl-color-lime-300;
-$theme-colors: map-merge($theme-colors, ("accent": $accent));

@@ -1,6 +1,0 @@
-// Variantes claires et foncées de l'accent (.alert-accent, .bg-accent-subtle, .text-accent-emphasis).
-// Chargé après bootstrap/scss/maps, qui définit ces cartes.
-
-$theme-colors-text: map-merge($theme-colors-text, ("accent": $sl-color-lime-900));
-$theme-colors-bg-subtle: map-merge($theme-colors-bg-subtle, ("accent": $sl-color-lime-50));
-$theme-colors-border-subtle: map-merge($theme-colors-border-subtle, ("accent": $sl-color-lime-400));

@@ -1,19 +1,19 @@
 // Point d'entrée du CSS de l'application. Compilé par : npm run build
-// Ordre : configuration Bootstrap, thème Scanlitt, Bootstrap complet, composants dérivés.
+// Ordre : tokens, configuration Bootstrap (couche 1), Bootstrap, composants dérivés (couche 2).
 
-// 1. Configuration
+// 1. Tokens générés depuis frontend/tokens (frontend/.build/_tokens.scss)
+@import "tokens";
+
+// 2. Configuration Bootstrap
 @import "bootstrap/scss/functions";
-@import "tokens/colors";
 @import "theme";
 @import "bootstrap/scss/variables";
 @import "bootstrap/scss/variables-dark";
-@import "accent";
 @import "bootstrap/scss/maps";
-@import "accent-variants";
 @import "bootstrap/scss/mixins";
 @import "bootstrap/scss/utilities";
 
-// 2. Bootstrap : mise en page et composants
+// 3. Bootstrap : mise en page et composants
 @import "bootstrap/scss/root";
 @import "bootstrap/scss/reboot";
 @import "bootstrap/scss/type";
@@ -48,5 +48,13 @@
 @import "bootstrap/scss/helpers";
 @import "bootstrap/scss/utilities/api";
 
-// 3. Composants dérivés (un fichier par composant)
+// 4. Variables CSS de l'application et réglages globaux
+@import "custom-properties";
+@import "base";
+
+// 5. Composants dérivés (un fichier par composant)
+@import "components/surfaces";
+@import "components/buttons";
+@import "components/tables";
+@import "components/navbar";
 @import "components/page-header";

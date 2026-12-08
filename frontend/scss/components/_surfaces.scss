@@ -1,0 +1,22 @@
+// Surfaces HeroUI : cartes blanches posées sur le fond, sans bordure, avec une ombre fine.
+
+.card {
+  box-shadow: var(--app-surface-shadow);
+}
+
+.card-header {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.card-title {
+  margin-bottom: .25rem;
+  font-size: $h5-font-size;
+  font-weight: 600;
+}
+
+.card-subtitle {
+  margin-top: 0;
+  font-size: $small-font-size;
+  color: var(--bs-secondary-color);
+}

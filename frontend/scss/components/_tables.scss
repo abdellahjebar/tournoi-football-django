@@ -1,0 +1,14 @@
+// Tableau HeroUI : en-tête en pastille sur fond secondaire, lignes séparées, dernière ligne sans bordure.
+
+.table > thead th {
+  color: var(--#{$prefix}secondary-color);
+  background-color: var(--app-surface-secondary);
+  border-bottom: 0;
+
+  &:first-child { border-radius: $border-radius-lg 0 0 $border-radius-lg; }
+  &:last-child { border-radius: 0 $border-radius-lg $border-radius-lg 0; }
+}
+
+.table > tbody > tr:last-child > * {
+  border-bottom: 0;
+}

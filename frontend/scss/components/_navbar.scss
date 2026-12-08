@@ -1,0 +1,33 @@
+// Barre de navigation de l'application : liens en pastille, le lien actif posé sur une surface.
+
+.app-navbar {
+  padding-block: .75rem;
+
+  .navbar-brand {
+    display: inline-flex;
+    gap: .5rem;
+    align-items: center;
+    font-weight: 600;
+  }
+
+  .nav-link {
+    padding-inline: .875rem;
+    color: var(--#{$prefix}secondary-color);
+    border-radius: 50rem;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--#{$prefix}body-color);
+    }
+
+    &.active {
+      color: var(--#{$prefix}body-color);
+      background-color: var(--app-nav-active-bg);
+      box-shadow: var(--app-nav-active-shadow);
+    }
+  }
+
+  .navbar-toggler {
+    border: 0;
+  }
+}
