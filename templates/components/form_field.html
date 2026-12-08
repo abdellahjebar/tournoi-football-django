@@ -1,0 +1,14 @@
+{% load ui %}{% comment %}
+Composant : champ de formulaire (texte ou liste déroulante).
+Le champ est relié à son aide et à son erreur (aria-describedby) et marqué invalide (aria-invalid).
+Paramètres :
+  field  champ d'un formulaire Django (obligatoire)
+Exemple :
+  {% include "components/form_field.html" with field=form.nom %}
+{% endcomment %}
+<div class="mb-3">
+  <label class="form-label fw-medium" for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="fw-normal text-body-secondary">(facultatif)</span>{% endif %}</label>
+  {% field_widget field %}
+  {% if field.help_text %}<div id="{{ field.auto_id }}-aide" class="form-text">{{ field.help_text }}</div>{% endif %}
+  {% if field.errors %}<div id="{{ field.auto_id }}-erreur" class="invalid-feedback">{{ field.errors|join:" " }}</div>{% endif %}
+</div>

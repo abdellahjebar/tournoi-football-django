@@ -1,0 +1,16 @@
+// Composant : pagination. Gabarit : templates/components/pagination.html
+// Pastilles séparées ; la page courante prend l'accent.
+
+.pagination {
+  flex-wrap: wrap;
+  gap: .25rem;
+  margin-bottom: 0;
+}
+
+.page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+}

@@ -1,0 +1,26 @@
+{% load ui %}{% comment %}
+Composant : pagination. Garde les autres paramètres de l'adresse (recherche, filtres).
+Styles : frontend/scss/components/_pagination.scss
+Paramètres :
+  page   page Django (Paginator.get_page) (obligatoire) ; rien n'est affiché s'il n'y a qu'une page
+  label  nom de la navigation pour les lecteurs d'écran (facultatif)
+Exemple :
+  {% include "components/pagination.html" with page=page_obj label="Pages des équipes" %}
+{% endcomment %}
+{% if page.paginator.num_pages > 1 %}
+<nav aria-label="{{ label|default:'Pagination' }}">
+  <ul class="pagination">
+    <li class="page-item{% if not page.has_previous %} disabled{% endif %}">
+      {% if page.has_previous %}<a class="page-link" href="{% query_replace page=page.previous_page_number %}" aria-label="Page précédente">{% include "components/icon.html" with name="chevron-left" %}</a>{% else %}<span class="page-link" aria-hidden="true">{% include "components/icon.html" with name="chevron-left" %}</span>{% endif %}
+    </li>
+    {% page_range page as numbers %}{% for number in numbers %}
+    {% if number == page.number %}<li class="page-item active"><span class="page-link" aria-current="page">{{ number }}</span></li>
+    {% elif number == page.paginator.ELLIPSIS %}<li class="page-item disabled"><span class="page-link">{{ number }}</span></li>
+    {% else %}<li class="page-item"><a class="page-link" href="{% query_replace page=number %}">{{ number }}</a></li>{% endif %}
+    {% endfor %}
+    <li class="page-item{% if not page.has_next %} disabled{% endif %}">
+      {% if page.has_next %}<a class="page-link" href="{% query_replace page=page.next_page_number %}" aria-label="Page suivante">{% include "components/icon.html" with name="chevron-right" %}</a>{% else %}<span class="page-link" aria-hidden="true">{% include "components/icon.html" with name="chevron-right" %}</span>{% endif %}
+    </li>
+  </ul>
+</nav>
+{% endif %}

@@ -1,0 +1,18 @@
+{% comment %}
+Composant : état vide (liste sans élément, recherche sans résultat).
+Styles : frontend/scss/components/_empty-state.scss
+Paramètres :
+  icon          icône, voir components/icon.html (obligatoire)
+  title         message principal (obligatoire)
+  text          précision (facultatif)
+  action_url    adresse d'une action (facultatif)
+  action_label  libellé de l'action (avec action_url)
+Exemple :
+  {% include "components/empty_state.html" with icon="users" title="Aucune équipe" %}
+{% endcomment %}
+<div class="empty-state">
+  <span class="empty-state__icon">{% include "components/icon.html" with name=icon %}</span>
+  <p class="empty-state__title">{{ title }}</p>
+  {% if text %}<p class="empty-state__text">{{ text }}</p>{% endif %}
+  {% if action_url %}<a class="btn btn-secondary" href="{{ action_url }}">{{ action_label }}</a>{% endif %}
+</div>

@@ -1,0 +1,57 @@
+from django.core.paginator import Paginator
+from django.template import Context, Template
+from django.test import RequestFactory, SimpleTestCase
+
+from apps.core.forms import CatalogueForm
+from apps.core.templatetags.ui import field_widget, initials, page_range
+
+
+class FieldWidgetTests(SimpleTestCase):
+    def test_text_field_gets_the_bootstrap_class_and_its_help(self):
+        html = field_widget(CatalogueForm()["nom"])
+
+        self.assertIn('class="form-control"', html)
+        self.assertIn('aria-describedby="id_nom-aide"', html)
+        self.assertNotIn("aria-invalid", html)
+
+    def test_choice_field_is_a_select(self):
+        self.assertIn('class="form-select"', field_widget(CatalogueForm()["poste"]))
+
+    def test_field_without_help_or_error_has_no_description(self):
+        self.assertNotIn("aria-describedby", field_widget(CatalogueForm()["ville"]))
+
+    def test_invalid_field_is_flagged_and_linked_to_its_error(self):
+        form = CatalogueForm({"nom": "", "poste": "M"})
+        form.is_valid()
+
+        html = field_widget(form["nom"])
+
+        self.assertIn('class="form-control is-invalid"', html)
+        self.assertIn('aria-invalid="true"', html)
+        self.assertIn('aria-describedby="id_nom-aide id_nom-erreur"', html)
+
+
+class QueryReplaceTests(SimpleTestCase):
+    def test_replaces_one_parameter_and_keeps_the_others(self):
+        request = RequestFactory().get("/equipes/", {"q": "Nice", "page": "1"})
+        template = Template("{% load ui %}{% query_replace page=3 %}")
+
+        self.assertEqual(template.render(Context({"request": request})), "?q=Nice&amp;page=3")
+
+
+class PageRangeTests(SimpleTestCase):
+    def test_elides_distant_pages(self):
+        page = Paginator(range(200), 20).get_page(5)
+
+        self.assertEqual(page_range(page), [1, "…", 4, 5, 6, "…", 10])
+
+
+class InitialsTests(SimpleTestCase):
+    def test_first_letters_of_the_first_two_words(self):
+        self.assertEqual(initials("AS Nice Est"), "AN")
+
+    def test_first_two_letters_of_a_single_word(self):
+        self.assertEqual(initials("Cavigal"), "CA")
+
+    def test_empty_name(self):
+        self.assertEqual(initials(""), "")

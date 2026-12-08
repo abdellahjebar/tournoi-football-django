@@ -1,0 +1,21 @@
+{% comment %}
+Composant : champ de recherche (formulaire GET). Styles : frontend/scss/components/_search-field.scss
+Paramètres :
+  label        libellé lu par les lecteurs d'écran (obligatoire)
+  value        recherche en cours (facultatif) ; si présente, un lien permet de l'effacer
+  placeholder  exemple affiché dans le champ (facultatif)
+  name         nom du paramètre (facultatif, « q » par défaut)
+Exemple :
+  {% include "components/search_field.html" with label="Rechercher une équipe" value=query %}
+{% endcomment %}
+{% with name=name|default:"q" %}
+<form class="search-field" role="search" method="get" action="{{ request.path }}">
+  <label class="visually-hidden" for="recherche-{{ name }}">{{ label }}</label>
+  <div class="search-field__control">
+    {% include "components/icon.html" with name="search" class="search-field__icon" %}
+    <input class="form-control" type="search" id="recherche-{{ name }}" name="{{ name }}" value="{{ value|default:'' }}"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %} autocomplete="off">
+    {% if value %}<a class="search-field__clear" href="{{ request.path }}" aria-label="Effacer la recherche">{% include "components/icon.html" with name="x" %}</a>{% endif %}
+  </div>
+  <button class="btn btn-secondary" type="submit">Rechercher</button>
+</form>
+{% endwith %}

@@ -124,3 +124,15 @@ $progress-border-radius: 50rem;
 
 $nav-link-font-weight: 500;
 $alert-border-width: 0;
+
+// Pagination : pastilles sans bordure, séparées par un espace (voir components/_pagination.scss)
+$pagination-margin-start: 0;
+$pagination-border-width: 0;
+$pagination-border-radius: .75rem;
+$pagination-bg: transparent;
+$pagination-color: var(--bs-body-color);
+$pagination-hover-color: var(--bs-body-color);
+$pagination-hover-bg: var(--app-fill);
+$pagination-focus-color: var(--bs-body-color);
+$pagination-focus-bg: var(--app-fill);
+$pagination-disabled-bg: transparent;
