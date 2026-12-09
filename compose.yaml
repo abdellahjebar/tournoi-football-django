@@ -8,6 +8,7 @@ x-app-environment: &app-environment
   DATABASE_URL: postgres://candidat:${POSTGRES_PASSWORD:-candidat}@db:5432/tech_test
   DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
   DJANGO_LOG_LEVEL: ${DJANGO_LOG_LEVEL:-INFO}
+  ELASTICSEARCH_URL: http://elasticsearch:9200
   # Local HTTP only: no TLS proxy in front, so HTTPS redirect, secure cookies and HSTS are off.
   DJANGO_SECURE_SSL_REDIRECT: "false"
   DJANGO_SECURE_COOKIES: "false"
@@ -29,15 +30,34 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # Search index (ADR 0007). Image under the Elastic License 2.0. Reachable only from the other services.
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=1s"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
   # Applies migrations once, then exits. The web service starts only if it succeeds,
   # so several web containers never race on the same migration.
+  # It then rebuilds the search index from the database.
   migrate:
     build: .
     image: tournoi-football:local
-    command: ["python", "manage.py", "migrate", "--noinput"]
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py search_index --rebuild -f"]
     environment: *app-environment
     depends_on:
       db:
+        condition: service_healthy
+      elasticsearch:
         condition: service_healthy
     restart: "no"
 
@@ -59,3 +79,4 @@ services:
 
 volumes:
   pgdata:
+  esdata:

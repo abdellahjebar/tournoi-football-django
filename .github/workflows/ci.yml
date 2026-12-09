@@ -46,7 +46,7 @@ jobs:
       - run: npm run build
 
   tests:
-    name: Tests (PostgreSQL 17)
+    name: Tests (PostgreSQL 17, Elasticsearch 9)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
@@ -63,10 +63,24 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
+      elasticsearch:
+        image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
+        env:
+          discovery.type: single-node
+          xpack.security.enabled: "false"
+          ES_JAVA_OPTS: -Xms512m -Xmx512m
+        ports:
+          - 9200:9200
+        options: >-
+          --health-cmd "curl --fail --silent http://localhost:9200/_cluster/health?wait_for_status=yellow"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 30
     env:
       DJANGO_SETTINGS_MODULE: config.settings.test
       DJANGO_SECRET_KEY: ci-only-not-a-secret
       DATABASE_URL: postgres://candidat:candidat@localhost:5432/tech_test
+      ELASTICSEARCH_URL: http://localhost:9200
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
