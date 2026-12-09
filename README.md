@@ -62,6 +62,18 @@ docker run -d --name elasticsearch -p 9200:9200 -e discovery.type=single-node   
 python manage.py search_index --rebuild    # à relancer si l'index a pris du retard sur la base
 ```
 
+### Données de démonstration
+
+Pour voir l'application remplie, une commande crée un tournoi complet. Il compte six équipes de la Côte d'Azur avec leurs joueurs et leur capitaine, et trois joueurs sans équipe. Le calendrier compte une journée par semaine à partir du 6 mars 2027 ; les trois premières journées sont jouées, avec leurs buteurs. Les noms des équipes et des joueurs sont inventés. Le tirage est fixe, donc on obtient toujours le même tournoi.
+
+```bash
+python manage.py demo                      # refusé si la base contient déjà des équipes ou des joueurs
+python manage.py demo --reset              # efface d'abord les équipes, joueurs, matchs et buts
+docker compose exec web python manage.py demo    # avec Docker
+```
+
+Les équipes et les joueurs sont indexés au fil de la création si Elasticsearch répond ; sinon, `search_index --rebuild` rattrape l'index.
+
 | Adresse | Contenu |
 |---|---|
 | http://localhost:8000/ | Accueil : chiffres clés, avancement des matchs, podium et cinq derniers résultats |
