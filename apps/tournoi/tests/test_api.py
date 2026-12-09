@@ -63,7 +63,17 @@ class EquipeApiTests(APITestCase):
     def test_retrieve(self):
         response = self.client.get(self.detail(self.cavigal))
 
-        self.assertEqual(response.data, {"id": self.cavigal.pk, "nom": "Cavigal", "ville": "Nice", "nb_joueurs": 0})
+        self.assertEqual(
+            response.data,
+            {
+                "id": self.cavigal.pk,
+                "nom": "Cavigal",
+                "ville": "Nice",
+                "capitaine": None,
+                "capitaine_nom": None,
+                "nb_joueurs": 0,
+            },
+        )
 
     def test_unknown_team_returns_404_in_the_common_format(self):
         response = self.client.get(f"{self.url}999999/")

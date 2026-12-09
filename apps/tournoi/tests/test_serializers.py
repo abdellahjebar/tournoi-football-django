@@ -13,12 +13,22 @@ from apps.tournoi.serializers import EquipeSerializer, JoueurSerializer, MatchSe
 
 
 class EquipeSerializerTests(TestCase):
-    def test_exposes_id_name_city_and_player_count(self):
+    def test_exposes_id_name_city_captain_and_player_count(self):
         equipe = Equipe.objects.create(nom="Cavigal", ville="Nice")
-        Joueur.objects.create(nom="Hugo Lloris", poste=Poste.GARDIEN, equipe=equipe)
+        lloris = Joueur.objects.create(nom="Hugo Lloris", poste=Poste.GARDIEN, equipe=equipe)
+        equipe.capitaine = lloris
+        equipe.save()
 
         self.assertEqual(
-            EquipeSerializer(equipe).data, {"id": equipe.pk, "nom": "Cavigal", "ville": "Nice", "nb_joueurs": 1}
+            EquipeSerializer(equipe).data,
+            {
+                "id": equipe.pk,
+                "nom": "Cavigal",
+                "ville": "Nice",
+                "capitaine": lloris.pk,
+                "capitaine_nom": "Hugo Lloris",
+                "nb_joueurs": 1,
+            },
         )
 
     def test_valid_data_creates_a_team(self):

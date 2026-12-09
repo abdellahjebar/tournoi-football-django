@@ -3,7 +3,7 @@ from django.db.models import Q, QuerySet
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 
-from .models import Equipe, Joueur, Match
+from .models import But, Equipe, Joueur, Match
 
 
 class EquipeFilter(django_filters.FilterSet):
@@ -22,6 +22,12 @@ class JoueurFilter(django_filters.FilterSet):
     class Meta:
         model = Joueur
         fields = ("equipe", "poste", "sans_equipe")
+
+
+class ButFilter(django_filters.FilterSet):
+    class Meta:
+        model = But
+        fields = ("match", "joueur", "equipe")
 
 
 class MatchFilter(django_filters.FilterSet):

@@ -9,6 +9,7 @@ from itertools import combinations
 from typing import Any, ClassVar
 
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import IntegrityError, models, transaction
 from django.db.models import Count, F, IntegerField, OuterRef, Q, Subquery, Sum, Window
 from django.db.models.functions import Coalesce, Greatest, Least, Lower, Rank
@@ -19,6 +20,8 @@ NOM_EQUIPE_DEJA_PRIS = "Une équipe porte déjà ce nom."
 MATCH_DEJA_PROGRAMME = "Ces deux équipes ont déjà un match : chaque équipe rencontre chaque autre une seule fois."
 MATCH_CONTRE_SOI = "Une équipe ne peut pas jouer contre elle-même."
 SCORE_INCOMPLET = "Saisissez les buts des deux équipes, ou aucun si le match n'est pas encore joué."
+CAPITAINE_HORS_EQUIPE = "Le capitaine doit être un joueur de l'équipe."
+MINUTE_MAX_BUT = 130  # 120 minutes and stoppage time
 
 
 class EquipeQuerySet(models.QuerySet):
@@ -85,6 +88,16 @@ class Equipe(ConstraintErrorFieldsMixin, models.Model):
 
     nom = models.CharField("nom", max_length=50)
     ville = models.CharField("ville", max_length=100)
+    # One captain per team, and a player captains one team at most. Must play in the team (clean);
+    # cleared when the captain leaves the team (Joueur.save) or is deleted (SET_NULL).
+    capitaine = models.OneToOneField(
+        "Joueur",
+        verbose_name="capitaine",
+        related_name="equipe_capitaine",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
 
     objects = EquipeQuerySet.as_manager()
 
@@ -102,6 +115,10 @@ class Equipe(ConstraintErrorFieldsMixin, models.Model):
 
     def __str__(self) -> str:
         return self.nom
+
+    def clean(self) -> None:
+        if self.capitaine_id is not None and (self.pk is None or self.capitaine.equipe_id != self.pk):
+            raise ValidationError({"capitaine": CAPITAINE_HORS_EQUIPE}, code="capitaine_hors_equipe")
 
     def valider_ajout(self, joueur: "Joueur") -> None:
         """Refuse a player who would take the team beyond MAX_JOUEURS.
@@ -124,6 +141,17 @@ class Poste(models.TextChoices):
     ATTAQUANT = "attaquant", "Attaquant"
 
 
+class JoueurQuerySet(models.QuerySet):
+    def buteurs(self) -> "JoueurQuerySet":
+        """Players who scored, with nb_buts, the best scorers first."""
+        return (
+            self.annotate(nb_buts=Count("buts"))
+            .filter(nb_buts__gt=0)
+            .select_related("equipe")
+            .order_by("-nb_buts", Lower("nom"), "pk")
+        )
+
+
 class Joueur(models.Model):
     nom = models.CharField("nom", max_length=100)
     poste = models.CharField("poste", max_length=10, choices=Poste.choices)
@@ -137,6 +165,8 @@ class Joueur(models.Model):
         null=True,
         blank=True,
     )
+
+    objects = JoueurQuerySet.as_manager()
 
     class Meta:
         verbose_name = "joueur"
@@ -154,10 +184,14 @@ class Joueur(models.Model):
         players and both add one. Locking the team (SELECT ... FOR UPDATE) makes them
         wait for each other, so the second one counts the first one's player.
         """
+        ajout = self._state.adding
         with transaction.atomic():
             if self.equipe_id is not None:
                 Equipe.objects.select_for_update().get(pk=self.equipe_id).valider_ajout(self)
             super().save(*args, **kwargs)
+            if not ajout:
+                # A captain who leaves their team stops being its captain.
+                Equipe.objects.filter(capitaine=self).exclude(pk=self.equipe_id).update(capitaine=None)
 
     def clean(self) -> None:
         if self.equipe_id is not None:
@@ -207,6 +241,9 @@ class Match(ConstraintErrorFieldsMixin, models.Model):
     buts_domicile = models.PositiveSmallIntegerField("buts à domicile", null=True, blank=True)
     buts_exterieur = models.PositiveSmallIntegerField("buts à l'extérieur", null=True, blank=True)
     date = models.DateField("date", null=True, blank=True)
+    buteurs = models.ManyToManyField(
+        "Joueur", verbose_name="buteurs", through="But", related_name="matchs_marques", blank=True
+    )
 
     # Points per result, as the statement sets them. The standings read them from here.
     POINTS_VICTOIRE = 3
@@ -262,3 +299,97 @@ class Match(ConstraintErrorFieldsMixin, models.Model):
     @property
     def joue(self) -> bool:
         return self.buts_domicile is not None
+
+    def score_de(self, equipe_id: int) -> int | None:
+        return self.buts_domicile if equipe_id == self.equipe_domicile_id else self.buts_exterieur
+
+    def clean(self) -> None:
+        """The score and the teams must stay consistent with the scorers already entered."""
+        if self.pk is None:
+            return
+        par_equipe = dict(self.buts.values_list("equipe").annotate(n=Count("pk")).values_list("equipe", "n"))
+        if not par_equipe:
+            return
+        if set(par_equipe) - {self.equipe_domicile_id, self.equipe_exterieur_id}:
+            raise ValidationError(
+                {"equipe_domicile": "Ce match a des buteurs : ses équipes ne peuvent plus changer."}, code="buteurs"
+            )
+        if not self.joue:
+            raise ValidationError(
+                {"buts_domicile": "Ce match a des buteurs : supprimez-les avant d'effacer le score."}, code="buteurs"
+            )
+        for champ, equipe_id in (
+            ("buts_domicile", self.equipe_domicile_id),
+            ("buts_exterieur", self.equipe_exterieur_id),
+        ):
+            saisis = par_equipe.get(equipe_id, 0)
+            if self.score_de(equipe_id) < saisis:
+                raise ValidationError(
+                    {
+                        champ: f"{saisis} buteur{'s' if saisis > 1 else ''} saisi{'s' if saisis > 1 else ''} : "
+                        "le score ne peut pas être inférieur."
+                    },
+                    code="buteurs",
+                )
+
+
+class But(models.Model):
+    """A goal: links a match and its scorer (Match.buteurs, a many-to-many relation through this model).
+
+    The team the goal counts for is kept, so a goal stays with its team if the player moves later.
+    A goal is not edited: a wrong one is deleted and entered again.
+    """
+
+    match = models.ForeignKey(Match, verbose_name="match", related_name="buts", on_delete=models.CASCADE)
+    joueur = models.ForeignKey(Joueur, verbose_name="buteur", related_name="buts", on_delete=models.PROTECT)
+    # Taken from the scorer when the goal is entered (blank: full_clean checks fields before clean() sets it).
+    equipe = models.ForeignKey(
+        Equipe, verbose_name="équipe", related_name="buts", on_delete=models.PROTECT, editable=False, blank=True
+    )
+    minute = models.PositiveSmallIntegerField(
+        "minute", validators=[MinValueValidator(1), MaxValueValidator(MINUTE_MAX_BUT)]
+    )
+
+    class Meta:
+        verbose_name = "but"
+        verbose_name_plural = "buts"
+        ordering = ("minute", "pk")
+        constraints = (
+            models.CheckConstraint(check=Q(minute__gte=1, minute__lte=MINUTE_MAX_BUT), name="but_minute_valide"),
+        )
+
+    def __str__(self) -> str:
+        return f"{self.joueur} ({self.minute}e)"
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        """Check the score again under a lock on the match: two goals entered at once cannot exceed it."""
+        with transaction.atomic():
+            self._valider(Match.objects.select_for_update().get(pk=self.match_id))
+            super().save(*args, **kwargs)
+
+    def clean(self) -> None:
+        if self.match_id is None or self.joueur_id is None:
+            return
+        self._valider(self.match)
+
+    def _valider(self, match: Match) -> None:
+        if self._state.adding:
+            self.equipe_id = self.joueur.equipe_id
+        if not match.joue:
+            raise ValidationError({"match": "Saisissez d'abord le score de ce match."}, code="match_a_jouer")
+        if self.equipe_id not in (match.equipe_domicile_id, match.equipe_exterieur_id):
+            raise ValidationError(
+                {"joueur": "Le buteur doit jouer dans l'une des deux équipes du match."}, code="buteur_hors_match"
+            )
+        deja = match.buts.filter(equipe_id=self.equipe_id).exclude(pk=self.pk).count()
+        score = match.score_de(self.equipe_id)
+        if deja >= score:
+            equipe = match.equipe_domicile if self.equipe_id == match.equipe_domicile_id else match.equipe_exterieur
+            raise ValidationError(
+                {
+                    "joueur": f"Les {score} but{'s' if score > 1 else ''} de {equipe} ont déjà leur buteur."
+                    if score
+                    else f"{equipe} n'a pas marqué dans ce match."
+                },
+                code="buts_complets",
+            )
