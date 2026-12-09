@@ -9,3 +9,7 @@ psycopg[binary]>=3.2,<3.4
 gunicorn>=27,<28
 whitenoise>=6.12,<7
 django-htmx>=1.27,<1.28
+# Search (ADR 0007): client and server share the same major version.
+django-elasticsearch-dsl>=9.0,<9.1
+# 9.4 changed how documents store attributes and django-elasticsearch-dsl 9.0 then indexes empty documents.
+elasticsearch>=9.3,<9.4
