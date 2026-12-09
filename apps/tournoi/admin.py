@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Equipe, Joueur, Match
+from .models import But, Equipe, Joueur, Match
 
 
 class JoueurInline(admin.TabularInline):
@@ -14,6 +14,7 @@ class EquipeAdmin(admin.ModelAdmin):
     list_display = ("nom", "ville")
     list_filter = ("ville",)
     search_fields = ("nom", "ville")
+    autocomplete_fields = ("capitaine",)
     inlines = (JoueurInline,)
 
 
@@ -26,6 +27,13 @@ class JoueurAdmin(admin.ModelAdmin):
     autocomplete_fields = ("equipe",)
 
 
+class ButInline(admin.TabularInline):
+    model = But
+    fields = ("minute", "joueur")
+    autocomplete_fields = ("joueur",)
+    extra = 0
+
+
 @admin.register(Match)
 class MatchAdmin(admin.ModelAdmin):
     list_display = ("equipe_domicile", "buts_domicile", "buts_exterieur", "equipe_exterieur", "date")
@@ -33,3 +41,4 @@ class MatchAdmin(admin.ModelAdmin):
     list_filter = ("date",)
     search_fields = ("equipe_domicile__nom", "equipe_exterieur__nom")
     autocomplete_fields = ("equipe_domicile", "equipe_exterieur")
+    inlines = (ButInline,)

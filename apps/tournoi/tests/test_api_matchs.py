@@ -50,6 +50,7 @@ class MatchApiTests(APITestCase):
                 "equipe_exterieur_nom": "FC Antibes",
                 "date": None,
                 "joue": True,
+                "buts": [],
             },
         )
 
@@ -102,7 +103,7 @@ class MatchApiTests(APITestCase):
     def test_list_query_count_does_not_grow_with_matches(self):
         Match.objects.generer_calendrier()
 
-        with self.assertNumQueries(2):  # count, page with both teams
+        with self.assertNumQueries(3):  # count, page with both teams, scorers of the page
             self.client.get(self.url)
 
     def test_generate_the_missing_matches(self):
