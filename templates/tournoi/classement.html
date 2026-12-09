@@ -28,7 +28,7 @@
           {% for equipe in classement %}
           <tr>
             <td class="text-center"><span class="rang{% if equipe.rang <= 3 and equipe.joues %} rang--podium{% endif %}">{{ equipe.rang }}</span></td>
-            <th scope="row"><span class="d-inline-flex align-items-center gap-2 text-nowrap"><span class="avatar" aria-hidden="true">{{ equipe.nom|initials }}</span>{{ equipe.nom }}</span></th>
+            <th scope="row"><span class="d-inline-flex align-items-center gap-2 text-nowrap"><span class="avatar" aria-hidden="true">{{ equipe.nom|initials }}</span><a class="link-body-emphasis" href="{% url 'tournoi:equipe' equipe.pk %}">{{ equipe.nom }}</a></span></th>
             <td class="text-end">{{ equipe.joues }}</td>
             <td class="text-end">{{ equipe.victoires }}</td>
             <td class="text-end">{{ equipe.nuls }}</td>

@@ -19,7 +19,7 @@ sans JavaScript, ce sont des liens et des formulaires ordinaires.
       <tbody>
         {% for equipe in page_obj %}
         <tr>
-          <td><span class="d-inline-flex align-items-center gap-2"><span class="avatar" aria-hidden="true">{{ equipe.nom|initials }}</span>{{ equipe.nom }}</span></td>
+          <td><span class="d-inline-flex align-items-center gap-2"><span class="avatar" aria-hidden="true">{{ equipe.nom|initials }}</span><a class="link-body-emphasis fw-medium" href="{% url 'tournoi:equipe' equipe.pk %}" hx-boost="false">{{ equipe.nom }}</a></span></td>
           <td>{{ equipe.ville }}</td>
           <td>{% with label="Effectif de "|add:equipe.nom %}{% include "components/meter.html" with value=equipe.nb_joueurs max=max_joueurs label=label %}{% endwith %}</td>
         </tr>

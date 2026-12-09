@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Supprimer {{ equipe.nom }} · Tournoi Football{% endblock %}
+
+{% block content %}
+{% comment %}
+Confirmation de la suppression sans JavaScript. Avec JavaScript, le bouton « Supprimer l'équipe »
+ouvre le même choix dans un dialogue, sur la page de l'équipe (components/confirm_dialog.html).
+{% endcomment %}
+{% include "components/page_header.html" with title="Supprimer "|add:equipe.nom|add:" ?" lead="Ses joueurs resteront inscrits, sans équipe. Une équipe qui a des matchs ne peut pas être supprimée." %}
+<form method="post" class="d-flex gap-2">
+  {% csrf_token %}
+  <a class="btn btn-secondary" href="{% url 'tournoi:equipe' equipe.pk %}">Annuler</a>
+  <button type="submit" class="btn btn-danger">Supprimer</button>
+</form>
+{% endblock %}

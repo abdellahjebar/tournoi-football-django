@@ -19,6 +19,7 @@
     { "fg": "light.warning.text", "bg": "light.warning.soft", "min": 4.5 },
     { "fg": "light.danger.on-solid", "bg": "light.danger.solid", "min": 4.5 },
     { "fg": "light.danger.text", "bg": "light.danger.soft", "min": 4.5 },
+    { "fg": "light.danger.text", "bg": "light.danger.soft-hover", "min": 4.5 },
     { "fg": "light.danger.text", "bg": "light.bg.surface", "min": 4.5 },
     { "fg": "light.line.field", "bg": "light.bg.surface", "min": 3 },
     { "fg": "light.line.field", "bg": "light.bg.canvas", "min": 3 },

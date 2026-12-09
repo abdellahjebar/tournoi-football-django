@@ -330,3 +330,25 @@ class ErrorPageTests(TestCase):
 
         self.assertEqual(response.status_code, 500)
         self.assertIn("Erreur du serveur", response.content.decode())
+
+
+class ConfirmDialogTests(SimpleTestCase):
+    def rendre(self, **contexte):
+        return render_to_string(
+            "components/confirm_dialog.html", {"id": "d", "title": "Supprimer ?", "text": "Définitif.", **contexte}
+        )
+
+    def test_avec_action_un_formulaire_post_et_annuler(self):
+        html = self.rendre(action_url="/equipes/1/supprimer/", action_label="Supprimer")
+
+        self.assertIn('aria-labelledby="d-titre"', html)
+        self.assertIn('aria-describedby="d-texte"', html)
+        self.assertIn('<form class="modal-footer" method="post" action="/equipes/1/supprimer/">', html)
+        self.assertIn('data-bs-dismiss="modal">Annuler</button>', html)
+        self.assertIn('class="btn btn-danger">Supprimer</button>', html)
+
+    def test_sans_action_explique_seulement(self):
+        html = self.rendre()
+
+        self.assertNotIn("<form", html)
+        self.assertIn('data-bs-dismiss="modal">Fermer</button>', html)

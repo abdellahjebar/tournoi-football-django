@@ -108,6 +108,9 @@
         "soft": {
           "$value": "{color.red.50}"
         },
+        "soft-hover": {
+          "$value": "{color.red.100}"
+        },
         "text": {
           "$value": "{color.red.700}"
         }

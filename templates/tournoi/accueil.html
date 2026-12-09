@@ -49,7 +49,7 @@
           {% for equipe in podium %}
           <li class="d-flex align-items-center gap-3">
             <span class="rang rang--podium">{{ equipe.rang }}</span>
-            <span class="flex-grow-1 fw-medium">{{ equipe.nom }}</span>
+            <a class="flex-grow-1 fw-medium link-body-emphasis" href="{% url 'tournoi:equipe' equipe.pk %}">{{ equipe.nom }}</a>
             <span class="tabular text-body-secondary small">{{ equipe.points }} pt{% if equipe.points > 1 %}s{% endif %}</span>
           </li>
           {% endfor %}
