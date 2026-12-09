@@ -16,7 +16,7 @@ Application web de gestion d'un tournoi de football : équipes, joueurs, matchs 
 - Elasticsearch 9 pour la recherche d'équipes et de joueurs, facultatif : sans lui, l'application fonctionne normalement
 - Docker et Docker Compose
 
-Les choix de versions sont justifiés dans [l'ADR 0001](docs/adr/0001-choix-des-versions.md), l'organisation de l'interface dans [l'ADR 0002](docs/adr/0002-style-heroui-accent-scanlitt-accessibilite.md), l'emplacement des règles métier dans [l'ADR 0003](docs/adr/0003-regles-metier-dans-les-modeles.md), le calcul du classement dans [l'ADR 0004](docs/adr/0004-classement-calcule-a-la-lecture.md), le choix du mode clair seul dans [l'ADR 0005](docs/adr/0005-mode-clair-uniquement.md), les mises à jour sans rechargement dans [l'ADR 0006](docs/adr/0006-mises-a-jour-sans-rechargement-htmx.md), la recherche avec Elasticsearch dans [l'ADR 0007](docs/adr/0007-recherche-elasticsearch-index-facultatif.md).
+Les choix de versions sont justifiés dans [l'ADR 0001](docs/adr/0001-choix-des-versions.md), l'organisation de l'interface dans [l'ADR 0002](docs/adr/0002-style-heroui-accent-scanlitt-accessibilite.md), l'emplacement des règles métier dans [l'ADR 0003](docs/adr/0003-regles-metier-dans-les-modeles.md), le calcul du classement dans [l'ADR 0004](docs/adr/0004-classement-calcule-a-la-lecture.md), le choix du mode clair seul dans [l'ADR 0005](docs/adr/0005-mode-clair-uniquement.md), les mises à jour sans rechargement dans [l'ADR 0006](docs/adr/0006-mises-a-jour-sans-rechargement-htmx.md), la recherche avec Elasticsearch dans [l'ADR 0007](docs/adr/0007-recherche-elasticsearch-index-facultatif.md), le capitaine et les buteurs dans [l'ADR 0008](docs/adr/0008-capitaine-et-buteurs.md).
 
 ## Lancer le projet avec Docker
 
