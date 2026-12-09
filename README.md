@@ -68,8 +68,9 @@ python manage.py search_index --rebuild    # à relancer si l'index a pris du re
 | http://localhost:8000/equipes/ | Équipes : liste avec leur effectif, recherche par nom et création |
 | http://localhost:8000/equipes/{id}/ | Une équipe : rang, points, bilan et buts, effectif et choix du capitaine, matchs avec leur résultat, modification ; suppression après confirmation (refusée si l'équipe a des matchs) |
 | http://localhost:8000/joueurs/ | Joueurs : liste, recherche par nom, filtre par poste, création et affectation à une équipe ; menu « ⋯ » de chaque ligne pour modifier ou supprimer le joueur, après confirmation (refusée si le joueur a marqué) |
-| http://localhost:8000/matchs/ | Matchs : liste par état (à jouer, joués) et par équipe, saisie du score sur la ligne, création, génération du calendrier |
-| http://localhost:8000/classement/ | Classement : rang, matchs joués, victoires, nuls, défaites, buts marqués et reçus, différence et points |
+| http://localhost:8000/matchs/ | Matchs : liste par état (à jouer, joués) et par équipe, saisie du score sur la ligne, création, génération du calendrier ; menu « ⋯ » de chaque ligne pour ouvrir le match ou le supprimer après confirmation |
+| http://localhost:8000/matchs/{id}/ | Un match : ses buteurs (ajout parmi les joueurs des deux équipes, avec la minute, et retrait), modification des équipes, de la date et du score, suppression après confirmation |
+| http://localhost:8000/classement/ | Classement : rang, matchs joués, victoires, nuls, défaites, buts marqués et reçus, différence et points ; les dix meilleurs buteurs, à égalité de buts au même rang |
 | http://localhost:8000/recherche/ | Recherche d'équipes et de joueurs pendant la frappe (Elasticsearch), filtre par poste ; recherche simplifiée en base si Elasticsearch est indisponible. Le raccourci « / » y mène depuis toute page |
 | http://localhost:8000/api/docs/ | Documentation de l'API (Swagger) |
 | http://localhost:8000/api/equipes/ | Équipes : liste paginée, création, consultation, modification (dont le capitaine), suppression ; `?ville=`, `?search=`, `?ordering=` (dont `nb_joueurs`) |

@@ -1,0 +1,20 @@
+{% comment %}
+Menu « ⋯ » d'une ligne de la liste des matchs (Dropdown de HeroUI) : ouvrir la page du match ou le supprimer.
+Ce sont des liens vers des pages, qui servent sans JavaScript ; avec JavaScript, « Supprimer » ouvre le dialogue
+partagé de la page (components/confirm_dialog.html, id « confirmation ») avec le texte de cette ligne.
+Contexte : match (avec suppression, calculée par la vue), domicile, exterieur, request.
+{% endcomment %}
+{% with retour=request.GET.urlencode %}
+<div class="dropdown">
+  <button type="button" class="btn btn-ghost btn-sm" data-bs-toggle="dropdown" data-bs-config='{"popperConfig":{"strategy":"fixed"}}' aria-expanded="false">
+    {% include "components/icon.html" with name="ellipsis" %}<span class="visually-hidden">Actions pour le match {{ domicile }} contre {{ exterieur }}</span>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><a class="dropdown-item" hx-boost="false" href="{% url 'tournoi:match' match.pk %}"><span class="d-inline-flex align-items-center gap-2">{% include "components/icon.html" with name="pencil" %}Buteurs et modification</span></a></li>
+    <li><a class="dropdown-item text-danger" hx-boost="false" href="{% url 'tournoi:match-supprimer' match.pk %}{% if retour %}?retour={{ retour|urlencode }}{% endif %}"
+      data-bs-toggle="modal" data-bs-target="#confirmation"
+      data-confirm-titre="{{ match.suppression.titre }}" data-confirm-texte="{{ match.suppression.texte }}"
+      data-confirm-action="{% url 'tournoi:match-supprimer' match.pk %}" data-confirm-retour="{{ retour }}"><span class="d-inline-flex align-items-center gap-2">{% include "components/icon.html" with name="trash-2" %}Supprimer</span></a></li>
+  </ul>
+</div>
+{% endwith %}

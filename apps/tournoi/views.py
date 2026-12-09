@@ -15,8 +15,17 @@ from apps.core.mixins import SearchPaginateMixin
 from apps.core.querystring import list_return_url, segmented_options
 from apps.core.templatetags.ui import signe
 
-from .forms import CapitaineForm, EquipeForm, JoueurEquipeForm, JoueurForm, MatchForm, MatchScoreForm
-from .models import Equipe, Joueur, Match, Poste
+from .forms import (
+    ButForm,
+    CapitaineForm,
+    EquipeForm,
+    JoueurEquipeForm,
+    JoueurForm,
+    MatchForm,
+    MatchModificationForm,
+    MatchScoreForm,
+)
+from .models import But, Equipe, Joueur, Match, Poste
 
 
 class EquipeListCreateView(SearchPaginateMixin, SuccessMessageMixin, CreateView):
@@ -252,19 +261,22 @@ def _suppression_joueur(joueur: Joueur, nb_buts: int) -> dict[str, Any]:
     return {"possible": True, "titre": f"Supprimer {joueur.nom} ?", "texte": texte}
 
 
-class JoueurRetourMixin:
-    """Edit and delete pages opened from the players list: they go back to the same list page.
+class RetourListeMixin:
+    """Pages opened from a list's rows: they go back to the same list page, filters included.
 
-    The list's query string travels in a « retour » parameter (GET on the link, POST in the form).
+    The list's query string travels in a « retour » parameter (GET on the link, POST in the form);
+    only the list's known parameters are kept (list_return_url).
     """
 
     request: HttpRequest
+    liste_route = "tournoi:joueurs"
+    liste_parametres: tuple[str, ...] = RETOUR_PARAMETRES
 
     def retour(self) -> str:
         return self.request.POST.get("retour") or self.request.GET.get("retour", "")
 
     def get_success_url(self) -> str:
-        return list_return_url("tournoi:joueurs", self.retour(), RETOUR_PARAMETRES)
+        return list_return_url(self.liste_route, self.retour(), self.liste_parametres)
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)  # type: ignore[misc]
@@ -273,7 +285,7 @@ class JoueurRetourMixin:
         return context
 
 
-class JoueurModificationView(JoueurRetourMixin, SuccessMessageMixin, UpdateView):
+class JoueurModificationView(RetourListeMixin, SuccessMessageMixin, UpdateView):
     """Edits a player (name, position, team), opened from the « ⋯ » menu of the players list."""
 
     model = Joueur
@@ -291,7 +303,7 @@ class JoueurModificationView(JoueurRetourMixin, SuccessMessageMixin, UpdateView)
             return self.form_invalid(form)
 
 
-class JoueurSuppressionView(JoueurRetourMixin, DeleteView):
+class JoueurSuppressionView(RetourListeMixin, DeleteView):
     """Deletes a player after confirmation: the shared dialog of the list, this page without JavaScript.
 
     A scorer cannot be deleted (PROTECT): the list's dialog says why, and so does this page.
@@ -365,7 +377,12 @@ class MatchListCreateView(SearchPaginateMixin, CreateView):
     search_field = None
 
     def get_list_queryset(self) -> QuerySet[Match]:
-        return Match.objects.select_related("equipe_domicile", "equipe_exterieur")
+        # Django leaves Meta.ordering out of aggregate queries, so the order is restated here.
+        return (
+            Match.objects.select_related("equipe_domicile", "equipe_exterieur")
+            .annotate(nb_buts=Count("buts"))
+            .order_by(*Match._meta.ordering)
+        )
 
     def equipe_filtree(self) -> int | None:
         valeur = self.request.GET.get("equipe", "")
@@ -390,6 +407,9 @@ class MatchListCreateView(SearchPaginateMixin, CreateView):
         context["filtre_actif"] = context["equipe_active"] is not None or self.request.GET.get("statut") in dict(
             STATUTS
         )
+        # What the shared deletion dialog says for each row (the link that opens it carries the text).
+        for match in context["page_obj"]:
+            match.suppression = _suppression_match(match, match.nb_buts)
         return context
 
     def form_valid(self, form: MatchForm) -> HttpResponse:
@@ -422,6 +442,154 @@ class MatchScoreView(View):
         else:
             messages.error(request, " ".join(message for erreurs in form.errors.values() for message in erreurs))
         return redirect(list_return_url("tournoi:matchs", request.POST.get("retour", ""), MATCH_RETOUR_PARAMETRES))
+
+
+def _affiche(match: Match) -> str:
+    """The match with its score, such as « OGC Nice 2 - 1 AS Monaco » (an en dash), or without it if to play."""
+    domicile, exterieur = match.equipe_domicile.nom, match.equipe_exterieur.nom
+    if match.joue:
+        return f"{domicile} {match.buts_domicile}{TIRET}{match.buts_exterieur} {exterieur}"
+    return f"{domicile}{TIRET}{exterieur}"
+
+
+def _suppression_match(match: Match, nb_buts: int) -> dict[str, Any]:
+    """What the deletion dialog says: the score leaves the standings, the goals go with the match (CASCADE)."""
+    phrases = []
+    if match.joue:
+        phrases.append("Son score sortira du classement.")
+    if nb_buts == 1:
+        phrases.append("Son but saisi sera supprimé aussi.")
+    elif nb_buts:
+        phrases.append(f"Ses {nb_buts} buts saisis seront supprimés aussi.")
+    phrases.append("Cette action est définitive.")
+    rencontre = f"{match.equipe_domicile.nom}{TIRET}{match.equipe_exterieur.nom}"
+    return {"possible": True, "titre": f"Supprimer le match {rencontre} ?", "texte": " ".join(phrases)}
+
+
+class MatchDetailView(SuccessMessageMixin, UpdateView):
+    """A match's page: its scorers (add, remove), the edit form (teams, date, score) and the deletion."""
+
+    model = Match
+    form_class = MatchModificationForm
+    template_name = "tournoi/match.html"
+    context_object_name = "match"
+
+    def get_queryset(self) -> QuerySet[Match]:
+        return Match.objects.select_related("equipe_domicile", "equipe_exterieur")
+
+    def get_object(self, queryset: QuerySet[Match] | None = None) -> Match:
+        match = super().get_object(queryset)
+        # Taken before the form runs: a rejected form may change the edited object, not the page header.
+        self.entete = {
+            "titre": _affiche(match),
+            "rencontre": f"{match.equipe_domicile.nom}{TIRET}{match.equipe_exterieur.nom}",
+            "date": match.date,
+            "joue": match.joue,
+        }
+        return match
+
+    def get_success_url(self) -> str:
+        return reverse("tournoi:match", args=[self.object.pk])
+
+    def get_success_message(self, cleaned_data: dict[str, Any]) -> str:
+        return f"Match modifié : {_affiche(self.object)}."
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        match = Match.objects.select_related("equipe_domicile", "equipe_exterieur").get(pk=self.object.pk)
+        buts = list(match.buts.select_related("joueur", "equipe"))
+        context["entete"] = self.entete
+        context["score_champs"] = (context["form"]["buts_domicile"], context["form"]["buts_exterieur"])
+        context["buts"] = buts
+        context["but_form"] = ButForm(match=match)
+        context["saisie"] = _saisie_buts(match, buts)
+        context["suppression"] = _suppression_match(match, len(buts))
+        return context
+
+    def form_valid(self, form: MatchModificationForm) -> HttpResponse:
+        try:
+            return super().form_valid(form)
+        except ValidationError as error:
+            # The same pair was created meanwhile by another request (checked again by the database).
+            form.add_error(None, error)
+            return self.form_invalid(form)
+
+
+def _saisie_buts(match: Match, buts: list[But]) -> dict[str, Any]:
+    """Where the scorers stand: per team, the goals with a scorer out of the score."""
+    if not match.joue:
+        return {"ouverte": False, "texte": "Saisissez d'abord le score du match : les buteurs viennent ensuite."}
+    equipes = []
+    for equipe, score in (
+        (match.equipe_domicile, match.buts_domicile),
+        (match.equipe_exterieur, match.buts_exterieur),
+    ):
+        saisis = sum(1 for but in buts if but.equipe_id == equipe.pk)
+        equipes.append({"nom": equipe.nom, "saisis": saisis, "score": score})
+    restants = sum(equipe["score"] - equipe["saisis"] for equipe in equipes)
+    if not restants:
+        texte = "Chaque but a son buteur." if buts else "Aucun but dans ce match."
+        return {"ouverte": False, "texte": texte, "equipes": equipes}
+    return {"ouverte": True, "equipes": equipes}
+
+
+class ButAjoutView(View):
+    """Adds a goal from the match page, then goes back to it."""
+
+    http_method_names = ("post",)
+
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        match = get_object_or_404(Match.objects.select_related("equipe_domicile", "equipe_exterieur"), pk=pk)
+        form = ButForm(request.POST, match=match)
+        try:
+            if not form.is_valid():
+                raise ValidationError([message for erreurs in form.errors.values() for message in erreurs])
+            but = form.save()
+        except ValidationError as error:
+            # Invalid choice, or the last goal got its scorer meanwhile (checked again under a lock).
+            messages.error(request, " ".join(error.messages))
+        else:
+            messages.success(request, f"But de {but.joueur.nom} ({but.minute}e) ajouté.")
+        return redirect("tournoi:match", pk=match.pk)
+
+
+class ButSuppressionView(View):
+    """Removes a goal from the match page (a wrong goal is removed, then entered again)."""
+
+    http_method_names = ("post",)
+
+    def post(self, request: HttpRequest, pk: int, but_pk: int) -> HttpResponse:
+        but = get_object_or_404(But.objects.select_related("joueur"), pk=but_pk, match_id=pk)
+        but.delete()
+        messages.success(request, f"But de {but.joueur.nom} ({but.minute}e) retiré.")
+        return redirect("tournoi:match", pk=pk)
+
+
+class MatchSuppressionView(RetourListeMixin, DeleteView):
+    """Deletes a match after confirmation: a dialog on the list or the match page, this page without JavaScript.
+
+    Its goals go with it; its score leaves the standings.
+    """
+
+    model = Match
+    template_name = "tournoi/match_supprimer.html"
+    context_object_name = "match"
+    liste_route = "tournoi:matchs"
+    liste_parametres = MATCH_RETOUR_PARAMETRES
+
+    def get_queryset(self) -> QuerySet[Match]:
+        return Match.objects.select_related("equipe_domicile", "equipe_exterieur")
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        context["suppression"] = _suppression_match(self.object, self.object.buts.count())
+        return context
+
+    def form_valid(self, form: Any) -> HttpResponse:
+        rencontre = _affiche(self.object)
+        self.object.delete()
+        messages.success(self.request, f"Match supprimé : {rencontre}.")
+        return redirect(self.get_success_url())
 
 
 class CalendrierView(View):
@@ -468,4 +636,17 @@ class ClassementView(TemplateView):
             "À égalité de points, l'équipe qui a marqué le plus de buts passe devant."
         )
         context["colonnes"] = COLONNES_CLASSEMENT
+        context["buteurs"] = _rangs(list(Joueur.objects.buteurs()[:BUTEURS_AFFICHES]))
         return context
+
+
+# Scorers shown under the standings (the API gives the full ranking).
+BUTEURS_AFFICHES = 10
+
+
+def _rangs(buteurs: list[Joueur]) -> list[Joueur]:
+    """Ranks the scorers: the same number of goals, the same rank (1, 2, 2, 4)."""
+    for position, joueur in enumerate(buteurs, start=1):
+        precedent = buteurs[position - 2] if position > 1 else None
+        joueur.rang = precedent.rang if precedent and precedent.nb_buts == joueur.nb_buts else position
+    return buteurs

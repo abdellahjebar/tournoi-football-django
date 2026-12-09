@@ -75,7 +75,7 @@
                 <td class="text-nowrap">{% if vu.match.date %}{{ vu.match.date|date:"j F Y" }}{% else %}<span class="text-body-secondary">Non fixée</span>{% endif %}</td>
                 <td><a class="link-body-emphasis" href="{% url 'tournoi:equipe' vu.adversaire.pk %}">{{ vu.adversaire.nom }}</a></td>
                 <td>{{ vu.lieu }}</td>
-                <td class="text-end tabular text-nowrap">{% if vu.resultat %}{{ vu.pour }} – {{ vu.contre }}{% else %}<span class="text-body-secondary">À jouer</span>{% endif %}</td>
+                <td class="text-end tabular text-nowrap"><a class="link-body-emphasis" href="{% url 'tournoi:match' vu.match.pk %}">{% if vu.resultat %}{{ vu.pour }} – {{ vu.contre }}<span class="visually-hidden"> : voir le match</span>{% else %}À jouer<span class="visually-hidden"> : voir le match</span>{% endif %}</a></td>
                 <td>{% if vu.resultat %}<span class="chip{% if vu.resultat.1 == 'V' %} chip--accent{% endif %}" title="{{ vu.resultat.0 }}"><span aria-hidden="true">{{ vu.resultat.1 }}</span><span class="visually-hidden">{{ vu.resultat.0 }}</span></span>{% endif %}</td>
               </tr>
               {% endfor %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Supprimer un match · Tournoi Football{% endblock %}
+
+{% block content %}
+{% comment %}
+Confirmation de la suppression sans JavaScript. Avec JavaScript, « Supprimer » ouvre le même choix dans un dialogue,
+sur la liste des matchs ou la page du match (components/confirm_dialog.html).
+{% endcomment %}
+{% include "components/page_header.html" with title=suppression.titre lead=suppression.texte %}
+<form method="post" class="d-flex gap-2">
+  {% csrf_token %}
+  <input type="hidden" name="retour" value="{{ retour }}">
+  <a class="btn btn-secondary" href="{% url 'tournoi:match' match.pk %}">Annuler</a>
+  <button type="submit" class="btn btn-danger">Supprimer</button>
+</form>
+{% endblock %}
