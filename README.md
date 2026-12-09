@@ -71,11 +71,13 @@ python manage.py search_index --rebuild    # à relancer si l'index a pris du re
 | http://localhost:8000/classement/ | Classement : rang, matchs joués, victoires, nuls, défaites, buts marqués et reçus, différence et points |
 | http://localhost:8000/recherche/ | Recherche d'équipes et de joueurs pendant la frappe (Elasticsearch), filtre par poste ; recherche simplifiée en base si Elasticsearch est indisponible. Le raccourci « / » y mène depuis toute page |
 | http://localhost:8000/api/docs/ | Documentation de l'API (Swagger) |
-| http://localhost:8000/api/equipes/ | Équipes : liste paginée, création, consultation, modification, suppression ; `?ville=`, `?search=`, `?ordering=` (dont `nb_joueurs`) |
+| http://localhost:8000/api/equipes/ | Équipes : liste paginée, création, consultation, modification (dont le capitaine), suppression ; `?ville=`, `?search=`, `?ordering=` (dont `nb_joueurs`) |
 | http://localhost:8000/api/equipes/{id}/joueurs/ | Joueurs d'une équipe |
 | http://localhost:8000/api/equipes/classement/ | Classement : points (3, 1, 0), victoires, nuls, défaites, buts marqués et reçus ; tri par points puis buts marqués |
-| http://localhost:8000/api/joueurs/ | Joueurs : mêmes opérations ; `?equipe=`, `?poste=`, `?sans_equipe=true`, `?search=`, `?ordering=` |
+| http://localhost:8000/api/joueurs/ | Joueurs : mêmes opérations ; `?equipe=`, `?poste=`, `?sans_equipe=true`, `?search=`, `?ordering=` ; suppression refusée (409) si le joueur a marqué |
+| http://localhost:8000/api/joueurs/buteurs/ | Classement des buteurs : nombre de buts, du plus grand au plus petit |
 | http://localhost:8000/api/matchs/ | Matchs : mêmes opérations ; `?equipe=` (domicile ou extérieur), `?joue=true\|false`, `?search=`, `?ordering=date` |
+| http://localhost:8000/api/buts/ | Buts : ajout, liste, consultation, suppression ; `?match=`, `?joueur=`, `?equipe=`. Chaque match liste aussi ses buteurs |
 | http://localhost:8000/api/matchs/generer/ | `POST` : ajoute les matchs manquants pour que chaque équipe rencontre chaque autre une fois |
 | http://localhost:8000/api/recherche/equipes/?q= | Recherche d'équipes avec Elasticsearch : nom ou ville, début de mot, sans accents, une faute de frappe tolérée ; 503 si Elasticsearch est indisponible |
 | http://localhost:8000/api/recherche/joueurs/?q=&poste= | Recherche de joueurs : nom, poste ou nom de l'équipe, et filtre sur un poste |
@@ -113,6 +115,9 @@ Les points que l'énoncé laisse ouverts, et le choix retenu :
 | Match à jouer | Un match peut être créé sans score, puis le score saisi plus tard ; vider le score remet le match à jouer | Le calendrier se prépare avant les résultats (bouton « Générer le calendrier », `/api/matchs/generer/`) |
 | « Stockez et affichez les statistiques » | Les scores sont enregistrés ; buts marqués, buts reçus et points en sont calculés à la lecture | Le classement ne peut pas diverger des scores ([ADR 0004](docs/adr/0004-classement-calcule-a-la-lecture.md)) |
 | Égalité de points et de buts marqués | Les équipes partagent leur rang et sont listées par nom | L'énoncé ne prévoit pas d'autre critère |
+| Relations OneToOne et ManyToMany (notions attendues) | Le capitaine d'une équipe (OneToOne vers un joueur de l'équipe) ; les buteurs d'un match (ManyToMany vers les joueurs, par le modèle `But` qui garde la minute et l'équipe) | Deux besoins du tournoi : un capitaine par équipe, et des buts attribués à leurs auteurs |
+| Capitaine qui change d'équipe | Il perd le brassard ; supprimé, le champ est vidé | Le capitaine joue toujours dans son équipe |
+| Buteurs et score | Un match joué ne peut pas avoir plus de buteurs que de buts, ni un score inférieur aux buteurs saisis ; un but reste à l'équipe pour laquelle il a été marqué, même si le joueur part | Les buteurs ne contredisent jamais le score ; un but faux se supprime puis se saisit de nouveau |
 
 ## Organisation
 
