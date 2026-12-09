@@ -1,4 +1,4 @@
-"""Searches teams and players in Elasticsearch (ADR 0007).
+"""Searches teams and players in Elasticsearch (ADR 0007), or in the database when it is unavailable.
 
 The results are lazy and sliceable, so Django's and DRF's paginators fetch one page at a time.
 """
@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from typing import Any
 
 from django.conf import settings
+from django.db import models
+from django.db.models.functions import Lower
 from django.utils.html import escape
 from django.utils.safestring import SafeString, mark_safe
 from elastic_transport import TransportError
@@ -14,6 +16,8 @@ from elasticsearch import ApiError
 from elasticsearch.dsl import Q, Search
 from elasticsearch.dsl.connections import connections
 from elasticsearch.helpers import BulkIndexError
+
+from apps.tournoi.models import Equipe, Joueur
 
 from .documents import EquipeDocument, JoueurDocument
 
@@ -124,8 +128,17 @@ class Resultats:
 
 
 def _correspondance(q: str, champs: list[str]) -> Q:
-    """Every word must match; the last one may be the start of a word, the others may hold a typo."""
-    return Q("multi_match", query=q, type="bool_prefix", fields=champs, operator="and", fuzziness=FAUTES)
+    """Every word must match. The last one may be the start of a word (search as you type);
+    a whole word may hold a typo, the last one included (« carors » finds « Carros »)."""
+    mots_entiers = [champ for champ in champs if "gram" not in champ]
+    return Q(
+        "bool",
+        should=[
+            Q("multi_match", query=q, type="bool_prefix", fields=champs, operator="and", fuzziness=FAUTES),
+            Q("multi_match", query=q, fields=mots_entiers, operator="and", fuzziness=FAUTES),
+        ],
+        minimum_should_match=1,
+    )
 
 
 def _preparer(recherche: Search, q: str) -> Search:
@@ -156,3 +169,50 @@ def rechercher_joueurs(q: str = "", poste: str = "") -> Resultats:
     if poste:
         recherche = recherche.filter("term", poste=poste)
     return Resultats(_preparer(recherche, q), _joueur)
+
+
+class ResultatsEnBase:
+    """The same reading as Resultats, over a database query: the search page falls back on it."""
+
+    def __init__(self, queryset: models.QuerySet, convertir: Any) -> None:
+        self._queryset = queryset
+        self._convertir = convertir
+
+    def count(self) -> int:
+        return self._queryset.count()
+
+    def __getitem__(self, tranche: slice) -> list[Any]:
+        return [self._convertir(objet) for objet in self._queryset[tranche]]
+
+
+def _equipe_en_base(equipe: Equipe) -> EquipeTrouvee:
+    return EquipeTrouvee(id=equipe.pk, nom=equipe.nom, ville=equipe.ville, nom_surligne=surligner(None, equipe.nom))
+
+
+def _joueur_en_base(joueur: Joueur) -> JoueurTrouve:
+    equipe = joueur.equipe
+    return JoueurTrouve(
+        id=joueur.pk,
+        nom=joueur.nom,
+        poste=joueur.poste,
+        poste_libelle=joueur.get_poste_display(),
+        equipe=EquipeDuJoueur(id=equipe.pk, nom=equipe.nom) if equipe else None,
+        nom_surligne=surligner(None, joueur.nom),
+    )
+
+
+def rechercher_equipes_en_base(q: str) -> ResultatsEnBase:
+    """Name or city containing the text: no typo, accents count."""
+    equipes = Equipe.objects.filter(models.Q(nom__icontains=q) | models.Q(ville__icontains=q)).order_by(
+        Lower("nom"), "pk"
+    )
+    return ResultatsEnBase(equipes, _equipe_en_base)
+
+
+def rechercher_joueurs_en_base(q: str = "", poste: str = "") -> ResultatsEnBase:
+    joueurs = Joueur.objects.select_related("equipe").order_by(Lower("nom"), "pk")
+    if q:
+        joueurs = joueurs.filter(models.Q(nom__icontains=q) | models.Q(equipe__nom__icontains=q))
+    if poste:
+        joueurs = joueurs.filter(poste=poste)
+    return ResultatsEnBase(joueurs, _joueur_en_base)

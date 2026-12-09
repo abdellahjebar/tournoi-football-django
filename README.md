@@ -69,6 +69,7 @@ python manage.py search_index --rebuild    # à relancer si l'index a pris du re
 | http://localhost:8000/joueurs/ | Joueurs : liste, recherche par nom, filtre par poste, création et affectation à une équipe |
 | http://localhost:8000/matchs/ | Matchs : liste par état (à jouer, joués) et par équipe, saisie du score sur la ligne, création, génération du calendrier |
 | http://localhost:8000/classement/ | Classement : rang, matchs joués, victoires, nuls, défaites, buts marqués et reçus, différence et points |
+| http://localhost:8000/recherche/ | Recherche d'équipes et de joueurs pendant la frappe (Elasticsearch), filtre par poste ; recherche simplifiée en base si Elasticsearch est indisponible. Le raccourci « / » y mène depuis toute page |
 | http://localhost:8000/api/docs/ | Documentation de l'API (Swagger) |
 | http://localhost:8000/api/equipes/ | Équipes : liste paginée, création, consultation, modification, suppression ; `?ville=`, `?search=`, `?ordering=` (dont `nb_joueurs`) |
 | http://localhost:8000/api/equipes/{id}/joueurs/ | Joueurs d'une équipe |
@@ -119,7 +120,7 @@ Les points que l'énoncé laisse ouverts, et le choix retenu :
 config/          réglages (base, dev, test, prod), routes, WSGI/ASGI
 apps/core/       accueil, santé, format d'erreur commun de l'API, validation des serializers par le modèle
 apps/tournoi/    domaine du tournoi : équipes, joueurs, matchs et classement (modèles, API, pages, administration)
-apps/recherche/  recherche avec Elasticsearch : documents indexés, synchronisation après validation, service et API
+apps/recherche/  recherche avec Elasticsearch : documents indexés, synchronisation après validation, service, page et API
 frontend/        tokens de couleur (DTCG), paires de contraste, icônes, thème et composants (SCSS), JavaScript des notifications, scripts de compilation
 templates/       gabarits HTML ; templates/components/ pour les composants
 requirements/    dépendances déclarées (.in), compilées dans requirements*.txt

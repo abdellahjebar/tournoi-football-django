@@ -29,6 +29,8 @@
         <li><a class="app-nav__link{% if current == 'tournoi:matchs' %} active{% endif %}" href="{% url 'tournoi:matchs' %}"{% if current == 'tournoi:matchs' %} aria-current="page"{% endif %}>Matchs</a></li>
         <li><a class="app-nav__link{% if current == 'tournoi:classement' %} active{% endif %}" href="{% url 'tournoi:classement' %}"{% if current == 'tournoi:classement' %} aria-current="page"{% endif %}>Classement</a></li>
         <li><a class="app-nav__link" href="{% url 'api-docs' %}">API</a></li>
+        {# Raccourci « / » (frontend/js/header.js) : amène à la recherche, ou y place le focus. #}
+        <li><a class="app-nav__link app-nav__link--icone{% if current == 'recherche:recherche' %} active{% endif %}" href="{% url 'recherche:recherche' %}" aria-label="Recherche" aria-keyshortcuts="/" title="Recherche (/)"{% if current == 'recherche:recherche' %} aria-current="page"{% endif %} data-recherche-lien>{% include "components/icon.html" with name="search" %}</a></li>
         {% endwith %}
       </ul>
     </nav>

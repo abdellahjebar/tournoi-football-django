@@ -1,0 +1,58 @@
+{% load ui %}{% comment %}
+Résultats de la recherche : filtres, avis de recherche simplifiée, listes d'équipes et de joueurs.
+Incluse par la page ; rendue seule quand htmx la demande (RechercheView). hx-boost : les filtres et les pages
+ne remplacent que cette zone. Les noms surlignés (nom_surligne) sont échappés par le service avant d'y ajouter <mark>.
+{% endcomment %}
+<div id="resultats" tabindex="-1" hx-boost="true" hx-target="#resultats" hx-swap="outerHTML" hx-indicator="#resultats" data-zone-maj>
+  {% if type %}<input type="hidden" name="type" value="{{ type }}" form="recherche-formulaire">{% endif %}
+  {% if poste %}<input type="hidden" name="poste" value="{{ poste }}" form="recherche-formulaire">{% endif %}
+
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    {% include "components/segmented_control.html" with items=type_options label="Chercher parmi" %}
+    {% if poste_options %}{% include "components/segmented_control.html" with items=poste_options label="Filtrer par poste" %}{% endif %}
+  </div>
+
+  {% if recherche_simplifiee %}
+  <div class="alert alert-warning d-flex gap-2" role="status">
+    {% include "components/icon.html" with name="triangle-alert" class="mt-1" %}
+    <div><div class="fw-semibold">Recherche simplifiée</div><div class="small">La recherche avancée est momentanément indisponible : les résultats contiennent le texte tel quel, sans tolérance aux fautes ni aux accents.</div></div>
+  </div>
+  {% endif %}
+
+  {% if not query and not poste %}
+  <p class="visually-hidden" data-annonce>Aucune recherche en cours.</p>
+  {% include "components/empty_state.html" with icon="search" title="Cherchez une équipe ou un joueur." text="Le début d'un nom suffit : « nic » trouve « OGC Nice ». On peut aussi chercher un poste ou une ville." %}
+  {% elif not nb_resultats %}
+  <p class="visually-hidden" data-annonce>Aucun résultat.</p>
+  {% include "components/empty_state.html" with icon="search-x" title="Aucun résultat pour cette recherche." text="Essayez le début du nom, ou un autre filtre." %}
+  {% else %}
+  <p class="small text-body-secondary tabular" data-annonce>{{ nb_resultats }} résultat{{ nb_resultats|pluralize }}</p>
+  {% for section in sections %}{% with page=section.page count=section.page.paginator.count %}
+  {% if count %}
+  <section class="recherche-section" aria-labelledby="titre-{{ section.cle }}">
+    <h2 id="titre-{{ section.cle }}" class="recherche-section__titre">{{ section.titre }} <span class="chip tabular">{{ count }}</span></h2>
+    <ul class="list-group list-group-flush recherche-resultats">
+      {% for resultat in page %}
+      <li class="list-group-item">
+        {% if section.cle == "equipes" %}
+        <a class="recherche-resultat" href="{% url 'tournoi:equipes' %}?q={{ resultat.nom|urlencode }}">
+          <span class="avatar" aria-hidden="true">{{ resultat.nom|initials }}</span>
+          <span class="recherche-resultat__texte"><span class="recherche-resultat__nom">{{ resultat.nom_surligne }}</span><span class="recherche-resultat__meta">{{ resultat.ville }}</span></span>
+        </a>
+        {% else %}
+        <a class="recherche-resultat" href="{% url 'tournoi:joueurs' %}?q={{ resultat.nom|urlencode }}">
+          <span class="avatar" aria-hidden="true">{{ resultat.nom|initials }}</span>
+          <span class="recherche-resultat__texte"><span class="recherche-resultat__nom">{{ resultat.nom_surligne }}</span><span class="recherche-resultat__meta">{% if resultat.equipe %}{{ resultat.equipe.nom }}{% else %}Sans équipe{% endif %}</span></span>
+          {% include "components/chip.html" with label=resultat.poste_libelle %}
+        </a>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% if section.voir_tout_url %}<a class="btn btn-secondary btn-sm mt-2" href="{{ section.voir_tout_url }}">Voir les {{ count }} {{ section.titre|lower }}</a>{% endif %}
+    {% if type %}{% include "components/pagination.html" with page=page label="Pages des résultats" %}{% endif %}
+  </section>
+  {% endif %}
+  {% endwith %}{% endfor %}
+  {% endif %}
+</div>
