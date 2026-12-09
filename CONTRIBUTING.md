@@ -28,6 +28,16 @@ test(matchs): couvrir l'unicité des rencontres
 
 Types utilisés : `feat`, `fix`, `test`, `docs`, `refactor`, `perf`, `build`, `ci`, `chore`.
 
+## Versions
+
+Les versions suivent [SemVer](https://semver.org/lang/fr/) et sont produites par [release-please](https://github.com/googleapis/release-please) (`.github/workflows/release-please.yml`) :
+
+1. À chaque fusion sur `main`, release-please met à jour une **PR de release**. Elle contient le `CHANGELOG.md` et la version de `pyproject.toml`, déduits des commits : `feat` donne une version mineure, `fix` un correctif, `!` ou `BREAKING CHANGE` une version majeure.
+2. Les sections « Fonctionnalités » et « Corrections » du CHANGELOG sont visibles. Les autres types de commits n'y figurent pas.
+3. On fusionne la PR de release quand on veut publier. release-please crée alors le tag `vX.Y.Z` et la release GitHub. Les tags `v*` ne peuvent être ni déplacés ni supprimés.
+
+Une PR ouverte par le jeton de GitHub Actions ne déclenche aucun workflow. Le workflow de release lance donc lui-même la CI sur la PR de release (`workflow_dispatch`), pour que les checks obligatoires passent.
+
 ## Qualité
 
 Avant d'ouvrir une PR :

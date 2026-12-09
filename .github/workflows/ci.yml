@@ -1,10 +1,12 @@
 # Checks every pull request and every push to main. All four jobs must pass before merging.
+# workflow_dispatch: the release workflow starts it on the release pull request (see release-please.yml).
 name: CI
 
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
