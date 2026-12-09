@@ -66,6 +66,7 @@ python manage.py search_index --rebuild    # à relancer si l'index a pris du re
 |---|---|
 | http://localhost:8000/ | Accueil : chiffres clés, avancement des matchs, podium et cinq derniers résultats |
 | http://localhost:8000/equipes/ | Équipes : liste avec leur effectif, recherche par nom et création |
+| http://localhost:8000/equipes/{id}/ | Une équipe : rang, points, bilan et buts, effectif et choix du capitaine, matchs avec leur résultat, modification ; suppression après confirmation (refusée si l'équipe a des matchs) |
 | http://localhost:8000/joueurs/ | Joueurs : liste, recherche par nom, filtre par poste, création et affectation à une équipe |
 | http://localhost:8000/matchs/ | Matchs : liste par état (à jouer, joués) et par équipe, saisie du score sur la ligne, création, génération du calendrier |
 | http://localhost:8000/classement/ | Classement : rang, matchs joués, victoires, nuls, défaites, buts marqués et reçus, différence et points |
