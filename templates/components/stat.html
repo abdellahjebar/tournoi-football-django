@@ -1,0 +1,14 @@
+{% comment %}
+Composant : chiffre clé (Statistique), par exemple le nombre d'équipes. Styles : frontend/scss/components/_stat.scss
+Paramètres :
+  label   ce que le chiffre mesure (obligatoire)
+  value   le chiffre (obligatoire)
+  detail  précision sous le chiffre (facultatif)
+Exemple :
+  {% include "components/stat.html" with label="Équipes" value=24 detail="inscrites au tournoi" %}
+{% endcomment %}
+<div class="stat">
+  <p class="stat__label">{{ label }}</p>
+  <p class="stat__value tabular">{{ value }}</p>
+  {% if detail %}<p class="stat__detail">{{ detail }}</p>{% endif %}
+</div>

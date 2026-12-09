@@ -2,7 +2,7 @@ from typing import Any, ClassVar
 
 from django import forms
 
-from .models import Equipe, Joueur
+from .models import Equipe, Joueur, Match
 
 
 class EquipeForm(forms.ModelForm):
@@ -77,3 +77,31 @@ class JoueurEquipeForm(forms.ModelForm):
         model = Joueur
         fields = ("equipe",)
         field_classes: ClassVar[dict[str, type[forms.Field]]] = {"equipe": EquipeChoiceField}
+
+
+class MatchForm(forms.ModelForm):
+    """A match to play: the two teams from dropdowns and an optional date.
+
+    The rules (two different teams, each pair once) come from the model's constraints (ADR 0003).
+    """
+
+    class Meta:
+        model = Match
+        fields = ("equipe_domicile", "equipe_exterieur", "date")
+        labels: ClassVar[dict[str, str]] = {"equipe_domicile": "Domicile", "equipe_exterieur": "Extérieur"}
+        widgets: ClassVar[dict[str, forms.Widget]] = {
+            "date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        }
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        for name in ("equipe_domicile", "equipe_exterieur"):
+            self.fields[name].empty_label = "Choisir une équipe"
+
+
+class MatchScoreForm(forms.ModelForm):
+    """The score typed on a match's row. Both empty: the match goes back to « to play »."""
+
+    class Meta:
+        model = Match
+        fields = ("buts_domicile", "buts_exterieur")

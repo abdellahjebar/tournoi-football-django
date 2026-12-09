@@ -11,7 +11,7 @@ from apps.core.forms import CatalogueForm
 
 class BaseLayoutTests(TestCase):
     def test_pages_share_the_base_layout(self):
-        response = self.client.get(reverse("core:home"))
+        response = self.client.get(reverse("tournoi:accueil"))
 
         self.assertTemplateUsed(response, "base.html")
         self.assertContains(response, "dist/css/app.css")
@@ -19,13 +19,13 @@ class BaseLayoutTests(TestCase):
         self.assertContains(response, 'id="contenu"')
 
     def test_light_mode_only(self):
-        response = self.client.get(reverse("core:home"))
+        response = self.client.get(reverse("tournoi:accueil"))
 
         self.assertContains(response, '<meta name="color-scheme" content="light">')
         self.assertNotContains(response, "data-bs-theme")
 
     def test_current_page_is_marked_in_the_navigation(self):
-        response = self.client.get(reverse("core:home"))
+        response = self.client.get(reverse("tournoi:accueil"))
 
         self.assertContains(response, 'aria-current="page"', count=1)
 
@@ -40,7 +40,7 @@ class BaseLayoutTests(TestCase):
         self.assertContains(response, 'class="app-nav__link active" href="/equipes/" aria-current="page"')
 
     def test_footer_links_point_to_real_pages(self):
-        response = self.client.get(reverse("core:home"))
+        response = self.client.get(reverse("tournoi:accueil"))
 
         self.assertContains(response, '<nav class="app-footer__nav" aria-label="Pied de page">')
         for name in ("tournoi:equipes", "tournoi:joueurs", "api-docs", "api-schema", "api:api-root"):
@@ -313,6 +313,8 @@ class CatalogueTests(TestCase):
         self.assertContains(response, "dropdown-item--current")
         self.assertContains(response, 'data-toaster-afficher="danger"')
         self.assertContains(response, "components/site_footer.html")
+        self.assertContains(response, "components/stat.html")
+        self.assertContains(response, '<span class="resultat__equipe text-end fw-semibold">OGC Nice</span>')
 
 
 class ErrorPageTests(TestCase):

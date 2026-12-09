@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Matchs · Tournoi Football{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Matchs" lead="Les rencontres du tournoi. Le score se saisit sur la ligne du match ; un score vide veut dire que le match est à jouer." %}
+
+<div class="row g-3 align-items-start">
+  <div class="col-lg-4 order-lg-last">
+    <section class="card mb-3" aria-labelledby="titre-calendrier">
+      <div class="card-body">
+        <h2 id="titre-calendrier" class="card-title mb-2">Calendrier</h2>
+        <p class="small text-body-secondary">Chaque équipe rencontre une fois chacune des autres. Les matchs déjà programmés sont gardés.</p>
+        <form method="post" action="{% url 'tournoi:calendrier' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-secondary w-100">{% include "components/icon.html" with name="calendar" %}Générer le calendrier</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="titre-creation">
+      <div class="card-body">
+        <h2 id="titre-creation" class="card-title mb-3">Nouveau match</h2>
+        <form method="post" action="{{ request.get_full_path }}">
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+          {% include "components/form_field.html" with field=form.equipe_domicile %}
+          {% include "components/form_field.html" with field=form.equipe_exterieur %}
+          {% include "components/form_field.html" with field=form.date %}
+          <button type="submit" class="btn btn-primary w-100">{% include "components/icon.html" with name="plus" %}Ajouter le match</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-8">
+    <section class="card" aria-labelledby="titre-liste">
+      {% include "tournoi/_matchs_liste.html" %}
+    </section>
+  </div>
+</div>
+{% endblock %}

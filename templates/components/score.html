@@ -1,0 +1,13 @@
+{% comment %}
+Composant : résultat d'un match joué, « Domicile 2 – 1 Extérieur », l'équipe gagnante en gras.
+Styles : frontend/scss/components/_stat.scss
+Paramètres :
+  match  match joué, avec ses deux équipes (obligatoire)
+Exemple :
+  {% include "components/score.html" with match=match %}
+{% endcomment %}
+<span class="resultat">
+  <span class="resultat__equipe text-end{% if match.buts_domicile > match.buts_exterieur %} fw-semibold{% endif %}">{{ match.equipe_domicile.nom }}</span>
+  <span class="score tabular"><span class="visually-hidden">score </span>{{ match.buts_domicile }} – {{ match.buts_exterieur }}</span>
+  <span class="resultat__equipe{% if match.buts_exterieur > match.buts_domicile %} fw-semibold{% endif %}">{{ match.equipe_exterieur.nom }}</span>
+</span>

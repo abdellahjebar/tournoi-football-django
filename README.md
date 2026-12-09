@@ -57,9 +57,11 @@ python manage.py runserver
 
 | Adresse | Contenu |
 |---|---|
-| http://localhost:8000/ | Accueil |
+| http://localhost:8000/ | Accueil : chiffres clés, avancement des matchs, podium et cinq derniers résultats |
 | http://localhost:8000/equipes/ | Équipes : liste avec leur effectif, recherche par nom et création |
 | http://localhost:8000/joueurs/ | Joueurs : liste, recherche par nom, filtre par poste, création et affectation à une équipe |
+| http://localhost:8000/matchs/ | Matchs : liste par état (à jouer, joués) et par équipe, saisie du score sur la ligne, création, génération du calendrier |
+| http://localhost:8000/classement/ | Classement : rang, matchs joués, victoires, nuls, défaites, buts marqués et reçus, différence et points |
 | http://localhost:8000/api/docs/ | Documentation de l'API (Swagger) |
 | http://localhost:8000/api/equipes/ | Équipes : liste paginée, création, consultation, modification, suppression ; `?ville=`, `?search=`, `?ordering=` (dont `nb_joueurs`) |
 | http://localhost:8000/api/equipes/{id}/joueurs/ | Joueurs d'une équipe |
@@ -93,7 +95,7 @@ Les points que l'énoncé laisse ouverts, et le choix retenu :
 | Suppression d'une équipe | Ses joueurs deviennent sans équipe ; refusée si l'équipe a des matchs (409 dans l'API) | Aucune donnée, ni aucun résultat, n'est perdu par accident |
 | Limite de 11 joueurs | Vérifiée dans le modèle `Equipe`, puis de nouveau sous verrou à l'enregistrement | Deux ajouts simultanés ne peuvent pas créer un 12e joueur |
 | « Chaque équipe affronte les autres de façon unique » | Une seule rencontre par paire d'équipes, quelle que soit l'équipe à domicile : si A–B existe, B–A est refusé | Un tournoi en aller simple ; la base de données le garantit |
-| Match à jouer | Un match peut être créé sans score, puis le score saisi plus tard | Le calendrier se prépare avant les résultats (`/api/matchs/generer/`) |
+| Match à jouer | Un match peut être créé sans score, puis le score saisi plus tard ; vider le score remet le match à jouer | Le calendrier se prépare avant les résultats (bouton « Générer le calendrier », `/api/matchs/generer/`) |
 | « Stockez et affichez les statistiques » | Les scores sont enregistrés ; buts marqués, buts reçus et points en sont calculés à la lecture | Le classement ne peut pas diverger des scores ([ADR 0004](docs/adr/0004-classement-calcule-a-la-lecture.md)) |
 | Égalité de points et de buts marqués | Les équipes partagent leur rang et sont listées par nom | L'énoncé ne prévoit pas d'autre critère |
 

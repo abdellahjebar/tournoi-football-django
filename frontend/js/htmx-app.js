@@ -9,7 +9,8 @@
 (() => {
   if (!window.htmx) return;
 
-  const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]";
+  const FOCUSABLE =
+    "a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), [tabindex]:not([tabindex='-1'])";
   let ancre = null; // id de l'élément le plus proche, autour de celui qui a lancé la requête
 
   const notifier = (texte, niveau) => window.Toaster?.afficher(texte, niveau);

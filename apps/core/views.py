@@ -1,5 +1,6 @@
 import json
 import logging
+from types import SimpleNamespace
 from typing import Any
 
 from django.conf import settings
@@ -14,10 +15,6 @@ from .forms import CatalogueForm
 from .querystring import segmented_options
 
 logger = logging.getLogger(__name__)
-
-
-class HomeView(TemplateView):
-    template_name = "core/home.html"
 
 
 class CatalogueView(TemplateView):
@@ -39,6 +36,13 @@ class CatalogueView(TemplateView):
         context["form_errors"].is_valid()
         pages = Paginator(range(200), 20)
         context["pages"] = [pages.get_page(1), pages.get_page(5), pages.get_page(10)]
+        # A played match for the result component, without touching the database.
+        context["match_exemple"] = SimpleNamespace(
+            equipe_domicile=SimpleNamespace(nom="OGC Nice"),
+            equipe_exterieur=SimpleNamespace(nom="AS Monaco"),
+            buts_domicile=2,
+            buts_exterieur=1,
+        )
         context["segmented"] = segmented_options(
             self.request, "exemple", [("a", "Option A"), ("b", "Option B"), ("c", "Option C")], "Toutes"
         )

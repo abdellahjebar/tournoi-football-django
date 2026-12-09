@@ -1,0 +1,61 @@
+{% load ui %}{% comment %}
+Liste des matchs : titre, nombre, filtres par état et par équipe, tableau et pagination.
+Incluse par la page ; rendue seule quand htmx la demande (SearchPaginateMixin, ADR 0006).
+hx-boost : les filtres, les pages et la saisie du score ne remplacent que cette zone ;
+sans JavaScript, ce sont des liens et des formulaires ordinaires (le filtre par équipe a alors son bouton).
+Chaque ligne envoie son score à MatchScoreView, avec les filtres de la liste pour y revenir.
+{% endcomment %}
+<div class="card-body" id="liste" tabindex="-1" hx-boost="true" hx-target="#liste" hx-swap="outerHTML" hx-indicator="#liste" data-zone-maj>
+  <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+    <h2 id="titre-liste" class="card-title mb-0">Liste des matchs</h2>
+    {% with count=page_obj.paginator.count %}<p class="small text-body-secondary mb-0 tabular" data-annonce>{{ count }} match{% if count > 1 %}s{% endif %}{% if filtre_actif %} trouvé{% if count > 1 %}s{% endif %}{% endif %}</p>{% endwith %}
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    {% include "components/segmented_control.html" with items=statut_options label="Filtrer par état" %}
+    <form id="filtre-equipe" class="filtre-equipe" method="get" action="{{ request.path }}" hx-get="{{ request.path }}" hx-trigger="change" hx-push-url="true">
+      {% hidden_query_inputs "equipe" "page" %}
+      <label class="visually-hidden" for="filtre-equipe-choix">Filtrer par équipe</label>
+      <select class="form-select" id="filtre-equipe-choix" name="equipe" data-select-menu>
+        <option value="">Toutes les équipes</option>
+        {% for equipe in equipes %}<option value="{{ equipe.pk }}"{% if equipe.pk == equipe_active %} selected{% endif %}>{{ equipe.nom }}</option>{% endfor %}
+      </select>
+      <noscript><button class="btn btn-secondary" type="submit">Filtrer</button></noscript>
+    </form>
+  </div>
+
+  {% if page_obj.object_list %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-3">
+      <caption class="visually-hidden">Matchs, par date ; les matchs sans date viennent en dernier</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col" class="text-end">Domicile</th><th scope="col" class="text-center">Score</th><th scope="col">Extérieur</th></tr></thead>
+      <tbody>
+        {% for match in page_obj %}
+        {% with domicile=match.equipe_domicile.nom exterieur=match.equipe_exterieur.nom %}
+        <tr id="match-{{ match.pk }}">
+          <td class="text-nowrap">{% if match.date %}{{ match.date|date:"j F Y" }}{% else %}<span class="text-body-secondary">À fixer</span>{% endif %}</td>
+          <td class="text-end{% if match.joue and match.buts_domicile > match.buts_exterieur %} fw-semibold{% endif %}">{{ domicile }}</td>
+          <td>
+            <form class="score-form" method="post" action="{% url 'tournoi:match-score' match.pk %}" hx-push-url="false">
+              {% csrf_token %}
+              <input type="hidden" name="retour" value="{{ request.GET.urlencode }}">
+              <input class="form-control score-form__input tabular" type="number" name="buts_domicile" min="0" max="99" inputmode="numeric" value="{{ match.buts_domicile|default_if_none:'' }}" aria-label="Buts de {{ domicile }}">
+              <span class="score-form__separator" aria-hidden="true">–</span>
+              <input class="form-control score-form__input tabular" type="number" name="buts_exterieur" min="0" max="99" inputmode="numeric" value="{{ match.buts_exterieur|default_if_none:'' }}" aria-label="Buts de {{ exterieur }}">
+              <button class="btn btn-ghost btn-sm" type="submit">Enregistrer<span class="visually-hidden"> le score de {{ domicile }} contre {{ exterieur }}</span></button>
+            </form>
+          </td>
+          <td class="{% if match.joue and match.buts_exterieur > match.buts_domicile %}fw-semibold{% endif %}">{{ exterieur }}</td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "components/pagination.html" with page=page_obj label="Pages des matchs" %}
+  {% elif filtre_actif %}
+  {% url 'tournoi:matchs' as matchs_url %}
+  {% include "components/empty_state.html" with icon="search-x" title="Aucun match ne correspond à ces filtres." text="Choisissez un autre état ou une autre équipe." action_url=matchs_url action_label="Voir tous les matchs" %}
+  {% else %}
+  {% include "components/empty_state.html" with icon="calendar" title="Aucun match pour l'instant." text="Générez le calendrier ou ajoutez un match avec le formulaire." %}
+  {% endif %}
+</div>

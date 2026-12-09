@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block content %}
+{% url 'tournoi:equipes' as equipes_url %}
+{% url 'tournoi:matchs' as matchs_url %}
+{% url 'tournoi:classement' as classement_url %}
+{% if nb_equipes %}
+{% include "components/page_header.html" with title="Tournoi Football" lead="Le point sur le tournoi : équipes, matchs, podium et derniers résultats." action_url=classement_url action_label="Voir le classement" action_icon="trophy" %}
+{% else %}
+{% include "components/page_header.html" with title="Tournoi Football" lead="Le point sur le tournoi : équipes, matchs, podium et derniers résultats." %}
+{% endif %}
+
+{% if not nb_equipes %}
+<section class="card" aria-label="Premiers pas">
+  <div class="card-body">
+    {% include "components/empty_state.html" with icon="trophy" title="Le tournoi n'a pas encore d'équipe." text="Inscrivez les équipes, puis générez le calendrier des matchs." action_url=equipes_url action_label="Créer une équipe" %}
+  </div>
+</section>
+{% else %}
+<section class="row g-3 mb-3" aria-label="Chiffres clés">
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
+    {% include "components/stat.html" with label="Équipes" value=nb_equipes detail="inscrites" %}
+  </div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
+    {% include "components/stat.html" with label="Joueurs" value=nb_joueurs detail="dans les effectifs" %}
+  </div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
+    {% with detail=matchs.a_jouer|stringformat:"s"|add:" à jouer" %}
+    {% include "components/stat.html" with label="Matchs joués" value=matchs.joues detail=detail %}
+    {% endwith %}
+    {% if matchs.total %}<div class="mt-2">{% include "components/meter.html" with value=matchs.joues max=matchs.total label="Avancement des matchs" %}</div>{% endif %}
+  </div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
+    {% include "components/stat.html" with label="Buts marqués" value=matchs.buts detail="sur les matchs joués" %}
+  </div></div></div>
+</section>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <section class="card h-100" aria-labelledby="titre-podium">
+      <div class="card-body">
+        <div class="d-flex align-items-baseline justify-content-between gap-2 mb-3">
+          <h2 id="titre-podium" class="card-title mb-0">Podium</h2>
+          <a class="small" href="{{ classement_url }}">Classement complet</a>
+        </div>
+        {% if podium %}
+        <ol class="list-unstyled d-grid gap-2 mb-0">
+          {% for equipe in podium %}
+          <li class="d-flex align-items-center gap-3">
+            <span class="rang rang--podium">{{ equipe.rang }}</span>
+            <span class="flex-grow-1 fw-medium">{{ equipe.nom }}</span>
+            <span class="tabular text-body-secondary small">{{ equipe.points }} pt{% if equipe.points > 1 %}s{% endif %}</span>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="small text-body-secondary mb-0">Le podium apparaîtra après les premiers matchs joués.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-7">
+    <section class="card h-100" aria-labelledby="titre-resultats">
+      <div class="card-body">
+        <div class="d-flex align-items-baseline justify-content-between gap-2 mb-3">
+          <h2 id="titre-resultats" class="card-title mb-0">Derniers résultats</h2>
+          <a class="small" href="{{ matchs_url }}?statut=joues">Tous les résultats</a>
+        </div>
+        {% if derniers_resultats %}
+        <ul class="list-group list-group-flush">
+          {% for match in derniers_resultats %}
+          <li class="list-group-item px-0 d-flex flex-column gap-1">
+            {% include "components/score.html" with match=match %}
+            {% if match.date %}<span class="small text-body-secondary text-center">{{ match.date|date:"j F Y" }}</span>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% elif matchs.total %}
+        <p class="small text-body-secondary mb-0">Aucun résultat pour l'instant. Les scores se saisissent sur la page <a href="{{ matchs_url }}">Matchs</a>.</p>
+        {% else %}
+        <p class="small text-body-secondary mb-0">Aucun match programmé. Générez le calendrier sur la page <a href="{{ matchs_url }}">Matchs</a>.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

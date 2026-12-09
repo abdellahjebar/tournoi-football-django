@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block title %}Classement · Tournoi Football{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Classement" lead=regle %}
+
+<section class="card" aria-labelledby="titre-classement">
+  <div class="card-body">
+    <h2 id="titre-classement" class="card-title mb-3">Tableau du classement</h2>
+    {% if classement %}
+    {% if aucun_match_joue %}
+    {% url 'tournoi:matchs' as matchs_url %}
+    <p class="small text-body-secondary">Aucun match joué pour l'instant : le classement se remplira avec les premiers scores, saisis sur la page <a href="{{ matchs_url }}">Matchs</a>.</p>
+    {% endif %}
+    <div class="table-responsive scroll-shadow-x">
+      <table class="table align-middle mb-3 classement tabular">
+        <caption class="visually-hidden">Classement des équipes, par points puis par buts marqués</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="text-center"><span aria-hidden="true">#</span><span class="visually-hidden">Rang</span></th>
+            <th scope="col">Équipe</th>
+            {% for abreviation, titre in colonnes %}<th scope="col" class="text-end"><abbr title="{{ titre }}"><span aria-hidden="true">{{ abreviation }}</span><span class="visually-hidden">{{ titre }}</span></abbr></th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for equipe in classement %}
+          <tr>
+            <td class="text-center"><span class="rang{% if equipe.rang <= 3 and equipe.joues %} rang--podium{% endif %}">{{ equipe.rang }}</span></td>
+            <th scope="row"><span class="d-inline-flex align-items-center gap-2 text-nowrap"><span class="avatar" aria-hidden="true">{{ equipe.nom|initials }}</span>{{ equipe.nom }}</span></th>
+            <td class="text-end">{{ equipe.joues }}</td>
+            <td class="text-end">{{ equipe.victoires }}</td>
+            <td class="text-end">{{ equipe.nuls }}</td>
+            <td class="text-end">{{ equipe.defaites }}</td>
+            <td class="text-end">{{ equipe.buts_marques }}</td>
+            <td class="text-end">{{ equipe.buts_recus }}</td>
+            <td class="text-end text-nowrap">{{ equipe.difference|signe }}</td>
+            <td class="text-end">{{ equipe.points }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="small text-body-secondary mb-0">{% for abreviation, titre in colonnes %}<span class="text-nowrap"><strong class="fw-semibold">{{ abreviation }}</strong> {{ titre|lower }}</span>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+    {% else %}
+    {% url 'tournoi:equipes' as equipes_url %}
+    {% include "components/empty_state.html" with icon="trophy" title="Aucune équipe pour l'instant." text="Le classement apparaîtra dès que des équipes seront inscrites." action_url=equipes_url action_label="Créer une équipe" %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

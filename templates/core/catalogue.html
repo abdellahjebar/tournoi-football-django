@@ -226,6 +226,26 @@
     </div>
   </div></div>
 
+  <div class="row g-3 mb-3">
+    <div class="col-lg-6">
+      <div class="card h-100"><div class="card-body">
+        <h3 class="card-title">Chiffre clé</h3>
+        <p class="card-subtitle mb-3">Gabarit : <code>components/stat.html</code>. Avec ou sans précision.</p>
+        <div class="d-flex gap-5">
+          {% include "components/stat.html" with label="Équipes" value=24 detail="inscrites" %}
+          {% include "components/stat.html" with label="Buts marqués" value=137 %}
+        </div>
+      </div></div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card h-100"><div class="card-body">
+        <h3 class="card-title">Résultat d'un match</h3>
+        <p class="card-subtitle mb-3">Gabarit : <code>components/score.html</code>. L'équipe gagnante en gras.</p>
+        {% include "components/score.html" with match=match_exemple %}
+      </div></div>
+    </div>
+  </div>
+
   <div class="card mb-3"><div class="card-body">
     <h3 class="card-title">En-tête et pied de page du site</h3>
     <p class="card-subtitle mb-0">Visibles sur chaque page. En-tête : <code>base.html</code>, <code>frontend/js/header.js</code> ; fixé en haut, liens centrés dans une pastille, fond flouté et ombre dès que la page défile, opaque si le système demande moins de transparence ou plus de contraste. Pied de page : <code>components/site_footer.html</code>, mise en page inspirée du bloc footer-2 de hexui.</p>
