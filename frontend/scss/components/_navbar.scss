@@ -107,3 +107,15 @@ html {
     padding-inline: 1.25rem;
   }
 }
+
+// Lien vers la recherche : une loupe, de la même hauteur que les liens texte.
+.app-nav__link--icone {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding-inline: .75rem;
+
+  @include media-breakpoint-up(sm) {
+    padding-inline: .875rem;
+  }
+}

@@ -50,6 +50,10 @@ class RechercheTests(IndexTestCase):
         self.assertEqual(self.noms(resultats), ["Carros FC"])
         self.assertEqual(resultats[0:1][0].nom_surligne, "<mark>Carros</mark> <mark>FC</mark>")
 
+    def test_une_faute_dans_le_dernier_mot_est_toleree(self):
+        self.assertEqual(self.noms(rechercher_equipes("carors")), ["Carros FC"])
+        self.assertEqual(self.noms(rechercher_joueurs("mbape")), ["Kylian Mbappé"])
+
     def test_la_ville_compte(self):
         self.assertEqual(self.noms(rechercher_equipes("vence")), ["L'<Étoile> & Co"])
 

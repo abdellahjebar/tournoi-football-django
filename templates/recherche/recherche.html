@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}{% if query %}{{ query }} · {% endif %}Recherche · Tournoi Football{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Recherche" lead="Les équipes et les joueurs du tournoi, par nom, poste, ville ou équipe. Les accents ne comptent pas, et une faute de frappe est tolérée." %}
+
+<section class="card" aria-label="Recherche d'équipes et de joueurs">
+  <div class="card-body">
+    {% comment %}
+    Recherche pendant la frappe (htmx, ADR 0006) : seule la zone des résultats est remplacée, le champ garde le focus.
+    Les filtres (type, poste) sont des champs cachés de la zone, rattachés au formulaire par form="recherche-formulaire" :
+    ils suivent les mises à jour de la zone. Sans JavaScript, c'est un formulaire GET ordinaire.
+    {% endcomment %}
+    <form id="recherche-formulaire" class="search-field mb-3" role="search" method="get" action="{% url 'recherche:recherche' %}"
+          hx-get="{% url 'recherche:recherche' %}" hx-trigger="input changed delay:300ms from:#recherche-q, search from:#recherche-q, submit"
+          hx-target="#resultats" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#resultats">
+      <label class="visually-hidden" for="recherche-q">Rechercher une équipe ou un joueur</label>
+      <div class="search-field__control">
+        {% include "components/icon.html" with name="search" class="search-field__icon" %}
+        <input class="form-control" type="search" id="recherche-q" name="q" value="{{ query }}" maxlength="100"
+               placeholder="Nom, poste, ville ou équipe" autocomplete="off" autofocus data-recherche-champ>
+      </div>
+      <button class="btn btn-secondary" type="submit">Rechercher</button>
+    </form>
+
+    {% include "recherche/_resultats.html" %}
+  </div>
+</section>
+{% endblock %}
