@@ -23,7 +23,7 @@
     {% include "components/stat.html" with label="Équipes" value=nb_equipes detail="inscrites" %}
   </div></div></div>
   <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
-    {% include "components/stat.html" with label="Joueurs" value=nb_joueurs detail="dans les effectifs" %}
+    {% include "components/stat.html" with label="Joueurs" value=nb_joueurs detail="inscrits, avec ou sans équipe" %}
   </div></div></div>
   <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
     {% with detail=matchs.a_jouer|stringformat:"s"|add:" à jouer" %}
