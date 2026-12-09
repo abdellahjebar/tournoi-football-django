@@ -31,6 +31,11 @@ updates:
       # 1.28 drops Django 4.2 (ADR 0006)
       - dependency-name: django-htmx
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # From 9.4, django-elasticsearch-dsl 9.0 indexes empty documents (ADR 0007)
+      - dependency-name: elasticsearch
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: django-elasticsearch-dsl
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: /
@@ -51,6 +56,17 @@ updates:
     groups:
       images:
         patterns: ["*"]
+    # Versions set by docs/adr/0001-choix-des-versions.md and ADR 0007: patches only for Python
+    # (Django 4.2 stops at 3.12), no new major for PostgreSQL (its data needs a migration), Node and Elasticsearch.
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+      - dependency-name: elasticsearch/elasticsearch
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker-compose
     directory: /
@@ -61,3 +77,14 @@ updates:
     groups:
       compose-images:
         patterns: ["*"]
+    # Versions set by docs/adr/0001-choix-des-versions.md and ADR 0007: patches only for Python
+    # (Django 4.2 stops at 3.12), no new major for PostgreSQL (its data needs a migration), Node and Elasticsearch.
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+      - dependency-name: elasticsearch/elasticsearch
+        update-types: ["version-update:semver-major"]
