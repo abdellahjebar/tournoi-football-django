@@ -30,8 +30,10 @@ INSTALLED_APPS = [
     "django_filters",
     "drf_spectacular",
     "django_htmx",
+    "django_elasticsearch_dsl",
     "apps.core",
     "apps.tournoi",
+    "apps.recherche",
 ]
 
 MIDDLEWARE = [
@@ -96,6 +98,14 @@ STORAGES = {
 # Django messages use Bootstrap alert names ("error" becomes "alert-danger").
 MESSAGE_TAGS = {message_constants.ERROR: "danger"}
 
+# Search (ADR 0007). Optional: without ELASTICSEARCH_URL the search is disabled and nothing is indexed.
+# The index follows the database after each committed transaction (apps/recherche/signals.py).
+ELASTICSEARCH_URL = env("ELASTICSEARCH_URL", default="")
+ELASTICSEARCH_INDEX_PREFIX = env("ELASTICSEARCH_INDEX_PREFIX", default="tournoi")
+ELASTICSEARCH_DSL = {"default": {"hosts": ELASTICSEARCH_URL or "http://localhost:9200", "request_timeout": 5}}
+ELASTICSEARCH_DSL_AUTOSYNC = bool(ELASTICSEARCH_URL)
+ELASTICSEARCH_DSL_SIGNAL_PROCESSOR = "apps.recherche.signals.OnCommitSignalProcessor"
+
 # Component catalogue (/catalogue/): a development tool, never exposed in production.
 UI_CATALOGUE = False
 
@@ -129,4 +139,6 @@ LOGGING = {
         "console": {"class": "logging.StreamHandler", "formatter": "standard"},
     },
     "root": {"handlers": ["console"], "level": env("DJANGO_LOG_LEVEL", default="INFO")},
+    # The Elasticsearch client logs every request at INFO: keep only its warnings and errors.
+    "loggers": {"elastic_transport": {"level": "WARNING"}},
 }
