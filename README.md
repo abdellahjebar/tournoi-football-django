@@ -13,10 +13,10 @@ Application web de gestion d'un tournoi de football : équipes, joueurs, matchs 
 - PostgreSQL 17
 - Bootstrap 5.3 au style HeroUI, accent bleu Scanlitt, mode clair, contrastes WCAG AA vérifiés à la compilation (Sass, Node 20 ou plus)
 - htmx : recherche, filtres, pagination et changement d'équipe sans recharger la page, tout en restant utilisable sans JavaScript
-- Elasticsearch pour la recherche avancée
+- Elasticsearch 9 pour la recherche d'équipes et de joueurs, facultatif : sans lui, l'application fonctionne normalement
 - Docker et Docker Compose
 
-Les choix de versions sont justifiés dans [l'ADR 0001](docs/adr/0001-choix-des-versions.md), l'organisation de l'interface dans [l'ADR 0002](docs/adr/0002-style-heroui-accent-scanlitt-accessibilite.md), l'emplacement des règles métier dans [l'ADR 0003](docs/adr/0003-regles-metier-dans-les-modeles.md), le calcul du classement dans [l'ADR 0004](docs/adr/0004-classement-calcule-a-la-lecture.md), le choix du mode clair seul dans [l'ADR 0005](docs/adr/0005-mode-clair-uniquement.md), les mises à jour sans rechargement dans [l'ADR 0006](docs/adr/0006-mises-a-jour-sans-rechargement-htmx.md).
+Les choix de versions sont justifiés dans [l'ADR 0001](docs/adr/0001-choix-des-versions.md), l'organisation de l'interface dans [l'ADR 0002](docs/adr/0002-style-heroui-accent-scanlitt-accessibilite.md), l'emplacement des règles métier dans [l'ADR 0003](docs/adr/0003-regles-metier-dans-les-modeles.md), le calcul du classement dans [l'ADR 0004](docs/adr/0004-classement-calcule-a-la-lecture.md), le choix du mode clair seul dans [l'ADR 0005](docs/adr/0005-mode-clair-uniquement.md), les mises à jour sans rechargement dans [l'ADR 0006](docs/adr/0006-mises-a-jour-sans-rechargement-htmx.md), la recherche avec Elasticsearch dans [l'ADR 0007](docs/adr/0007-recherche-elasticsearch-index-facultatif.md).
 
 ## Lancer le projet avec Docker
 
@@ -27,7 +27,7 @@ cp .env.example .env               # puis renseigner DJANGO_SECRET_KEY
 docker compose up --build
 ```
 
-L'application répond sur http://localhost:8000/. Compose démarre PostgreSQL 17, applique les migrations, puis lance l'application avec les réglages de production (gunicorn, whitenoise, utilisateur non privilégié). Les données sont conservées dans un volume : `docker compose down -v` les efface.
+L'application répond sur http://localhost:8000/. Compose démarre PostgreSQL 17 et Elasticsearch 9, applique les migrations, reconstruit l'index de recherche, puis lance l'application avec les réglages de production (gunicorn, whitenoise, utilisateur non privilégié). Les données sont conservées dans des volumes : `docker compose down -v` les efface. Elasticsearch demande environ 1 Go de mémoire en plus.
 
 Pour développer dans les conteneurs (code monté, rechargement automatique, page catalogue) :
 
@@ -55,6 +55,13 @@ python manage.py migrate
 python manage.py runserver
 ```
 
+Pour la recherche avec Elasticsearch (facultatif), on lance un serveur 9.x, on renseigne `ELASTICSEARCH_URL` dans `.env`, puis on construit l'index :
+
+```bash
+docker run -d --name elasticsearch -p 9200:9200 -e discovery.type=single-node   -e xpack.security.enabled=false -e ES_JAVA_OPTS="-Xms512m -Xmx512m"   docker.elastic.co/elasticsearch/elasticsearch:9.6.0
+python manage.py search_index --rebuild    # à relancer si l'index a pris du retard sur la base
+```
+
 | Adresse | Contenu |
 |---|---|
 | http://localhost:8000/ | Accueil : chiffres clés, avancement des matchs, podium et cinq derniers résultats |
@@ -69,8 +76,10 @@ python manage.py runserver
 | http://localhost:8000/api/joueurs/ | Joueurs : mêmes opérations ; `?equipe=`, `?poste=`, `?sans_equipe=true`, `?search=`, `?ordering=` |
 | http://localhost:8000/api/matchs/ | Matchs : mêmes opérations ; `?equipe=` (domicile ou extérieur), `?joue=true\|false`, `?search=`, `?ordering=date` |
 | http://localhost:8000/api/matchs/generer/ | `POST` : ajoute les matchs manquants pour que chaque équipe rencontre chaque autre une fois |
+| http://localhost:8000/api/recherche/equipes/?q= | Recherche d'équipes avec Elasticsearch : nom ou ville, début de mot, sans accents, une faute de frappe tolérée ; 503 si Elasticsearch est indisponible |
+| http://localhost:8000/api/recherche/joueurs/?q=&poste= | Recherche de joueurs : nom, poste ou nom de l'équipe, et filtre sur un poste |
 | http://localhost:8000/api/schema/ | Schéma OpenAPI |
-| http://localhost:8000/health/ | État de l'application et de la base de données |
+| http://localhost:8000/health/ | État de l'application, de la base de données et d'Elasticsearch |
 | http://localhost:8000/admin/ | Administration Django |
 | http://localhost:8000/catalogue/ | Catalogue des composants (développement uniquement) |
 
@@ -79,6 +88,11 @@ python manage.py runserver
 ```bash
 DJANGO_SETTINGS_MODULE=config.settings.test coverage run manage.py test
 coverage report                    # échoue sous 90 % de couverture
+```
+
+Les tests de la recherche utilisent un vrai Elasticsearch, dans des index préfixés `test-tournoi` : ils sont ignorés quand `ELASTICSEARCH_URL` n'est pas défini.
+
+```bash
 
 ruff check . && ruff format --check .
 pre-commit install                 # contrôles automatiques à chaque commit
@@ -105,6 +119,7 @@ Les points que l'énoncé laisse ouverts, et le choix retenu :
 config/          réglages (base, dev, test, prod), routes, WSGI/ASGI
 apps/core/       accueil, santé, format d'erreur commun de l'API, validation des serializers par le modèle
 apps/tournoi/    domaine du tournoi : équipes, joueurs, matchs et classement (modèles, API, pages, administration)
+apps/recherche/  recherche avec Elasticsearch : documents indexés, synchronisation après validation, service et API
 frontend/        tokens de couleur (DTCG), paires de contraste, icônes, thème et composants (SCSS), JavaScript des notifications, scripts de compilation
 templates/       gabarits HTML ; templates/components/ pour les composants
 requirements/    dépendances déclarées (.in), compilées dans requirements*.txt
@@ -135,3 +150,4 @@ Voir [CONTRIBUTING.md](CONTRIBUTING.md). Pour signaler une faille de sécurité,
 - [hexui](https://hexui.sh/) : mise en page du pied de page (bloc footer-2), licence MIT, © 2026 Rion
 - [Lucide](https://lucide.dev/) : icônes, licence ISC
 - [htmx](https://htmx.org/) : licence 0BSD
+- [Elasticsearch](https://www.elastic.co/elasticsearch) : image Docker sous Elastic License 2.0, seulement référencée par Compose et la CI
