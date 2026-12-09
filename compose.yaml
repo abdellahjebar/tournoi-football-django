@@ -16,7 +16,7 @@ x-app-environment: &app-environment
 
 services:
   db:
-    image: postgres:17.9-trixie
+    image: postgres:17.12-trixie
     environment:
       POSTGRES_DB: tech_test
       POSTGRES_USER: candidat
