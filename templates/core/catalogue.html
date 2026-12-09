@@ -254,13 +254,15 @@
 
   <div class="card mb-3"><div class="card-body">
     <h3 class="card-title">Confirmation d'une action destructive</h3>
-    <p class="card-subtitle mb-3">Gabarit : <code>components/confirm_dialog.html</code>, script <code>frontend/js/confirm-dialog.js</code>. Le focus va sur « Annuler » ; sans adresse d'action, le dialogue explique seulement.</p>
+    <p class="card-subtitle mb-3">Gabarit : <code>components/confirm_dialog.html</code>, script <code>frontend/js/confirm-dialog.js</code>. Le focus va sur « Annuler » ; sans adresse d'action, le dialogue explique seulement. Avec <code>partage=True</code>, un seul dialogue sert toute une liste : le lien qui l'ouvre donne son texte et son action (<code>data-confirm-*</code>), comme le menu « ⋯ » des joueurs.</p>
     <div class="d-flex flex-wrap gap-2">
       <a class="btn btn-soft-danger" href="#" data-bs-toggle="modal" data-bs-target="#exemple-confirmation">{% include "components/icon.html" with name="trash-2" %}Supprimer</a>
       <a class="btn btn-secondary" href="#" data-bs-toggle="modal" data-bs-target="#exemple-explication">Suppression impossible</a>
+      <a class="btn btn-secondary" href="#" data-bs-toggle="modal" data-bs-target="#exemple-partage" data-confirm-titre="Supprimer Léo Barral ?" data-confirm-texte="OGC Nice n'aura plus de capitaine. Cette action est définitive." data-confirm-action="#">Dialogue partagé</a>
     </div>
     {% include "components/confirm_dialog.html" with id="exemple-confirmation" title="Supprimer OGC Nice ?" text="Ses 8 joueurs resteront inscrits, sans équipe. Cette action est définitive." action_url="#" action_label="Supprimer" %}
     {% include "components/confirm_dialog.html" with id="exemple-explication" title="Suppression impossible" text="OGC Nice a 24 matchs : une équipe qui a des matchs ne peut pas être supprimée." %}
+    {% include "components/confirm_dialog.html" with id="exemple-partage" partage=True %}
   </div></div>
 
   <div class="card"><div class="card-body">

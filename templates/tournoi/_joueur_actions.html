@@ -1,0 +1,21 @@
+{% comment %}
+Menu « ⋯ » d'une ligne de la liste des joueurs (Dropdown de HeroUI) : modifier ou supprimer le joueur.
+Ce sont des liens vers des pages, qui servent sans JavaScript ; avec JavaScript, « Supprimer » ouvre le dialogue
+partagé de la page (components/confirm_dialog.html, id « confirmation ») avec le texte de cette ligne.
+Un buteur ne peut pas être supprimé : le dialogue l'explique, sans bouton d'action.
+Contexte : joueur (avec suppression, calculée par la vue), request.
+{% endcomment %}
+{% with retour=request.GET.urlencode %}
+<div class="dropdown">
+  <button type="button" class="btn btn-ghost btn-sm" data-bs-toggle="dropdown" data-bs-config='{"popperConfig":{"strategy":"fixed"}}' aria-expanded="false">
+    {% include "components/icon.html" with name="ellipsis" %}<span class="visually-hidden">Actions pour {{ joueur.nom }}</span>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><a class="dropdown-item" hx-boost="false" href="{% url 'tournoi:joueur-modifier' joueur.pk %}{% if retour %}?retour={{ retour|urlencode }}{% endif %}"><span class="d-inline-flex align-items-center gap-2">{% include "components/icon.html" with name="pencil" %}Modifier</span></a></li>
+    <li><a class="dropdown-item text-danger" hx-boost="false" href="{% url 'tournoi:joueur-supprimer' joueur.pk %}{% if retour %}?retour={{ retour|urlencode }}{% endif %}"
+      data-bs-toggle="modal" data-bs-target="#confirmation"
+      data-confirm-titre="{{ joueur.suppression.titre }}" data-confirm-texte="{{ joueur.suppression.texte }}"
+      data-confirm-action="{% if joueur.suppression.possible %}{% url 'tournoi:joueur-supprimer' joueur.pk %}{% endif %}" data-confirm-retour="{{ retour }}"><span class="d-inline-flex align-items-center gap-2">{% include "components/icon.html" with name="trash-2" %}Supprimer</span></a></li>
+  </ul>
+</div>
+{% endwith %}
