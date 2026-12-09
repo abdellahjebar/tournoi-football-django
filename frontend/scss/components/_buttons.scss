@@ -4,6 +4,7 @@
 //   .btn-outline-secondary  « contour » : surface avec une ombre fine
 //   .btn-soft-primary       « doux » : accent en fond clair
 //   .btn-ghost              « discret » : sans fond tant qu'on ne le survole pas
+//   .btn-soft-danger        « doux » rouge : ouvre la confirmation d'une action destructive
 
 .btn {
   display: inline-flex;
@@ -45,6 +46,15 @@
   --#{$prefix}btn-hover-bg: var(--app-accent-soft-hover);
   --#{$prefix}btn-active-color: var(--app-accent-soft-text);
   --#{$prefix}btn-active-bg: var(--app-accent-soft-hover);
+}
+
+.btn-soft-danger {
+  --#{$prefix}btn-color: var(--#{$prefix}danger-text-emphasis);
+  --#{$prefix}btn-bg: var(--#{$prefix}danger-bg-subtle);
+  --#{$prefix}btn-hover-color: var(--#{$prefix}danger-text-emphasis);
+  --#{$prefix}btn-hover-bg: var(--app-danger-soft-hover);
+  --#{$prefix}btn-active-color: var(--#{$prefix}danger-text-emphasis);
+  --#{$prefix}btn-active-bg: var(--app-danger-soft-hover);
 }
 
 .btn-ghost {

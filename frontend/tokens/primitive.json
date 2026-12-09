@@ -446,6 +446,17 @@
           "hex": "#fde7e9"
         }
       },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9843,
+            0.8353,
+            0.8471
+          ],
+          "hex": "#fbd5d8"
+        }
+      },
       "400": {
         "$value": {
           "colorSpace": "srgb",

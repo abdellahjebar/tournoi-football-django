@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Supprimer {{ joueur.nom }} · Tournoi Football{% endblock %}
+
+{% block content %}
+{% comment %}
+Confirmation de la suppression sans JavaScript. Avec JavaScript, « Supprimer » dans le menu « ⋯ » de la liste
+ouvre le même choix dans le dialogue partagé de la page (components/confirm_dialog.html).
+{% endcomment %}
+{% include "components/page_header.html" with title=suppression.titre lead=suppression.texte %}
+{% if suppression.possible %}
+<form method="post" class="d-flex gap-2">
+  {% csrf_token %}
+  <input type="hidden" name="retour" value="{{ retour }}">
+  <a class="btn btn-secondary" href="{{ retour_url }}">Annuler</a>
+  <button type="submit" class="btn btn-danger">Supprimer</button>
+</form>
+{% else %}
+<a class="btn btn-secondary" href="{{ retour_url }}">Retour à la liste</a>
+{% endif %}
+{% endblock %}

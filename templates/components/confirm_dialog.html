@@ -1,0 +1,39 @@
+{% comment %}
+Composant : confirmation d'une action destructive (AlertDialog de HeroUI), sur le modal de Bootstrap.
+Styles : frontend/scss/components/_confirm-dialog.scss ; script : frontend/js/confirm-dialog.js
+Paramètres :
+  id            identifiant du dialogue (obligatoire)
+  title         question posée (obligatoire, sauf partage)
+  text          conséquence de l'action (obligatoire, sauf partage)
+  action_url    adresse du formulaire POST de l'action (facultatif : sans elle, le dialogue explique seulement)
+  action_label  libellé du bouton de l'action (avec action_url)
+  partage       un seul dialogue pour toutes les lignes d'une liste (facultatif) : le lien qui l'ouvre donne
+                data-confirm-titre, data-confirm-texte, data-confirm-action (vide : explication seule),
+                data-confirm-bouton et data-confirm-retour (filtres de la liste) ; le script les recopie à l'ouverture.
+Ouverture : un lien vers une page de confirmation, qui sert sans JavaScript, avec
+  data-bs-toggle="modal" data-bs-target="#id" ; Bootstrap ouvre alors le dialogue à la place.
+Exemple :
+  {% include "components/confirm_dialog.html" with id="supprimer-equipe" title="Supprimer OGC Nice ?" text="Ses joueurs deviendront sans équipe." action_url=url action_label="Supprimer" %}
+{% endcomment %}
+<div class="modal fade confirm-dialog" id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-titre" aria-describedby="{{ id }}-texte" aria-hidden="true" data-confirm-dialog>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body">
+        <span class="confirm-dialog__icon">{% include "components/icon.html" with name="triangle-alert" %}</span>
+        <h2 class="confirm-dialog__title" id="{{ id }}-titre" data-confirm-titre>{{ title }}</h2>
+        <p class="confirm-dialog__text" id="{{ id }}-texte" data-confirm-texte>{{ text }}</p>
+      </div>
+      {% if partage or action_url %}
+      <form class="modal-footer" method="post" action="{{ action_url }}" data-confirm-form>
+        {% csrf_token %}
+        {% if partage %}<input type="hidden" name="retour" value="" data-confirm-retour>{% endif %}
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-danger" data-confirm-bouton>{{ action_label|default:"Supprimer" }}</button>
+      </form>
+      {% endif %}
+      {% if partage or not action_url %}
+      <div class="modal-footer"{% if partage %} hidden{% endif %} data-confirm-fermer><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button></div>
+      {% endif %}
+    </div>
+  </div>
+</div>

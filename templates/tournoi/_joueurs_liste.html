@@ -2,7 +2,8 @@
 Liste des joueurs : titre, nombre, recherche, filtre par poste, tableau et pagination.
 Incluse par la page ; rendue seule quand htmx la demande (SearchPaginateMixin, ADR 0006).
 hx-boost : la recherche, les filtres, les pages et le menu « Changer d'équipe » ne remplacent que cette zone ;
-sans JavaScript, ce sont des liens et des formulaires ordinaires.
+sans JavaScript, ce sont des liens et des formulaires ordinaires. Le menu « ⋯ » d'une ligne mène aux pages
+de modification et de suppression (_joueur_actions.html).
 {% endcomment %}
 <div class="card-body" id="liste" tabindex="-1" hx-boost="true" hx-target="#liste" hx-swap="outerHTML" hx-indicator="#liste" data-zone-maj>
   <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
@@ -16,7 +17,7 @@ sans JavaScript, ce sont des liens et des formulaires ordinaires.
   <div class="table-responsive">
     <table class="table table-hover align-middle mb-3">
       <caption class="visually-hidden">Joueurs, triés par nom</caption>
-      <thead><tr><th scope="col">Joueur</th><th scope="col">Poste</th><th scope="col">Équipe</th></tr></thead>
+      <thead><tr><th scope="col">Joueur</th><th scope="col">Poste</th><th scope="col">Équipe</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
       <tbody>
         {% for joueur in page_obj %}
         <tr id="joueur-{{ joueur.pk }}">
@@ -28,6 +29,7 @@ sans JavaScript, ce sont des liens et des formulaires ordinaires.
               {% include "tournoi/_equipe_menu.html" %}
             </div>
           </td>
+          <td class="text-end">{% include "tournoi/_joueur_actions.html" %}</td>
         </tr>
         {% endfor %}
       </tbody>
