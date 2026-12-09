@@ -11,6 +11,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 from django.views.generic import TemplateView
 
+from apps.recherche.services import etat_recherche
+
 from .forms import CatalogueForm
 from .querystring import segmented_options
 
@@ -55,7 +57,8 @@ def health(request: HttpRequest) -> JsonResponse:
     """Liveness and readiness probe used by Docker and monitoring.
 
     Returns 200 when the database answers, 503 otherwise, so an orchestrator can stop
-    routing traffic to an instance that cannot serve requests.
+    routing traffic to an instance that cannot serve requests. Elasticsearch is reported
+    but never fails the check: the application works without it (ADR 0007).
     """
     try:
         with connection.cursor() as cursor:
@@ -63,4 +66,4 @@ def health(request: HttpRequest) -> JsonResponse:
     except DatabaseError:
         logger.exception("Health check failed: database unreachable")
         return JsonResponse({"status": "error", "database": "unreachable"}, status=503)
-    return JsonResponse({"status": "ok", "database": "ok"})
+    return JsonResponse({"status": "ok", "database": "ok", "search": etat_recherche()})

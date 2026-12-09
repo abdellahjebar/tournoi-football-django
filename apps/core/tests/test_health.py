@@ -1,10 +1,11 @@
 from unittest import mock
 
 from django.db import OperationalError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 
+@override_settings(ELASTICSEARCH_URL="")
 class HealthCheckTests(TestCase):
     url = reverse("core:health")
 
@@ -12,7 +13,14 @@ class HealthCheckTests(TestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"status": "ok", "database": "ok"})
+        self.assertEqual(response.json(), {"status": "ok", "database": "ok", "search": "disabled"})
+
+    def test_reports_search_without_failing_on_it(self):
+        with mock.patch("apps.core.views.etat_recherche", return_value="unreachable"):
+            response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["search"], "unreachable")
 
     def test_returns_503_when_database_is_unreachable(self):
         with (
