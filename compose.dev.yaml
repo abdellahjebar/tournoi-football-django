@@ -2,7 +2,7 @@
 # Usage: docker compose -f compose.yaml -f compose.dev.yaml up --build
 services:
   assets:
-    image: node:24.23.0-slim
+    image: node:26.14.0-slim
     working_dir: /app
     command: ["sh", "-c", "npm ci --ignore-scripts && npm run watch"]
     volumes:
