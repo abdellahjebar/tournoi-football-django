@@ -343,12 +343,23 @@ class ConfirmDialogTests(SimpleTestCase):
 
         self.assertIn('aria-labelledby="d-titre"', html)
         self.assertIn('aria-describedby="d-texte"', html)
-        self.assertIn('<form class="modal-footer" method="post" action="/equipes/1/supprimer/">', html)
+        self.assertIn(
+            '<form class="modal-footer" method="post" action="/equipes/1/supprimer/" data-confirm-form>', html
+        )
         self.assertIn('data-bs-dismiss="modal">Annuler</button>', html)
-        self.assertIn('class="btn btn-danger">Supprimer</button>', html)
+        self.assertIn('class="btn btn-danger" data-confirm-bouton>Supprimer</button>', html)
+        self.assertNotIn("data-confirm-retour", html)
+        self.assertNotIn("data-confirm-fermer", html)
 
     def test_sans_action_explique_seulement(self):
         html = self.rendre()
 
         self.assertNotIn("<form", html)
         self.assertIn('data-bs-dismiss="modal">Fermer</button>', html)
+
+    def test_partage_les_deux_pieds_le_script_choisit(self):
+        html = render_to_string("components/confirm_dialog.html", {"id": "confirmation", "partage": True})
+
+        self.assertIn('<form class="modal-footer" method="post" action="" data-confirm-form>', html)
+        self.assertIn('<input type="hidden" name="retour" value="" data-confirm-retour>', html)
+        self.assertIn('<div class="modal-footer" hidden data-confirm-fermer>', html)

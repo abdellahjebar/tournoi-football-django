@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Modifier {{ form.initial.nom }} · Tournoi Football{% endblock %}
+
+{% block content %}
+{% comment %}
+Modification d'un joueur, ouverte depuis le menu « ⋯ » de la liste ; on revient ensuite à la même page de la liste.
+{% endcomment %}
+<nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ retour_url }}">Joueurs</a></li><li class="breadcrumb-item active" aria-current="page">{{ form.initial.nom }}</li></ol></nav>
+{% include "components/page_header.html" with title="Modifier le joueur" lead="Une équipe compte au plus 11 joueurs. Un capitaine qui change d'équipe perd son brassard." %}
+
+<div class="row">
+  <div class="col-lg-6">
+    <section class="card" aria-labelledby="titre-modifier">
+      <div class="card-body">
+        <h2 id="titre-modifier" class="card-title mb-3">{{ form.initial.nom }}</h2>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="retour" value="{{ retour }}">
+          {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+          {% include "components/form_field.html" with field=form.nom %}
+          {% include "components/form_field.html" with field=form.poste %}
+          {% include "components/form_field.html" with field=form.equipe %}
+          <div class="d-flex gap-2">
+            <a class="btn btn-secondary" href="{{ retour_url }}">Annuler</a>
+            <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

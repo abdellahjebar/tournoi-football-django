@@ -29,4 +29,7 @@
     </section>
   </div>
 </div>
+
+{% comment %}Un seul dialogue pour toutes les lignes, hors de la zone que htmx remplace.{% endcomment %}
+{% include "components/confirm_dialog.html" with id="confirmation" partage=True %}
 {% endblock %}
