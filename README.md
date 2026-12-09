@@ -2,10 +2,11 @@
 
 [![CI](https://github.com/abdellahjebar/tournoi-football-django/actions/workflows/ci.yml/badge.svg)](https://github.com/abdellahjebar/tournoi-football-django/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/abdellahjebar/tournoi-football-django/actions/workflows/codeql.yml/badge.svg)](https://github.com/abdellahjebar/tournoi-football-django/actions/workflows/codeql.yml)
+[![Version](https://img.shields.io/github/v/release/abdellahjebar/tournoi-football-django?label=version)](https://github.com/abdellahjebar/tournoi-football-django/releases)
 
-Application web de gestion d'un tournoi de football : équipes, joueurs, matchs et classement. Elle propose une interface Bootstrap et une API REST.
+Application web de gestion d'un tournoi de football : équipes, joueurs, matchs et classement. Elle propose une interface Bootstrap et une API REST, une recherche Elasticsearch et un tournoi de démonstration prêt à charger.
 
-> Projet en cours de construction. Ce README est complété à chaque jalon.
+Les changements de chaque version sont dans le [CHANGELOG](CHANGELOG.md).
 
 ## Stack
 
@@ -26,6 +27,8 @@ Prérequis : Docker et Docker Compose.
 cp .env.example .env               # puis renseigner DJANGO_SECRET_KEY
 docker compose up --build
 ```
+
+Le fichier Compose s'appelle `compose.yaml`, le nom recommandé par la spécification Compose ; il tient lieu du `docker-compose.yml` de l'énoncé, et `docker compose` le trouve sans option.
 
 L'application répond sur http://localhost:8000/. Compose démarre PostgreSQL 17 et Elasticsearch 9, applique les migrations, reconstruit l'index de recherche, puis lance l'application avec les réglages de production (gunicorn, whitenoise, utilisateur non privilégié). Les données sont conservées dans des volumes : `docker compose down -v` les efface. Elasticsearch demande environ 1 Go de mémoire en plus.
 
