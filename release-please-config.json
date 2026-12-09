@@ -6,7 +6,6 @@
   "packages": {
     ".": {
       "package-name": "tournoi-football-django",
-      "release-as": "1.0.0",
       "changelog-sections": [
         { "type": "feat", "section": "Fonctionnalités" },
         { "type": "fix", "section": "Corrections" },
