@@ -1,17 +1,21 @@
+from typing import Any
+
 from django.contrib import messages
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import ValidationError
-from django.db.models import Count, F, Q, QuerySet, Sum
+from django.db.models import Count, F, ProtectedError, Q, QuerySet, Sum
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views import View
-from django.views.generic import CreateView, TemplateView
+from django.views.generic import CreateView, DeleteView, TemplateView, UpdateView
 
+from apps.core.exceptions import protected_message
 from apps.core.mixins import SearchPaginateMixin
 from apps.core.querystring import list_return_url, segmented_options
+from apps.core.templatetags.ui import signe
 
-from .forms import EquipeForm, JoueurEquipeForm, JoueurForm, MatchForm, MatchScoreForm
+from .forms import CapitaineForm, EquipeForm, JoueurEquipeForm, JoueurForm, MatchForm, MatchScoreForm
 from .models import Equipe, Joueur, Match, Poste
 
 
@@ -36,6 +40,131 @@ class EquipeListCreateView(SearchPaginateMixin, SuccessMessageMixin, CreateView)
         context = super().get_context_data(**kwargs)
         context["max_joueurs"] = Equipe.MAX_JOUEURS
         return context
+
+
+class EquipeDetailView(SuccessMessageMixin, UpdateView):
+    """A team: its standing, squad and captain, its matches, and the form to edit its name and city."""
+
+    model = Equipe
+    form_class = EquipeForm
+    template_name = "tournoi/equipe.html"
+    context_object_name = "equipe"
+    success_message = "Équipe « %(nom)s » modifiée."
+
+    def get_success_url(self) -> str:
+        return reverse("tournoi:equipe", args=[self.object.pk])
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        # The standing is computed over all the teams (ADR 0004): the rank needs them all.
+        equipe = self.object
+        stats = next(e for e in Equipe.objects.classement() if e.pk == equipe.pk)
+        joueurs = list(equipe.joueurs.all())
+        context["stats"] = stats
+        context["joueurs"] = joueurs
+        context["capitaine_form"] = CapitaineForm(instance=Equipe.objects.get(pk=equipe.pk))
+        context["matchs"] = [
+            _match_vu_par(match, equipe)
+            for match in Match.objects.filter(Q(equipe_domicile=equipe) | Q(equipe_exterieur=equipe)).select_related(
+                "equipe_domicile", "equipe_exterieur"
+            )
+        ]
+        context["max_joueurs"] = Equipe.MAX_JOUEURS
+        context["bilan"] = {
+            "resultats": f"{stats.victoires}{TIRET}{stats.nuls}{TIRET}{stats.defaites}",
+            "joues": f"{stats.joues} match{pluriel(stats.joues)} joué{pluriel(stats.joues)}",
+            "buts": f"{stats.buts_marques}{TIRET}{stats.buts_recus}",
+            "difference": f"différence {signe(stats.difference)}",
+        }
+        context["suppression"] = _suppression(stats, len(joueurs), len(context["matchs"]))
+        return context
+
+
+def pluriel(nombre: int) -> str:
+    return "s" if nombre > 1 else ""
+
+
+def _suppression(equipe: Equipe, nb_joueurs: int, nb_matchs: int) -> dict[str, Any]:
+    """What the deletion dialog says: refused while the team has matches (PROTECT)."""
+    if nb_matchs:
+        return {
+            "possible": False,
+            "titre": "Suppression impossible",
+            "texte": f"{equipe.nom} a {nb_matchs} match{pluriel(nb_matchs)} : "
+            "une équipe qui a des matchs ne peut pas être supprimée.",
+        }
+    texte = "Cette action est définitive."
+    if nb_joueurs == 1:
+        texte = f"Son joueur restera inscrit, sans équipe. {texte}"
+    elif nb_joueurs:
+        texte = f"Ses {nb_joueurs} joueurs resteront inscrits, sans équipe. {texte}"
+    return {"possible": True, "titre": f"Supprimer {equipe.nom} ?", "texte": texte}
+
+
+TIRET = " \N{EN DASH} "
+RESULTATS = {1: ("Victoire", "V"), 0: ("Nul", "N"), -1: ("Défaite", "D")}
+
+
+def _match_vu_par(match: Match, equipe: Equipe) -> dict[str, Any]:
+    """A match from the team's side: opponent, venue, its goals first, and the result."""
+    domicile = match.equipe_domicile_id == equipe.pk
+    vu = {
+        "match": match,
+        "adversaire": match.equipe_exterieur if domicile else match.equipe_domicile,
+        "lieu": "Domicile" if domicile else "Extérieur",
+        "resultat": None,
+    }
+    if match.joue:
+        pour, contre = (
+            (match.buts_domicile, match.buts_exterieur) if domicile else (match.buts_exterieur, match.buts_domicile)
+        )
+        vu.update(pour=pour, contre=contre, resultat=RESULTATS[(pour > contre) - (pour < contre)])
+    return vu
+
+
+class EquipeCapitaineView(View):
+    """Names the captain from the team page, then goes back to it."""
+
+    http_method_names = ("post",)
+
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        equipe = get_object_or_404(Equipe, pk=pk)
+        form = CapitaineForm(request.POST, instance=equipe)
+        if form.is_valid():
+            form.save()
+            capitaine = form.cleaned_data["capitaine"]
+            texte = (
+                f"{capitaine.nom} est capitaine de {equipe.nom}."
+                if capitaine
+                else f"{equipe.nom} n'a plus de capitaine."
+            )
+            messages.success(request, texte)
+        else:
+            messages.error(request, " ".join(form.errors["capitaine"]))
+        return redirect("tournoi:equipe", pk=equipe.pk)
+
+
+class EquipeSuppressionView(DeleteView):
+    """Deletes a team after confirmation: a dialog on the team page, this page without JavaScript.
+
+    A team that has matches cannot be deleted (PROTECT): the team page says why.
+    Its players stay, without a team.
+    """
+
+    model = Equipe
+    template_name = "tournoi/equipe_supprimer.html"
+    context_object_name = "equipe"
+    success_url = reverse_lazy("tournoi:equipes")
+
+    def form_valid(self, form: Any) -> HttpResponse:
+        equipe = self.object
+        try:
+            equipe.delete()
+        except ProtectedError as erreur:
+            messages.error(self.request, protected_message(erreur))
+            return redirect("tournoi:equipe", pk=equipe.pk)
+        messages.success(self.request, f"Équipe « {equipe.nom} » supprimée.")
+        return redirect(self.success_url)
 
 
 class JoueurListCreateView(SearchPaginateMixin, SuccessMessageMixin, CreateView):

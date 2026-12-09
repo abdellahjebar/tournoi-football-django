@@ -35,7 +35,7 @@ ne remplacent que cette zone. Les noms surlignés (nom_surligne) sont échappés
       {% for resultat in page %}
       <li class="list-group-item">
         {% if section.cle == "equipes" %}
-        <a class="recherche-resultat" href="{% url 'tournoi:equipes' %}?q={{ resultat.nom|urlencode }}">
+        <a class="recherche-resultat" href="{% url 'tournoi:equipe' resultat.id %}" hx-boost="false">
           <span class="avatar" aria-hidden="true">{{ resultat.nom|initials }}</span>
           <span class="recherche-resultat__texte"><span class="recherche-resultat__nom">{{ resultat.nom_surligne }}</span><span class="recherche-resultat__meta">{{ resultat.ville }}</span></span>
         </a>

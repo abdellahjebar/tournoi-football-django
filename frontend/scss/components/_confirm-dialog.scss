@@ -1,0 +1,54 @@
+// Composant : confirmation d'une action destructive (AlertDialog de HeroUI). Gabarit : templates/components/confirm_dialog.html
+// Surface arrondie sans bordure, icône d'alerte sur fond doux, boutons alignés à droite.
+
+.confirm-dialog {
+  --#{$prefix}modal-width: 26rem;
+  --#{$prefix}modal-bg: var(--app-surface);
+  --#{$prefix}modal-border-width: 0;
+  --#{$prefix}modal-border-radius: 1.25rem;
+  --#{$prefix}modal-padding: 1.5rem;
+  --#{$prefix}modal-footer-gap: .5rem;
+  --#{$prefix}modal-footer-border-width: 0;
+  --#{$prefix}modal-box-shadow: 0 0 0 1px rgba(0, 0, 0, .04), 0 24px 48px -12px rgba(0, 0, 0, .24);
+
+  .modal-content {
+    box-shadow: var(--#{$prefix}modal-box-shadow);
+  }
+
+  .modal-body {
+    padding-bottom: .5rem;
+  }
+
+  .modal-footer {
+    padding-top: 1rem;
+  }
+}
+
+.confirm-dialog__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 1rem;
+  color: var(--#{$prefix}danger-text-emphasis);
+  background-color: var(--#{$prefix}danger-bg-subtle);
+  border-radius: 50rem;
+}
+
+.confirm-dialog__title {
+  margin-bottom: .5rem;
+  font-size: $h5-font-size;
+  font-weight: 600;
+}
+
+.confirm-dialog__text {
+  margin-bottom: 0;
+  color: var(--#{$prefix}secondary-color);
+}
+
+@media (prefers-contrast: more) {
+  .confirm-dialog .modal-content {
+    box-shadow: 0 0 0 1px var(--#{$prefix}border-color);
+  }
+}

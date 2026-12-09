@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block title %}{{ stats.nom }} · Équipes · Tournoi Football{% endblock %}
+
+{% block content %}
+{# stats vient de la base : le formulaire en erreur peut modifier l'objet édité, pas l'en-tête. #}
+<nav aria-label="Fil d'Ariane">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'tournoi:equipes' %}">Équipes</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ stats.nom }}</li>
+  </ol>
+</nav>
+
+<div class="page-header">
+  <div class="d-flex align-items-center gap-3">
+    <span class="avatar avatar--lg" aria-hidden="true">{{ stats.nom|initials }}</span>
+    <div>
+      <h1 class="page-header__title">{{ stats.nom }}</h1>
+      <p class="page-header__lead">{{ stats.ville }}</p>
+    </div>
+  </div>
+  {% url 'tournoi:equipe-supprimer' equipe.pk as supprimer_url %}
+  <a class="btn btn-soft-danger" href="{{ supprimer_url }}" data-bs-toggle="modal" data-bs-target="#supprimer-equipe">{% include "components/icon.html" with name="trash-2" %}Supprimer l'équipe</a>
+</div>
+
+<section class="row g-3 mb-3" aria-label="Bilan de l'équipe">
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">{% if stats.joues %}{% include "components/stat.html" with label="Rang" value=stats.rang detail="au classement" %}{% else %}{% include "components/stat.html" with label="Rang" value="–" detail="aucun match joué" %}{% endif %}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">{% include "components/stat.html" with label="Points" value=stats.points detail="3 par victoire, 1 par nul" %}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">{% include "components/stat.html" with label="Victoires – nuls – défaites" value=bilan.resultats detail=bilan.joues %}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">{% include "components/stat.html" with label="Buts marqués – reçus" value=bilan.buts detail=bilan.difference %}</div></div></div>
+</section>
+
+<div class="row g-3 align-items-start">
+  <div class="col-lg-8">
+    <section class="card mb-3" aria-labelledby="titre-effectif">
+      <div class="card-body">
+        <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+          <h2 id="titre-effectif" class="card-title mb-0">Effectif</h2>
+          {% with label="Effectif de "|add:stats.nom %}{% include "components/meter.html" with value=joueurs|length max=max_joueurs label=label %}{% endwith %}
+        </div>
+        {% if joueurs %}
+        <ul class="list-group list-group-flush mb-3">
+          {% for joueur in joueurs %}
+          <li class="list-group-item d-flex align-items-center gap-2">
+            <span class="avatar" aria-hidden="true">{{ joueur.nom|initials }}</span>
+            <span class="flex-grow-1">{{ joueur.nom }}{% if joueur.pk == equipe.capitaine_id %} {% include "components/chip.html" with label="Capitaine" variant="accent" %}{% endif %}</span>
+            {% include "components/chip.html" with label=joueur.get_poste_display %}
+          </li>
+          {% endfor %}
+        </ul>
+        <form class="d-flex flex-wrap align-items-end gap-2" method="post" action="{% url 'tournoi:equipe-capitaine' equipe.pk %}">
+          {% csrf_token %}
+          <div class="flex-grow-1">{% include "components/form_field.html" with field=capitaine_form.capitaine %}</div>
+          <button type="submit" class="btn btn-secondary mb-3">Enregistrer</button>
+        </form>
+        {% else %}
+        {% url 'tournoi:joueurs' as joueurs_url %}
+        {% include "components/empty_state.html" with icon="users" title="Aucun joueur dans cette équipe." text="Affectez des joueurs depuis la page Joueurs." action_url=joueurs_url action_label="Voir les joueurs" %}
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="titre-matchs">
+      <div class="card-body">
+        <h2 id="titre-matchs" class="card-title mb-3">Matchs</h2>
+        {% if matchs %}
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <caption class="visually-hidden">Matchs de {{ stats.nom }}, par date</caption>
+            <thead><tr><th scope="col">Date</th><th scope="col">Adversaire</th><th scope="col">Lieu</th><th scope="col" class="text-end">Score</th><th scope="col"><span class="visually-hidden">Résultat</span></th></tr></thead>
+            <tbody>
+              {% for vu in matchs %}
+              <tr>
+                <td class="text-nowrap">{% if vu.match.date %}{{ vu.match.date|date:"j F Y" }}{% else %}<span class="text-body-secondary">Non fixée</span>{% endif %}</td>
+                <td><a class="link-body-emphasis" href="{% url 'tournoi:equipe' vu.adversaire.pk %}">{{ vu.adversaire.nom }}</a></td>
+                <td>{{ vu.lieu }}</td>
+                <td class="text-end tabular text-nowrap">{% if vu.resultat %}{{ vu.pour }} – {{ vu.contre }}{% else %}<span class="text-body-secondary">À jouer</span>{% endif %}</td>
+                <td>{% if vu.resultat %}<span class="chip{% if vu.resultat.1 == 'V' %} chip--accent{% endif %}" title="{{ vu.resultat.0 }}"><span aria-hidden="true">{{ vu.resultat.1 }}</span><span class="visually-hidden">{{ vu.resultat.0 }}</span></span>{% endif %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        {% url 'tournoi:matchs' as matchs_url %}
+        {% include "components/empty_state.html" with icon="calendar" title="Aucun match pour cette équipe." text="Créez un match ou générez le calendrier." action_url=matchs_url action_label="Voir les matchs" %}
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-4">
+    <section class="card" aria-labelledby="titre-modifier">
+      <div class="card-body">
+        <h2 id="titre-modifier" class="card-title mb-3">Modifier l'équipe</h2>
+        <form method="post">
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+          {% include "components/form_field.html" with field=form.nom %}
+          {% include "components/form_field.html" with field=form.ville %}
+          <button type="submit" class="btn btn-primary w-100">Enregistrer les modifications</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+
+{% if suppression.possible %}
+{% include "components/confirm_dialog.html" with id="supprimer-equipe" title=suppression.titre text=suppression.texte action_url=supprimer_url action_label="Supprimer" %}
+{% else %}
+{% include "components/confirm_dialog.html" with id="supprimer-equipe" title=suppression.titre text=suppression.texte %}
+{% endif %}
+{% endblock %}

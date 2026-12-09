@@ -105,3 +105,17 @@ class MatchScoreForm(forms.ModelForm):
     class Meta:
         model = Match
         fields = ("buts_domicile", "buts_exterieur")
+
+
+class CapitaineForm(forms.ModelForm):
+    """The captain, chosen among the team's players (the model checks it again)."""
+
+    class Meta:
+        model = Equipe
+        fields = ("capitaine",)
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        champ = self.fields["capitaine"]
+        champ.queryset = self.instance.joueurs.all()
+        champ.empty_label = "Aucun capitaine"
