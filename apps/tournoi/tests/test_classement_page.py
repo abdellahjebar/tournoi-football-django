@@ -75,10 +75,10 @@ class ClassementPageTests(TestCase):
         self.jouer(self.nice, self.antibes, 0, 0)
         self.assertNotContains(self.client.get(self.url), "Aucun match joué")
 
-    def test_single_query_for_the_standings(self):
+    def test_one_query_for_the_standings_and_one_for_the_scorers(self):
         self.jouer(self.nice, self.antibes, 2, 1)
         self.client.get(self.url)  # session
-        with self.assertNumQueries(1):
+        with self.assertNumQueries(2):
             self.client.get(self.url)
 
     def test_without_teams(self):

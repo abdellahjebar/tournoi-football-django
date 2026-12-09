@@ -49,4 +49,31 @@
     {% endif %}
   </div>
 </section>
+
+<section class="card mt-3" aria-labelledby="titre-buteurs">
+  <div class="card-body">
+    <h2 id="titre-buteurs" class="card-title mb-3">Meilleurs buteurs</h2>
+    {% if buteurs %}
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 tabular">
+        <caption class="visually-hidden">Meilleurs buteurs, par nombre de buts ; à égalité, même rang</caption>
+        <thead><tr><th scope="col" class="text-center"><span aria-hidden="true">#</span><span class="visually-hidden">Rang</span></th><th scope="col">Joueur</th><th scope="col">Équipe</th><th scope="col" class="text-end">Buts</th></tr></thead>
+        <tbody>
+          {% for joueur in buteurs %}
+          <tr>
+            <td class="text-center"><span class="rang{% if joueur.rang == 1 %} rang--podium{% endif %}">{{ joueur.rang }}</span></td>
+            <th scope="row" class="fw-normal"><span class="d-inline-flex align-items-center gap-2 text-nowrap"><span class="avatar" aria-hidden="true">{{ joueur.nom|initials }}</span>{{ joueur.nom }}</span></th>
+            <td>{% if joueur.equipe %}<a class="link-body-emphasis" href="{% url 'tournoi:equipe' joueur.equipe.pk %}">{{ joueur.equipe.nom }}</a>{% else %}<span class="text-body-secondary">Sans équipe</span>{% endif %}</td>
+            <td class="text-end">{{ joueur.nb_buts }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    {% url 'tournoi:matchs' as matchs_url %}
+    {% include "components/empty_state.html" with icon="trophy" title="Aucun buteur pour l'instant." text="Les buteurs se saisissent sur la page de chaque match joué." action_url=matchs_url action_label="Voir les matchs" %}
+    {% endif %}
+  </div>
+</section>
 {% endblock %}

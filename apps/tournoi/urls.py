@@ -16,6 +16,12 @@ urlpatterns = [
     path("joueurs/<int:pk>/equipe/", views.JoueurEquipeView.as_view(), name="joueur-equipe"),
     path("matchs/", views.MatchListCreateView.as_view(), name="matchs"),
     path("matchs/calendrier/", views.CalendrierView.as_view(), name="calendrier"),
+    path("matchs/<int:pk>/", views.MatchDetailView.as_view(), name="match"),
+    path("matchs/<int:pk>/supprimer/", views.MatchSuppressionView.as_view(), name="match-supprimer"),
+    path("matchs/<int:pk>/buts/", views.ButAjoutView.as_view(), name="match-but"),
+    path(
+        "matchs/<int:pk>/buts/<int:but_pk>/supprimer/", views.ButSuppressionView.as_view(), name="match-but-supprimer"
+    ),
     path("matchs/<int:pk>/score/", views.MatchScoreView.as_view(), name="match-score"),
     path("classement/", views.ClassementView.as_view(), name="classement"),
 ]
