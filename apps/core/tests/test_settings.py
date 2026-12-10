@@ -1,8 +1,11 @@
 import importlib
 import os
+import tempfile
+from pathlib import Path
 from unittest import mock
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 from django.test import SimpleTestCase
 
 
@@ -63,3 +66,23 @@ class DevelopmentSettingsTests(SimpleTestCase):
         self.assertTrue(dev.DEBUG)
         self.assertTrue(dev.UI_CATALOGUE)
         self.assertIn("rest_framework.renderers.BrowsableAPIRenderer", dev.REST_FRAMEWORK["DEFAULT_RENDERER_CLASSES"])
+
+
+class SecretKeyTests(SimpleTestCase):
+    def test_the_variable_comes_first(self):
+        base = load_settings("config.settings.base", DJANGO_SECRET_KEY_FILE="/nowhere")
+
+        self.assertEqual(base.SECRET_KEY, "test-only")
+
+    def test_read_from_a_file_otherwise(self):
+        with tempfile.TemporaryDirectory() as dossier:
+            fichier = Path(dossier) / "secret_key"
+            fichier.write_text("from-a-file\n", encoding="utf-8")
+
+            base = load_settings("config.settings.base", DJANGO_SECRET_KEY="", DJANGO_SECRET_KEY_FILE=str(fichier))
+
+        self.assertEqual(base.SECRET_KEY, "from-a-file")
+
+    def test_required(self):
+        with self.assertRaises(ImproperlyConfigured):
+            load_settings("config.settings.base", DJANGO_SECRET_KEY="", DJANGO_SECRET_KEY_FILE="")
