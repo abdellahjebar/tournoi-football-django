@@ -35,6 +35,14 @@ export async function session({ base, out }) {
     if (r.result?.exceptionDetails) throw new Error(`${expression}\n${JSON.stringify(r.result.exceptionDetails)}`);
     return r.result?.result?.value;
   };
+  // Runs a function in the page with the given arguments: values travel as arguments, never inside the code.
+  const call = async (fn, ...args) => {
+    const page = await send("Runtime.evaluate", { expression: "globalThis" });
+    const r = await send("Runtime.callFunctionOn", { functionDeclaration: fn.toString(), objectId: page.result.result.objectId,
+      arguments: args.map((value) => ({ value })), awaitPromise: true, returnByValue: true });
+    if (r.result?.exceptionDetails) throw new Error(`${fn.name}(${JSON.stringify(args)})\n${JSON.stringify(r.result.exceptionDetails)}`);
+    return r.result?.result?.value;
+  };
 
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 2, mobile: false });
@@ -51,13 +59,21 @@ export async function session({ base, out }) {
     await settle();
   }
   async function box(selector) {
-    return evaluate(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) throw new Error(${JSON.stringify(`missing ${selector}`)});
-      const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; })()`);
+    return call(function box(sel) {
+      const el = document.querySelector(sel);
+      if (!el) throw new Error(`missing ${sel}`);
+      const b = el.getBoundingClientRect();
+      return { x: b.x, y: b.y, w: b.width, h: b.height };
+    }, selector);
   }
   // Every element matching the selector, with its text: rows of a table, links of a result list.
   async function all(selector) {
-    return evaluate(`[...document.querySelectorAll(${JSON.stringify(selector)})].map((el) => { const b = el.getBoundingClientRect();
-      return { x: b.x, y: b.y, w: b.width, h: b.height, text: el.textContent.replace(/\\s+/g, ' ').trim() }; })`);
+    return call(function all(sel) {
+      return [...document.querySelectorAll(sel)].map((el) => {
+        const b = el.getBoundingClientRect();
+        return { x: b.x, y: b.y, w: b.width, h: b.height, text: el.textContent.replace(/\s+/g, " ").trim() };
+      });
+    }, selector);
   }
   async function shot(name, selectors = {}, lists = {}) {
     const png = await send("Page.captureScreenshot", { format: "png" });
@@ -75,8 +91,12 @@ export async function session({ base, out }) {
   }
   // Marks the first element matching the selector whose text contains the given words, so it can be clicked or measured.
   async function mark(selector, text, markId) {
-    await evaluate(`(() => { const el = [...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => e.textContent.includes(${JSON.stringify(text)}));
-      if (!el) throw new Error(${JSON.stringify(`no ${selector} with ${text}`)}); el.id = ${JSON.stringify(markId)}; el.scrollIntoView({ block: 'nearest' }); })()`);
+    await call(function mark(sel, words, id) {
+      const el = [...document.querySelectorAll(sel)].find((e) => e.textContent.includes(words));
+      if (!el) throw new Error(`no ${sel} with ${words}`);
+      el.id = id;
+      el.scrollIntoView({ block: "nearest" });
+    }, selector, text, markId);
     return `#${markId}`;
   }
   const type = (text) => send("Input.insertText", { text });
@@ -91,21 +111,28 @@ export async function session({ base, out }) {
     await settle(600);
   }
   async function scrollTo(selector) {
-    await evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({ block: 'center' })`);
+    await call(function scrollTo(sel) { document.querySelector(sel).scrollIntoView({ block: "center" }); }, selector);
     await settle();
   }
   async function pickOption(buttonSelector, text) {
     await click(buttonSelector);
     await settle();
-    await evaluate(`(() => { const o = [...document.querySelectorAll('.select-menu__liste.show .select-menu__option')].find((o) => o.textContent.includes(${JSON.stringify(text)}));
-      if (!o) throw new Error(${JSON.stringify(`no option ${text}`)}); o.scrollIntoView({ block: 'nearest' }); o.click(); })()`);
+    await call(function pickOption(words) {
+      const o = [...document.querySelectorAll(".select-menu__liste.show .select-menu__option")].find((e) => e.textContent.includes(words));
+      if (!o) throw new Error(`no option ${words}`);
+      o.scrollIntoView({ block: "nearest" });
+      o.click();
+    }, text);
     await settle(250);
   }
   // A request from the page itself, with its session cookie and CSRF token: for data set up off screen and for API responses.
   async function api(method, path, body) {
-    return evaluate(`fetch(${JSON.stringify(path)}, { method: ${JSON.stringify(method)}, headers: { Accept: 'application/json', 'Content-Type': 'application/json',
-      'X-CSRFToken': (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || '' }, body: ${body ? JSON.stringify(JSON.stringify(body)) : "undefined"} })
-      .then(async (r) => ({ status: r.status, body: await r.text().then((t) => { try { return JSON.parse(t); } catch { return t; } }) }))`);
+    return call(async function api(verb, url, payload) {
+      const r = await fetch(url, { method: verb, headers: { Accept: "application/json", "Content-Type": "application/json",
+        "X-CSRFToken": (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || "" }, body: payload === null ? undefined : JSON.stringify(payload) });
+      const t = await r.text();
+      try { return { status: r.status, body: JSON.parse(t) }; } catch { return { status: r.status, body: t }; }
+    }, method, path, body ?? null);
   }
   function save(extra = {}) {
     writeFileSync(`${out}/rects.json`, JSON.stringify({ viewport: { w: W, h: H, scale: 2 }, rects, ...extra }, null, 2));
