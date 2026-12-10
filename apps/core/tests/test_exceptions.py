@@ -4,7 +4,7 @@ from django.test import SimpleTestCase
 from rest_framework import exceptions
 
 from apps.core.exceptions import api_exception_handler
-from apps.tournoi.models import Match
+from apps.tournoi.models import But, Match
 
 
 class ApiExceptionHandlerTests(SimpleTestCase):
@@ -72,6 +72,19 @@ class ProtectedErrorTests(SimpleTestCase):
     def test_singular(self):
         self.assertEqual(
             self.handle({Match(pk=1)}).data["error"]["message"], "Suppression impossible : 1 match en dépend."
+        )
+
+    def test_names_each_kind_of_object(self):
+        objets = {Match(pk=n) for n in range(1, 6)} | {But(pk=1), But(pk=2)}
+
+        self.assertEqual(
+            self.handle(objets).data["error"]["message"], "Suppression impossible : 5 matchs et 2 buts en dépendent."
+        )
+
+    def test_one_object_of_each_kind(self):
+        self.assertEqual(
+            self.handle({Match(pk=1), But(pk=1)}).data["error"]["message"],
+            "Suppression impossible : 1 but et 1 match en dépendent.",
         )
 
     def test_generic_message_without_objects(self):
