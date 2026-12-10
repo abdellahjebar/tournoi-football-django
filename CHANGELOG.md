@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.1.0](https://github.com/abdellahjebar/tournoi-football-django/compare/v1.0.1...v1.1.0) (2026-12-10)
+
+
+### Fonctionnalités
+
+* **config:** lire la clé secrète dans un fichier à défaut de variable ([f0ae614](https://github.com/abdellahjebar/tournoi-football-django/commit/f0ae6140890f7c1731c7dfdf7302f6b520cb03e2))
+* **demo:** charger le tournoi de démonstration seulement si la base est vide ([c750a85](https://github.com/abdellahjebar/tournoi-football-django/commit/c750a859dd21d4c6162c8bb921116c9bf5aed3b8))
+* **docker:** lancer l'application et sa démo en une seule commande ([6058006](https://github.com/abdellahjebar/tournoi-football-django/commit/6058006906455ad09ef70bd2f2a51b7e30098250))
+
+
+### Corrections
+
+* **docker:** désactiver le socket de contrôle de gunicorn ([45dbe6e](https://github.com/abdellahjebar/tournoi-football-django/commit/45dbe6e381e2b22b53ad3c9b169b8f34c9cea061))
+
 ## [1.0.1](https://github.com/abdellahjebar/tournoi-football-django/compare/v1.0.0...v1.0.1) (2026-12-10)
 
 
