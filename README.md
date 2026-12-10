@@ -7,8 +7,6 @@
 
 Application web de gestion d'un tournoi de football : équipes, joueurs, matchs et classement. Elle propose une interface Bootstrap et une API REST, une recherche Elasticsearch et un tournoi de démonstration prêt à charger.
 
-![Un score saisi sur la ligne du match, la notification, puis le classement qui se recalcule : Nice passe en tête.](docs/demo/boucle.webp)
-
 **Visite guidée (95 s)** : une équipe rejoint le tournoi et passe par chaque partie de l'application.
 
 https://github.com/user-attachments/assets/3e4aa46a-990d-4e5f-adc9-d93790db02b0
@@ -122,7 +120,7 @@ frontend/        tokens de couleur (DTCG), paires de contraste, icônes, thème 
 templates/       gabarits HTML ; templates/components/ pour les composants
 requirements/    dépendances déclarées (.in), compilées dans requirements*.txt
 docs/adr/        décisions d'architecture
-docs/demo/       sources de la boucle et de la visite guidée
+docs/demo/       sources de la visite guidée
 Dockerfile       image de l'application ; compose.yaml (production locale), compose.dev.yaml (développement)
 ```
 

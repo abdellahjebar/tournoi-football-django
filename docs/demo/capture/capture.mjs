@@ -1,7 +1,7 @@
-// Captures the real application for the tour's opening and the README loop: Nice wins 2-1 at Antibes and takes the lead.
+// Captures the real application for the tour's opening: Nice wins 2-1 at Antibes and takes the lead.
 // Usage, from docs/demo, on fresh demo data (python manage.py demo --reset): node capture/capture.mjs [base-url]
-// Writes assets/captures/*.png, rects.json and api-classement.json, and a copy for the loop's project in boucle/.
-import { cpSync, writeFileSync } from "node:fs";
+// Writes assets/captures/*.png, rects.json and api-classement.json.
+import { writeFileSync } from "node:fs";
 import { session } from "./lib.mjs";
 
 const OUT = "assets/captures";
@@ -76,6 +76,5 @@ const api = await s.api("GET", "/api/equipes/classement/");
 writeFileSync(`${OUT}/api-classement.json`, JSON.stringify(api.body, null, 2));
 
 s.save();
-cpSync(OUT, "boucle/assets/captures", { recursive: true });
 s.close();
 process.exit(0);

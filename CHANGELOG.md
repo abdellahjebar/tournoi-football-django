@@ -5,7 +5,7 @@
 
 ### Corrections
 
-* **api:** name each kind of object that blocks a deletion ([a92a6ed](https://github.com/abdellahjebar/tournoi-football-django/commit/a92a6ede5b21bff70c3a10bd4561e79403443e59))
+* **api:** nommer chaque type d'objet qui bloque une suppression ([a92a6ed](https://github.com/abdellahjebar/tournoi-football-django/commit/a92a6ede5b21bff70c3a10bd4561e79403443e59))
 
 ## [1.0.0](https://github.com/abdellahjebar/tournoi-football-django/compare/v0.1.0...v1.0.0) (2026-12-09)
 
