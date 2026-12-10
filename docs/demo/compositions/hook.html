@@ -1,0 +1,147 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #e9e9eb;
+      overflow: hidden;
+      font-family: Inter, sans-serif;
+    }
+    #hook-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #hook-title {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 196px;
+      text-align: center;
+      font-size: 76px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #18181b;
+    }
+    #hook-title span {
+      display: inline-block;
+    }
+    #hook-card {
+      position: absolute;
+      left: 494px;
+      top: 361px;
+      width: 932px;
+      height: 439px;
+      background: #fff;
+      border-radius: 22px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+    }
+    .hook-row {
+      position: absolute;
+      left: 0;
+      width: 932px;
+      background: #fff;
+    }
+    /* The real table's 1 px row rule, carried across the gap between the two crops. */
+    .hook-row::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2.2px;
+      background: #e4e4e7;
+    }
+    #hook-head::before {
+      display: none;
+    }
+    .hook-crop {
+      position: absolute;
+      top: 0;
+      background-repeat: no-repeat;
+      background-size: 3168px 1980px;
+    }
+    #hook-accent {
+      position: absolute;
+      left: 0;
+      top: 90px;
+      width: 932px;
+      height: 116px;
+      background: rgba(18, 75, 255, 0.07);
+      border-left: 6px solid #124bff;
+      opacity: 0;
+    }
+    #hook-how {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 448px;
+      text-align: center;
+      font-size: 150px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #18181b;
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="hook" data-width="1920" data-height="1080">
+    <div id="hook-stage">
+      <h1 id="hook-title"><span>Nice</span> <span>prend</span> <span>la</span> <span>tête</span></h1>
+      <div id="hook-card"></div>
+    </div>
+    <div id="hook-how">Comment ?</div>
+  </div>
+  <script>
+    (() => {
+      // Crops of the real standings, before and after the match, at 2.2x (capture CSS px).
+      const K = 2.2;
+      const BEFORE = "assets/captures/02-classement-avant.png";
+      const AFTER = "assets/captures/06-classement-apres.png";
+      const card = document.getElementById("hook-card");
+      const row = (id, src, sy, h, top) => {
+        const el = document.createElement("div");
+        el.className = "hook-row";
+        el.id = id;
+        el.style.top = `${top}px`;
+        el.style.height = `${h * K}px`;
+        for (const [sx, w, left] of [[92, 328, 0], [1280, 68, 932 - 68 * K]]) {
+          const c = document.createElement("div");
+          c.className = "hook-crop";
+          Object.assign(c.style, {
+            left: `${left}px`, width: `${w * K}px`, height: `${h * K}px`,
+            backgroundImage: `url(${src})`, backgroundPosition: `${-sx * K}px ${-sy * K}px`,
+          });
+          el.appendChild(c);
+        }
+        card.appendChild(el);
+        return el;
+      };
+      const H0 = 41 * K;
+      const R = 52.75 * K;
+      // The header band runs between the two crops, as it does across the real table.
+      row("hook-head", BEFORE, 280, 41, 0).style.background = "#efeff0";
+      row("hook-v", BEFORE, 426.5, 53, H0 + 2 * R);
+      const accent = document.createElement("div");
+      accent.id = "hook-accent";
+      card.appendChild(accent);
+      row("hook-a", BEFORE, 321, 52.5, H0);
+      row("hook-n", BEFORE, 373.5, 53, H0 + R);
+      row("hook-a2", AFTER, 373.5, 53, H0 + R).style.opacity = 0;
+      row("hook-n2", AFTER, 321, 52.5, H0).style.opacity = 0;
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#hook-card", { opacity: 1, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.8, ease: "expo.out" }, 0);
+      // Nice climbs to first place, Antibes drops to second: the real result.
+      tl.fromTo("#hook-n", { y: 0 }, { y: -R, duration: 0.6, ease: "power3.inOut" }, 0.9);
+      tl.fromTo("#hook-a", { y: 0 }, { y: R, duration: 0.6, ease: "power3.inOut" }, 0.9);
+      tl.set(["#hook-n2", "#hook-a2"], { opacity: 1 }, 1.5);
+      tl.fromTo("#hook-accent", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 1.5);
+      tl.fromTo("#hook-title span", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.07, ease: "power2.out" }, 1.6);
+      // Whip to the question.
+      tl.to("#hook-stage", { x: -1500, filter: "blur(18px)", duration: 0.32, ease: "power3.in" }, 3.0);
+      tl.fromTo("#hook-how", { opacity: 0, x: 320, filter: "blur(14px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.35, ease: "expo.out" }, 3.24);
+      tl.to("#hook-how", { x: -700, opacity: 0, filter: "blur(16px)", duration: 0.2, ease: "power3.in" }, 4.0);
+      window.__timelines["hook"] = tl;
+    })();
+  </script>
+</template>

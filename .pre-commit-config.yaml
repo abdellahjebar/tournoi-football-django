@@ -9,6 +9,7 @@ repos:
       - id: check-toml
       - id: check-merge-conflict
       - id: check-added-large-files
+        args: [--maxkb=2500] # room for the README's animated loop (docs/demo/boucle.webp), nothing larger
       - id: mixed-line-ending
         args: [--fix=lf]
 

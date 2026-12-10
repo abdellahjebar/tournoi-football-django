@@ -1,0 +1,22 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #e9e9eb;
+      overflow: hidden;
+      font-family: Inter, sans-serif;
+    }
+  </style>
+  <!-- Back home: seven teams now, Biot Sophia FC among them. -->
+  <div id="root" data-composition-id="retour" data-width="1920" data-height="1080">
+    <div class="tour-stage" id="retour-stage"></div>
+  </div>
+  <script>
+    (() => {
+      const k = Tour.chapter("retour", { shots: ["t11-accueil"] });
+      k.view(k.cam(720, 300, 1.3, 960, 470), 0.1, 3.3, "power1.inOut");
+      window.__timelines["retour"] = k.tl;
+    })();
+  </script>
+</template>
