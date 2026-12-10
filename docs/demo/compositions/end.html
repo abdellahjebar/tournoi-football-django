@@ -1,0 +1,94 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #e9e9eb;
+      overflow: hidden;
+      font-family: Inter, sans-serif;
+      color: #18181b;
+    }
+    #end-name {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 300px;
+      text-align: center;
+      font-size: 124px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    #end-name span {
+      display: inline-block;
+      white-space: pre;
+    }
+    #end-version {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 462px;
+      text-align: center;
+      font-size: 48px;
+      font-weight: 700;
+      color: #124bff;
+    }
+    #end-stack {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 548px;
+      text-align: center;
+      font-size: 32px;
+      color: #52525b;
+    }
+    #end-cmd {
+      position: absolute;
+      left: 560px;
+      top: 664px;
+      width: 800px;
+      height: 96px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 36px;
+      line-height: 96px;
+      padding-left: 44px;
+      white-space: pre;
+    }
+    #end-cmd .p {
+      color: #71717a;
+    }
+  </style>
+  <div id="root" data-composition-id="end" data-width="1920" data-height="1080">
+    <h1 id="end-name"></h1>
+    <div id="end-version">v1.0.1</div>
+    <div id="end-stack">Django 4.2 · Django REST Framework · PostgreSQL 17 · htmx · Elasticsearch</div>
+    <div id="end-cmd"><span class="p">$ </span><span id="end-typed"></span></div>
+  </div>
+  <script>
+    (() => {
+      const name = document.getElementById("end-name");
+      for (const ch of "Tournoi Football") {
+        const s = document.createElement("span");
+        s.textContent = ch;
+        name.appendChild(s);
+      }
+      const typed = document.getElementById("end-typed");
+      const CMD = "docker compose up --build";
+      for (const ch of CMD) {
+        const s = document.createElement("span");
+        s.textContent = ch;
+        s.className = "end-ch";
+        typed.appendChild(s);
+      }
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#end-name span", { opacity: 0.0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, stagger: 0.035, ease: "power2.out" }, 0.1);
+      tl.fromTo("#end-version", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power2.out" }, 0.8);
+      tl.fromTo("#end-stack", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, 1.05);
+      tl.fromTo("#end-cmd", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.45, ease: "expo.out" }, 1.4);
+      tl.fromTo(".end-ch", { opacity: 0 }, { opacity: 1, duration: 0.01, stagger: 0.028, ease: "none" }, 1.6);
+      window.__timelines["end"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,158 @@
+/* Look of the guided tour's kit (tour.js): the same window, cursor and captions as the short film. */
+.tour-stage {
+  position: absolute;
+  inset: 0;
+}
+.tour-cam {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 0 0;
+}
+.tour-win {
+  position: absolute;
+  left: 210px;
+  top: 49px;
+  width: 1500px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.16);
+}
+.tour-bar {
+  position: relative;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  border-bottom: 1px solid #ececee;
+}
+.tour-bar i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #d4d4d8;
+}
+.tour-url {
+  position: absolute;
+  left: 102px;
+  font-size: 18px;
+  color: #71717a;
+  opacity: 0;
+}
+.tour-vp {
+  position: relative;
+  width: 1500px;
+  height: 937.5px;
+  background: #f5f5f5;
+  overflow: hidden;
+}
+.tour-shot,
+.tour-type img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1500px;
+  height: 937.5px;
+}
+.tour-shot {
+  opacity: 0;
+}
+.tour-type {
+  position: absolute;
+  overflow: hidden;
+  opacity: 0;
+}
+.tour-band {
+  position: absolute;
+  background: rgba(18, 75, 255, 0.07);
+  border: 4px solid #124bff;
+  border-radius: 8px;
+  opacity: 0;
+}
+.tour-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 64px;
+  transform-origin: 0 0;
+  opacity: 0;
+}
+.tour-cursor svg {
+  width: 44px;
+  height: 64px;
+}
+.tour-cap {
+  position: absolute;
+  left: 96px;
+  bottom: 96px;
+  max-width: 1500px;
+  padding: 20px 32px 24px;
+  border-radius: 14px;
+  background: #18181b;
+  color: #fff;
+  font-family: Inter, sans-serif;
+  opacity: 0;
+}
+.tour-cap small {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 28px;
+  font-weight: 700;
+  color: #a1a1aa;
+}
+.tour-cap b {
+  display: block;
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.tour-cap b span {
+  display: inline-block;
+}
+.tour-card {
+  position: absolute;
+  left: 180px;
+  width: 1560px;
+  padding: 44px 64px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.16);
+  font-family: "JetBrains Mono", monospace;
+  opacity: 0;
+}
+.tour-req {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 26px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid #ececee;
+  font-size: 30px;
+  color: #18181b;
+}
+.tour-req b {
+  font-weight: 700;
+}
+.tour-req em {
+  font-style: normal;
+}
+.tour-req .ok {
+  color: #15803d;
+}
+.tour-req .ko {
+  color: #b91c1c;
+}
+.tour-line {
+  font-size: 28px;
+  line-height: 40px;
+  color: #18181b;
+  white-space: pre;
+  border-radius: 8px;
+}
+.tour-line .k {
+  color: #52525b;
+}

@@ -1,0 +1,44 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #e9e9eb;
+      overflow: hidden;
+      font-family: Inter, sans-serif;
+    }
+  </style>
+  <!-- Chapter 6, score and scorers: Biot beats Nice 2-1 on the row, then three scorers on the match page. -->
+  <div id="root" data-composition-id="resultats" data-width="1920" data-height="1080">
+    <div class="tour-stage" id="resultats-stage"></div>
+  </div>
+  <script>
+    (() => {
+      const k = Tour.chapter("resultats", { label: "06 · Score et buteurs", shots: ["t06-score-0", "t06-score-a", "t06-score-b", "t06-score-1", "t06-buts-0", "t06-buts-1", "t06-buts-2", "t06-buts-3"] });
+      const r = k.rects("t06-score-0");
+      const toast = k.rects("t06-score-1").toast;
+      const ROW = k.cam(512, 407, 2.0, 960, 470);
+      k.view(k.cam(450, 407, 7), 0, 0).view(ROW, 0, 0.6, "power3.out");
+      k.cursorIn(...k.mid(r.domicile), 0.65).click(1.15);
+      k.show("t06-score-a", 1.27);
+      k.cursorTo(...k.mid(r.exterieur), 1.45, 0.3).click(1.8);
+      k.show("t06-score-b", 1.92);
+      k.cursorTo(...k.mid(r.bouton), 2.1, 0.3).click(2.45);
+      k.show("t06-score-1", 2.57).cursorOut(2.7);
+      k.view(k.cam(...k.mid(toast), 2.2, 1250, 520), 2.75, 0.65);
+      // Into the notification, out on the match's page.
+      k.view(k.cam(...k.mid(toast), 3.2, 1250, 520), 3.95, 0.2, "power3.in");
+      k.show("t06-buts-0", 4.15).view(k.cam(330, 250, 2.3, 900, 420), 4.15, 0).view(k.cam(330, 250, 1.8, 900, 420), 4.15, 0.5, "expo.out");
+      k.view(k.cam(450, 440, 1.6, 960, 470), 4.8);
+      k.cursorIn(...k.mid(k.rects("t06-buts-0").ajout), 5.1).click(5.5);
+      k.show("t06-buts-1", 5.62);
+      k.cursorTo(...k.mid(k.rects("t06-buts-1").ajout), 5.75, 0.3).click(6.15);
+      k.show("t06-buts-2", 6.27);
+      k.cursorTo(...k.mid(k.rects("t06-buts-2").ajout), 6.4, 0.3).click(6.8);
+      k.show("t06-buts-3", 6.92).cursorOut(7.05);
+      k.caption("Un score, sans rechargement", 0.5, 3.85);
+      k.caption("Les buteurs, minute par minute", 4.6, 9.65);
+      window.__timelines["resultats"] = k.tl;
+    })();
+  </script>
+</template>

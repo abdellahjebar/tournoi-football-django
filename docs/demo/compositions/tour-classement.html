@@ -1,0 +1,25 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #e9e9eb;
+      overflow: hidden;
+      font-family: Inter, sans-serif;
+    }
+  </style>
+  <!-- Chapter 7, standings: recomputed from the scores, Biot's row in the accent. -->
+  <div id="root" data-composition-id="classement" data-width="1920" data-height="1080">
+    <div class="tour-stage" id="classement-stage"></div>
+  </div>
+  <script>
+    (() => {
+      const k = Tour.chapter("classement", { label: "07 · Classement", shots: ["t07-classement-0"] });
+      const biot = k.rects("t07-classement-0").lignes.find((l) => l.text.includes("Biot"));
+      k.view(k.cam(720, 480, 1.3, 960, 500), 0.2, 0.7);
+      k.band(biot, 1.2);
+      k.caption("Recalculé à chaque score", 0.5, 4.65);
+      window.__timelines["classement"] = k.tl;
+    })();
+  </script>
+</template>

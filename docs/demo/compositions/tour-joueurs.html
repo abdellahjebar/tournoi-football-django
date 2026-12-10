@@ -1,0 +1,57 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #e9e9eb;
+      overflow: hidden;
+      font-family: Inter, sans-serif;
+    }
+  </style>
+  <!-- Chapter 3, players: create, filter, move to a team, edit, then the full team greyed out. -->
+  <div id="root" data-composition-id="joueurs" data-width="1920" data-height="1080">
+    <div class="tour-stage" id="joueurs-stage"></div>
+  </div>
+  <script>
+    (() => {
+      const k = Tour.chapter("joueurs", { label: "03 · Joueurs", shots: ["t03-joueurs-0", "t03-joueurs-1", "t03-joueurs-2", "t03-joueurs-3", "t03-joueurs-4", "t03-joueurs-5", "t03-joueurs-6", "t03-joueurs-7", "t03-joueur-modifier-0", "t03-joueur-modifier-1", "t03-joueurs-8", "t03-joueurs-limite"] });
+      const f = k.rects("t03-joueurs-0");
+      const FORM = k.cam(1157, 420, 1.9, 1180, 470);
+      k.view(FORM, 0.1);
+      k.cursorIn(f.nom.x + 30, k.mid(f.nom)[1], 0.6).click(1.0).type("t03-joueurs-1", f.nom, 1.1, 0.6, 13);
+      k.cursorTo(...k.mid(f.poste), 1.85).click(2.15);
+      k.show("t03-joueurs-1", 2.3);
+      k.cursorTo(...k.mid(f.bouton), 2.6).click(2.95);
+      k.show("t03-joueurs-2", 3.07).cursorOut(3.15);
+      k.view(k.cam(1238, 851, 2.0, 1250, 520), 3.15);
+      // Position filter.
+      k.view(k.cam(450, 470, 1.5, 960, 480), 4.1);
+      k.cursorIn(...k.mid(k.rects("t03-joueurs-3").filtre), 4.3).click(4.85);
+      k.show("t03-joueurs-3", 4.97);
+      // A free player moved to Biot from his row's menu.
+      const libre = k.rects("t03-joueurs-4");
+      k.show("t03-joueurs-4", 5.9).view(k.cam(520, 470, 1.8, 960, 470), 5.9, 0);
+      k.cursorTo(...k.mid(libre.menu), 6.0, 0.4).click(6.5);
+      k.show("t03-joueurs-5", 6.62);
+      k.cursorTo(...k.mid(k.rects("t03-joueurs-5").option), 6.8).click(7.2);
+      k.show("t03-joueurs-6", 7.32);
+      // Lucas Ferrero becomes a midfielder.
+      k.show("t03-joueurs-7", 8.1);
+      k.cursorTo(...k.mid(k.rects("t03-joueurs-7").option), 8.15).click(8.6);
+      const m = k.rects("t03-joueur-modifier-0");
+      k.show("t03-joueur-modifier-0", 8.72).view(k.cam(390, 460, 1.7, 960, 460), 8.72, 0);
+      k.cursorTo(...k.mid(m.poste), 8.8).click(9.2);
+      k.show("t03-joueur-modifier-1", 9.32);
+      k.cursorTo(...k.mid(k.rects("t03-joueur-modifier-1").bouton), 9.45, 0.3).click(9.8);
+      k.show("t03-joueurs-8", 9.92).view(k.cam(520, 470, 1.8, 960, 470), 9.92, 0).cursorOut(10.0);
+      // Eleven players: the team is greyed out in the form.
+      const option = k.rects("t03-joueurs-limite").option;
+      k.show("t03-joueurs-limite", 10.6).view(k.cam(1157, 560, 1.8, 1180, 460), 10.6, 0);
+      k.view(k.cam(1157, k.mid(option)[1], 2.5, 1180, 460), 10.9, 0.8);
+      k.band(option, 11.5);
+      k.caption("Créer, filtrer, affecter, modifier", 0.5, 10.3);
+      k.caption("11 joueurs au plus par équipe", 10.8, 13.65);
+      window.__timelines["joueurs"] = k.tl;
+    })();
+  </script>
+</template>

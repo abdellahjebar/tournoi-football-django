@@ -1,0 +1,29 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #e9e9eb;
+      overflow: hidden;
+      font-family: Inter, sans-serif;
+    }
+  </style>
+  <!-- Chapter 8, search: as you type, a typo tolerated by Elasticsearch, then the same search without it. -->
+  <div id="root" data-composition-id="recherche" data-width="1920" data-height="1080">
+    <div class="tour-stage" id="recherche-stage"></div>
+  </div>
+  <script>
+    (() => {
+      const k = Tour.chapter("recherche", { label: "08 · Recherche", shots: ["t08-recherche-0", "t08-recherche-1", "t08-recherche-2", "t08-recherche-3"] });
+      k.view(k.cam(400, 420, 1.55, 960, 470), 0, 0).view(k.cam(400, 420, 1.65, 960, 470), 0, 1.4, "power1.inOut");
+      k.cursorIn(...k.mid(k.rects("t08-recherche-1").filtre), 1.3).click(1.9);
+      k.show("t08-recherche-1", 2.02).cursorOut(2.4);
+      k.show("t08-recherche-2", 3.4).view(k.cam(400, 380, 1.8, 960, 460), 3.4, 0);
+      k.show("t08-recherche-3", 5.9).view(k.cam(560, 400, 1.6, 960, 460), 5.9, 0);
+      k.caption("Équipes et joueurs, pendant la frappe", 0.5, 3.2);
+      k.caption("Une faute de frappe, tolérée", 3.6, 5.7);
+      k.caption("Sans Elasticsearch, une recherche simplifiée", 6.1, 8.65);
+      window.__timelines["recherche"] = k.tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,23 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #e9e9eb;
+      overflow: hidden;
+      font-family: Inter, sans-serif;
+    }
+  </style>
+  <!-- Chapter 1, home: the tournament at a glance, before Biot Sophia FC joins. -->
+  <div id="root" data-composition-id="accueil" data-width="1920" data-height="1080">
+    <div class="tour-stage" id="accueil-stage"></div>
+  </div>
+  <script>
+    (() => {
+      const k = Tour.chapter("accueil", { label: "01 · Accueil", shots: ["t01-accueil"] });
+      k.view(k.cam(720, 300, 1.3, 960, 470), 0.3, 4.4, "power1.inOut");
+      k.caption("Biot Sophia FC rejoint le tournoi", 0.5, 4.65);
+      window.__timelines["accueil"] = k.tl;
+    })();
+  </script>
+</template>

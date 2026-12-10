@@ -1,0 +1,33 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #e9e9eb;
+      overflow: hidden;
+      font-family: Inter, sans-serif;
+    }
+  </style>
+  <!-- Chapter 2, teams: Biot Sophia FC is created, joins the list, then its page. -->
+  <div id="root" data-composition-id="equipes" data-width="1920" data-height="1080">
+    <div class="tour-stage" id="equipes-stage"></div>
+  </div>
+  <script>
+    (() => {
+      const k = Tour.chapter("equipes", { label: "02 · Équipes", shots: ["t02-equipes-0", "t02-equipes-2", "t02-equipe-page"] });
+      const r = k.rects("t02-equipes-0");
+      const biot = k.rects("t02-equipes-2").lignes.find((l) => l.text.includes("Biot"));
+      k.view(k.cam(1157, 380, 2.0, 1180, 470), 0.15, 0.7);
+      k.cursorIn(r.nom.x + 30, k.mid(r.nom)[1], 0.7).click(1.15).type("t02-equipes-1", r.nom, 1.25, 0.7, 14);
+      k.cursorTo(r.ville.x + 30, k.mid(r.ville)[1], 2.05).click(2.4).type("t02-equipes-1", r.ville, 2.5, 0.35, 4);
+      k.cursorTo(...k.mid(r.bouton), 3.0).click(3.35);
+      k.show("t02-equipes-2", 3.47);
+      k.view(k.cam(720, 560, 1.2), 3.6, 0.7);
+      k.cursorTo(biot.x + 90, k.mid(biot)[1], 5.0, 0.45).click(5.55);
+      k.show("t02-equipe-page", 5.67).cursorOut(5.8);
+      k.view(k.cam(560, 330, 1.3, 960, 420), 5.67, 0).view(k.cam(560, 330, 1.38, 960, 420), 5.7, 2.9, "power1.inOut");
+      k.caption("Chaque équipe, ses joueurs et ses matchs", 0.5, 8.65);
+      window.__timelines["equipes"] = k.tl;
+    })();
+  </script>
+</template>

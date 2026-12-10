@@ -1,0 +1,26 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #e9e9eb;
+      overflow: hidden;
+      font-family: Inter, sans-serif;
+    }
+  </style>
+  <!-- Chapter 9, deletion: a team that has played cannot be deleted, on the page and through the API. -->
+  <div id="root" data-composition-id="suppression" data-width="1920" data-height="1080">
+    <div class="tour-stage" id="suppression-stage"></div>
+  </div>
+  <script>
+    (() => {
+      const k = Tour.chapter("suppression", { label: "09 · Suppression", shots: ["t09-suppression"] });
+      const dialogue = k.rects("t09-suppression").dialogue;
+      const ids = window.TOUR_RESPONSES.ids;
+      k.view(k.cam(720, 450, 2.0), 0.2, 0.7);
+      k.card({ method: "DELETE", path: `/api/equipes/${ids.equipe}/`, status: "409 Conflict", ok: false, body: window.TOUR_RESPONSES.suppression.body, highlight: ["message"] }, dialogue, 2.9);
+      k.caption("Une équipe qui a joué ne peut pas être supprimée", 0.5, 5.65);
+      window.__timelines["suppression"] = k.tl;
+    })();
+  </script>
+</template>

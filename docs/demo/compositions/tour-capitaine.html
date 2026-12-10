@@ -1,0 +1,30 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #e9e9eb;
+      overflow: hidden;
+      font-family: Inter, sans-serif;
+    }
+  </style>
+  <!-- Chapter 4, captain: Lucas Ferrero is chosen among the squad. -->
+  <div id="root" data-composition-id="capitaine" data-width="1920" data-height="1080">
+    <div class="tour-stage" id="capitaine-stage"></div>
+  </div>
+  <script>
+    (() => {
+      const k = Tour.chapter("capitaine", { label: "04 · Capitaine", shots: ["t04-capitaine-0", "t04-capitaine-1", "t04-capitaine-2"] });
+      const r = k.rects("t04-capitaine-0");
+      const lucas = k.rects("t04-capitaine-2").lucas;
+      k.view(k.cam(500, 330, 1.25, 960, 470), 0, 0).view(k.cam(450, 497, 1.9, 960, 520), 0.3);
+      k.cursorIn(r.choix.x + 120, k.mid(r.choix)[1], 0.8).click(1.2);
+      k.show("t04-capitaine-1", 1.32);
+      k.cursorTo(...k.mid(r.bouton), 1.5).click(1.95);
+      k.show("t04-capitaine-2", 2.07).cursorOut(2.2);
+      k.view(k.cam(300, k.mid(lucas)[1], 2.0, 960, 440), 2.2, 0.7);
+      k.caption("Un seul capitaine, choisi parmi ses joueurs", 0.5, 5.65);
+      window.__timelines["capitaine"] = k.tl;
+    })();
+  </script>
+</template>
