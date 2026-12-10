@@ -9,6 +9,7 @@ into a 400 like DRF's own, so a rule enforced in the model reads the same throug
 Django's ProtectedError (deleting a row that others depend on) becomes a 409.
 """
 
+from collections import Counter
 from typing import Any
 
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -25,14 +26,17 @@ class Conflict(exceptions.APIException):
 
 
 def protected_message(exc: ProtectedError) -> str:
-    """Says what blocks the deletion, such as « Suppression impossible : 3 matchs en dépendent. »"""
-    objets = list(exc.protected_objects)
-    if not objets:
+    """Says what blocks the deletion, kind by kind: « Suppression impossible : 5 matchs et 2 buts en dépendent. »"""
+    par_type = Counter(objet._meta for objet in exc.protected_objects)
+    if not par_type:
         return str(Conflict.default_detail)
-    meta = objets[0]._meta
-    if len(objets) == 1:
-        return f"Suppression impossible : 1 {meta.verbose_name} en dépend."
-    return f"Suppression impossible : {len(objets)} {meta.verbose_name_plural} en dépendent."
+    groupes = [
+        f"{nombre} {meta.verbose_name if nombre == 1 else meta.verbose_name_plural}"
+        for meta, nombre in sorted(par_type.items(), key=lambda item: (-item[1], str(item[0].verbose_name)))
+    ]
+    liste = groupes[0] if len(groupes) == 1 else f"{', '.join(groupes[:-1])} et {groupes[-1]}"
+    verbe = "en dépend" if sum(par_type.values()) == 1 else "en dépendent"
+    return f"Suppression impossible : {liste} {verbe}."
 
 
 def api_exception_handler(exc: Exception, context: dict[str, Any]) -> Response | None:
