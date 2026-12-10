@@ -1,10 +1,12 @@
-# Runs the application as in production, on http://localhost:8000.
-# Usage: cp .env.example .env, then docker compose up --build
+# Runs the application as in production, on http://localhost:8000, filled with the demonstration tournament.
+# Usage: docker compose up --build (a .env file is optional, see .env.example)
 name: tournoi-football
 
 x-app-environment: &app-environment
   DJANGO_SETTINGS_MODULE: config.settings.prod
-  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Définir DJANGO_SECRET_KEY dans .env (voir .env.example)}
+  # Without DJANGO_SECRET_KEY, the migrate service generates a key once and keeps it in the secrets volume.
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-}
+  DJANGO_SECRET_KEY_FILE: /var/lib/tournoi/secret_key
   DATABASE_URL: postgres://candidat:${POSTGRES_PASSWORD:-candidat}@db:5432/tech_test
   DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
   DJANGO_LOG_LEVEL: ${DJANGO_LOG_LEVEL:-INFO}
@@ -46,14 +48,28 @@ services:
       retries: 30
     restart: unless-stopped
 
-  # Applies migrations once, then exits. The web service starts only if it succeeds,
-  # so several web containers never race on the same migration.
-  # It then rebuilds the search index from the database.
+  # Prepares everything once, then exits: the secret key if none is given, the migrations,
+  # the demonstration tournament on an empty database (DEMO_DATA=false to skip it), the search index.
+  # The web service starts only if it succeeds, so several web containers never race on the same migration.
   migrate:
     build: .
     image: tournoi-football:local
-    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py search_index --rebuild -f"]
-    environment: *app-environment
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        if [ -z "$$DJANGO_SECRET_KEY" ] && [ ! -s "$$DJANGO_SECRET_KEY_FILE" ]; then
+          python -c "import secrets; print(secrets.token_urlsafe(50))" > "$$DJANGO_SECRET_KEY_FILE"
+        fi
+        python manage.py migrate --noinput
+        if [ "$$DEMO_DATA" = "true" ]; then python manage.py demo --if-empty; fi
+        python manage.py search_index --rebuild -f
+    environment:
+      <<: *app-environment
+      DEMO_DATA: ${DEMO_DATA:-true}
+    volumes:
+      - secrets:/var/lib/tournoi
     depends_on:
       db:
         condition: service_healthy
@@ -66,6 +82,8 @@ services:
     environment: *app-environment
     ports:
       - "8000:8000"
+    volumes:
+      - secrets:/var/lib/tournoi:ro
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -80,3 +98,4 @@ services:
 volumes:
   pgdata:
   esdata:
+  secrets:
