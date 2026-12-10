@@ -11,7 +11,7 @@ Application web de gestion d'un tournoi de football : équipes, joueurs, matchs 
 
 **Visite guidée (95 s)** : une équipe rejoint le tournoi et passe par chaque partie de l'application.
 
-<!-- Vidéo : déposer ici visite-guidee-web.mp4 avec l'éditeur web de GitHub. -->
+https://github.com/user-attachments/assets/3e4aa46a-990d-4e5f-adc9-d93790db02b0
 
 [Démarrage rapide](#démarrage-rapide) · [Fonctionnalités](#fonctionnalités) · [Architecture](#architecture) · [Interprétation de l'énoncé](#interprétation-de-lénoncé) · [Qualité](#qualité) · [Limites et pistes](#limites-et-pistes) · [Référence](#référence)
 
