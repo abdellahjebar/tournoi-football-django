@@ -8,13 +8,24 @@ from pathlib import Path
 
 import environ
 from django.contrib.messages import constants as message_constants
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 env = environ.Env()
 environ.Env.read_env(BASE_DIR / ".env", overwrite=False)
 
-SECRET_KEY = env("DJANGO_SECRET_KEY")
+
+def _secret_key() -> str:
+    """DJANGO_SECRET_KEY, or else the file DJANGO_SECRET_KEY_FILE names (the Docker secrets convention)."""
+    if cle := env("DJANGO_SECRET_KEY", default=""):
+        return cle
+    if chemin := env("DJANGO_SECRET_KEY_FILE", default=""):
+        return Path(chemin).read_text(encoding="utf-8").strip()
+    raise ImproperlyConfigured("Définir DJANGO_SECRET_KEY ou DJANGO_SECRET_KEY_FILE (voir .env.example).")
+
+
+SECRET_KEY = _secret_key()
 DEBUG = env.bool("DJANGO_DEBUG", default=False)
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=[])
 CSRF_TRUSTED_ORIGINS = env.list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])

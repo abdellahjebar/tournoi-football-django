@@ -20,18 +20,18 @@ Les changements de chaque version sont dans le [CHANGELOG](CHANGELOG.md).
 Prérequis : Docker et Docker Compose.
 
 ```bash
-cp .env.example .env                           # puis renseigner DJANGO_SECRET_KEY
 docker compose up --build
-docker compose exec web python manage.py demo  # dans un second terminal : un tournoi de démonstration
 ```
 
-L'application répond sur http://localhost:8000/, sa documentation d'API sur http://localhost:8000/api/docs/.
+L'application répond sur http://localhost:8000/, déjà remplie avec le tournoi de démonstration, et sa documentation d'API sur http://localhost:8000/api/docs/.
 
-Compose démarre PostgreSQL 17 et Elasticsearch 9, applique les migrations, reconstruit l'index de recherche, puis lance l'application avec les réglages de production (gunicorn, whitenoise, utilisateur non privilégié). Les données sont conservées dans des volumes : `docker compose down -v` les efface. Elasticsearch demande environ 1 Go de mémoire en plus.
+Compose démarre PostgreSQL 17 et Elasticsearch 9, applique les migrations, charge le tournoi de démonstration si la base est vide, reconstruit l'index de recherche, puis lance l'application avec les réglages de production (gunicorn, whitenoise, utilisateur non privilégié). Les données sont conservées dans des volumes : `docker compose down -v` les efface. Elasticsearch demande environ 1 Go de mémoire en plus.
+
+Aucun fichier `.env` n'est nécessaire : sans `DJANGO_SECRET_KEY`, une clé est générée au premier démarrage et conservée dans un volume. Un `.env` copié de `.env.example` permet de fournir sa propre clé, ou de démarrer sur une base vide avec `DEMO_DATA=false`.
 
 Le fichier Compose s'appelle `compose.yaml`, le nom recommandé par la spécification Compose ; il tient lieu du `docker-compose.yml` de l'énoncé, et `docker compose` le trouve sans option.
 
-Le tournoi de démonstration compte six équipes de la Côte d'Azur avec leurs joueurs et leur capitaine, et trois joueurs sans équipe. Le calendrier compte une journée par semaine à partir du 6 mars 2027 ; les trois premières journées sont jouées, avec leurs buteurs. Les noms sont inventés et le tirage est fixe : on obtient toujours le même tournoi. `demo` est refusé si la base contient déjà des équipes ou des joueurs ; `demo --reset` les efface d'abord.
+Le tournoi de démonstration compte six équipes de la Côte d'Azur avec leurs joueurs et leur capitaine, et trois joueurs sans équipe. Le calendrier compte une journée par semaine à partir du 6 mars 2027 ; les trois premières journées sont jouées, avec leurs buteurs. Les noms sont inventés et le tirage est fixe : on obtient toujours le même tournoi. `demo` est refusé si la base contient déjà des équipes ou des joueurs ; `demo --reset` les efface d'abord, `demo --if-empty` ne fait alors rien (c'est ce que lance Compose).
 
 <details>
 <summary><b>Développer dans les conteneurs</b></summary>
@@ -157,7 +157,7 @@ Les points que l'énoncé laisse ouverts, et le choix retenu :
 
 ## Qualité
 
-- **Tests** : 447 tests, sur une vraie base PostgreSQL ; la couverture doit rester d'au moins 90 %, sinon la CI échoue. Les tests de la recherche utilisent un vrai Elasticsearch, dans des index préfixés `test-tournoi`, et sont ignorés quand `ELASTICSEARCH_URL` n'est pas défini.
+- **Tests** : 453 tests, sur une vraie base PostgreSQL ; la couverture doit rester d'au moins 90 %, sinon la CI échoue. Les tests de la recherche utilisent un vrai Elasticsearch, dans des index préfixés `test-tournoi`, et sont ignorés quand `ELASTICSEARCH_URL` n'est pas défini.
 - **Intégration continue**, à chaque pull request, avec quatre contrôles obligatoires avant de fusionner dans `main` :
   - lint (ruff et pre-commit) ;
   - interface (tokens, contrastes, CSS) ;

@@ -60,6 +60,23 @@ class DemoCommandTests(TestCase):
             demo()
         self.assertEqual(Equipe.objects.count(), 1)
 
+    def test_if_empty_fills_an_empty_database(self):
+        demo("--if-empty")
+
+        self.assertEqual(Equipe.objects.count(), 6)
+
+    def test_if_empty_leaves_existing_data_alone(self):
+        Equipe.objects.create(nom="Club existant", ville="Nice")
+
+        sortie = demo("--if-empty")
+
+        self.assertEqual(list(Equipe.objects.values_list("nom", flat=True)), ["Club existant"])
+        self.assertIn("non chargé", sortie)
+
+    def test_reset_and_if_empty_are_exclusive(self):
+        with self.assertRaisesMessage(CommandError, "s'excluent"):
+            demo("--reset", "--if-empty")
+
     def test_reset_replaces_everything_even_protected_rows(self):
         demo()
         Joueur.objects.create(nom="Joueur ajouté", poste=Poste.MILIEU)

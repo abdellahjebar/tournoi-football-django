@@ -28,7 +28,8 @@ COPY --from=assets /app/static/dist ./static/dist
 # collectstatic needs settings to load, not a real secret or database.
 RUN DJANGO_SECRET_KEY=collectstatic-only DATABASE_URL=sqlite:///:memory: \
     python manage.py collectstatic --noinput \
- && useradd --system --no-create-home --uid 10001 app
+ && useradd --system --no-create-home --uid 10001 app \
+ && install --directory --owner=app --mode=700 /var/lib/tournoi
 
 USER app
 EXPOSE 8000

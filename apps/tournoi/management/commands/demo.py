@@ -84,9 +84,19 @@ class Command(BaseCommand):
         parser.add_argument(
             "--reset", action="store_true", help="Efface d'abord les équipes, joueurs, matchs et buts existants."
         )
+        parser.add_argument(
+            "--if-empty",
+            action="store_true",
+            help="Ne fait rien si la base contient déjà des données (pour un premier démarrage automatique).",
+        )
 
-    def handle(self, *args: Any, reset: bool = False, **options: Any) -> None:
+    def handle(self, *args: Any, reset: bool = False, if_empty: bool = False, **options: Any) -> None:
+        if reset and if_empty:
+            raise CommandError("--reset et --if-empty s'excluent.")
         existe = Equipe.objects.exists() or Joueur.objects.exists()
+        if existe and if_empty:
+            self.stdout.write("La base contient déjà des données : tournoi de démonstration non chargé.")
+            return
         if existe and not reset:
             raise CommandError("La base contient déjà des données : relancez avec --reset pour les remplacer.")
         hasard = random.Random(GRAINE)  # noqa: S311 (a reproducible draw, not a secret)

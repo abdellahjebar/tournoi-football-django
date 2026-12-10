@@ -113,16 +113,17 @@ jobs:
     name: Image Docker
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    env:
-      DJANGO_SECRET_KEY: ci-only-not-a-secret-${{ github.run_id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The one command of the README, with no .env: a generated secret key and the demonstration tournament.
       - name: Build and start the stack
         run: docker compose up --build --detach --wait
       - name: The application answers its health check
         run: curl --fail --silent --show-error http://localhost:8000/health/
+      - name: The demonstration tournament is loaded
+        run: curl --fail --silent --show-error "http://localhost:8000/api/equipes/?search=Nice" | grep --quiet "Nice Riviera FC"
       - name: Logs
         if: failure()
         run: docker compose logs
