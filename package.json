@@ -16,8 +16,8 @@
   },
   "devDependencies": {
     "culori": "4.0.2",
-    "lucide-static": "1.89.0",
-    "sass": "1.108.2",
+    "lucide-static": "1.91.0",
+    "sass": "1.109.0",
     "style-dictionary": "5.8.0"
   },
   "allowScripts": {
