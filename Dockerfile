@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Stage 1: interface assets (tokens, contrast check, icons, CSS). A failing contrast pair stops the build.
-FROM node:24.23.0-slim AS assets
+FROM node:24.24.0-slim AS assets
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
