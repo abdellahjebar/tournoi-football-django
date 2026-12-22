@@ -16,9 +16,9 @@
   },
   "devDependencies": {
     "culori": "4.0.2",
-    "lucide-static": "1.89.0",
-    "sass": "1.108.2",
-    "style-dictionary": "5.8.0"
+    "lucide-static": "1.94.0",
+    "sass": "2.2.0",
+    "style-dictionary": "5.8.1"
   },
   "allowScripts": {
     "@parcel/watcher": false
